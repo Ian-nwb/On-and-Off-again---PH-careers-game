@@ -1,0 +1,260 @@
+import { type Course, chat, flow, many, match, order, parts, pick, read, sort, spot, stack, table, talk, type, words } from '../types';
+
+export const accounts: Course = {
+  id: 'accounts',
+  stage: 3,
+  title: 'Accounts and access',
+  line: 'Half of all tickets, and the keys to the whole house',
+  thing: 'key',
+  color: '#ffb000',
+  lessons: [
+    {
+      id: 'acc-three',
+      title: 'Who, what, and what for',
+      goal: 'tell authentication from authorization, for good',
+      steps: [
+        read('Two long words', ['Authentication: are you really you? It is the bouncer who looks at your ID.', 'Authorization: what are you allowed to do in here? It is the wristband that gets you to the bar, and not into the office.']),
+        sort('Which one failed?', { 'Authentication: who are you?': ['Wrong password', 'MFA prompt never arrives', 'Account is locked'], 'Authorization: may you?': ['Access is denied', 'The button is grey for me', 'I can read it, but not save it'] }, 'First door: sign-in, password, MFA. Second door: groups, rights, licences. Never fix the second with a password reset.'),
+        pick('Jaz signs in without a problem. When she opens the folder Contracts, it says "Access is denied". What do you look at?', ['Her groups', 'She is who she is. She just is not on the list for that folder. Then: who may put her on it?'], [
+          ['Her password', 'She is signed in.'],
+          ['Her MFA', 'It let her in.'],
+          ['Her network', 'The folder answered.'],
+        ]),
+        read('Three kinds of proof', 'MFA means: two different kinds. Two passwords are not MFA.', {
+          show: stack(['Something you know', 'Password, PIN'], ['Something you have', 'Phone, security key, smart card'], ['Something you are', 'Fingerprint, face']),
+        }),
+        many('Which of these are real two-factor?', ['Password and a code from the phone', 'Smart card and PIN', 'Security key and fingerprint'], ['Password and a second password', 'Password and mother\'s maiden name', 'Fingerprint and face'], 'Know plus know is one kind. So is are plus are. It takes two different ones.'),
+        read('Not all second factors are equal', ['A code by SMS is better than nothing, but text messages can be redirected. An app where you have to type a number from the screen is much better. A passkey or a security key is the best: a fake website cannot use it at all.']),
+        order('From weak to strong', ['Password only', 'Password and SMS code', 'Password and app with number matching', 'Passkey or security key'], 'The last one is called phishing resistant, because it checks the address of the website for you. People cannot be fooled out of it.'),
+        words('Words for this lesson', {
+          Authentication: 'Proving who you are. Short: AuthN.',
+          Authorization: 'What you may do. Short: AuthZ.',
+          SSO: 'Single sign-on. Sign in once, and everything else believes it.',
+          'Number matching': 'The screen shows a number, you type it into the app. Stops people from tapping Yes in their sleep.',
+          'Security key': 'A small USB or NFC stick that proves it is you.',
+        }),
+      ],
+      ask: { q: 'What is the difference between authentication and authorization?', hits: ['Who are you, and what may you do', 'Example: sign-in works, folder denied', 'MFA belongs to the first', 'Groups and least privilege to the second'] },
+    },
+    {
+      id: 'acc-ad',
+      title: 'Active Directory',
+      goal: 'find your way around a domain, and explain what a domain controller does',
+      steps: [
+        read('The big address book', ['In a company, your account does not live on your PC. It lives in a directory, a database of all people, computers and groups. The classic one is Active Directory, AD for short.', 'It runs on servers called domain controllers. All of them together are the domain.']),
+        flow(
+          'Good morning, domain',
+          [
+            ['pc', 'pc', "Cora's PC", 8, 50],
+            ['dc', 'dc', 'Domain controller', 50, 10],
+            ['fs', 'folder', 'files01', 92, 50],
+          ],
+          'pc-dc pc-fs',
+          [
+            ['pc>dc', 'cdizon + proof', 'Cora types her password. It never travels through the network in the open. The PC proves that it knows it.'],
+            ['dc>pc', 'ticket', 'The domain controller believes it and hands out a ticket, good for about ten hours. In it: who she is and which groups she is in.'],
+            ['pc>dc', 'for files01?', 'She opens a shared folder. The PC shows the ticket, and gets a second one for that server.'],
+            ['pc>fs', 'ticket', 'files01 looks at the ticket and lets her in, without asking for a password.', 'ok'],
+          ],
+        ),
+        read('That system is called Kerberos', ['After the dog with three heads. You need two facts about it. It works with tickets, so new groups only count after signing out and in. And it hates wrong clocks: more than five minutes off, and it says no.']),
+        pick('One PC cannot sign in to the domain. Its clock is eleven minutes behind. Coincidence?', ['No, Kerberos refuses more than five minutes', 'Set the time, with w32tm /resync, and it works. It is a classic, and it looks like a password problem.'], [
+          ['Yes', 'You will remember this one.'],
+          ['No, the password expired eleven minutes ago', 'A charming theory.'],
+        ]),
+        words('What is in the tree', {
+          User: 'A person, or sometimes a program that needs an account.',
+          Computer: 'Every PC in the domain has an account as well.',
+          Group: 'A bag of users. Rights are given to the bag.',
+          OU: 'Organizational unit: a folder in the directory, like Finance or Cebu. Policies are attached to it.',
+          'Domain controller': 'A server that keeps the directory and answers sign-ins.',
+          Forest: 'One or several domains that trust each other.',
+        }),
+        sort('Group or OU?', { Group: ['Gives access to a folder', 'You can be in twenty of them', 'Finance-RW'], OU: ['Is a place in the tree', 'You are in exactly one', 'Policies hang on it'] }, 'A group is a wristband, an OU is the room you sit in. Moving somebody to another OU changes their policies, not their folders.'),
+        type('Ask the domain what it knows about cdizon. Classic command prompt.', ['net user cdizon /domain'], 'Account active, password last set, group memberships. Read-only, and very useful when somebody says "my account is broken".', { hint: 'net user, then the name, then /domain', out: ['User name                    CDizon', 'Account active               Yes', 'Password last set            12/12/2026 09:14', 'Password expires             Never', 'Global Group memberships     *Finance-RW  *Domain Users'] }),
+        pick('"The trust relationship between this workstation and the primary domain failed." What is broken?', ['The PC has lost its own password with the domain', 'Computers have accounts too. Happens to PCs that were off for months or were restored from an old copy. The fix is to join it again or repair the trust, and you need admin rights for it.'], [
+          ['Cora\'s password', 'Hers is fine. Try her account on another PC.'],
+          ['The network cable', 'Then it would say that no domain controller is available.'],
+          ['The friendship', 'It does sound like it.'],
+        ]),
+      ],
+      then: { drill: 'signin' },
+      ask: { q: 'What is Active Directory?', hits: ['Directory of users, computers and groups', 'Domain controllers answer sign-ins', 'Groups for access, OUs for policies', 'What you do in it: unlock, reset, groups'] },
+    },
+    {
+      id: 'acc-entra',
+      title: 'And the same in the cloud',
+      goal: 'explain Entra ID, and why some companies have two of everything',
+      steps: [
+        read('Entra ID', ['Microsoft 365, Teams and thousands of web apps do not ask your domain controller. They ask Microsoft Entra ID, which used to be called Azure AD. Many people still say that.', 'It is a directory as well, but made for the internet: no tickets from a server in the basement, but sign-ins from everywhere.']),
+        read('Hybrid', ['Most companies that are older than ten years have both. The account is created in Active Directory, and a program copies it to Entra ID every half hour. It is called sync, or hybrid.', 'So when you change something, ask: where does this live? Change it in the wrong place, and the next sync puts it back.']),
+        flow(
+          'One person, two directories',
+          [
+            ['you', 'you', 'You', 6, 50],
+            ['ad', 'dc', 'Active Directory', 40, 50],
+            ['sync', 'gear', 'Sync', 68, 50],
+            ['cl', 'cloud', 'Entra ID', 94, 14],
+            ['m365', 'mail', 'Microsoft 365', 94, 92],
+          ],
+          'you-ad ad-sync sync-cl cl-m365',
+          [
+            ['you>ad', 'new surname', 'Nina gets married. You change her name in Active Directory, because that is where her account was born.'],
+            ['ad>sync', 'changed!', 'The sync looks for changes, every thirty minutes.'],
+            ['sync>cl', 'copy', 'It writes them to Entra ID. Password changes are quicker, about two minutes.'],
+            ['cl>m365', 'new name', 'And Teams and Outlook show the new name, sooner or later.', 'ok'],
+          ],
+        ),
+        pick('You disabled an account in Active Directory. Half an hour later the person still reads mail on the phone. Why?', ['The phone has a running session, and the sync takes time', 'If somebody leaves or an account is stolen: disable it in both places, and end all sessions in Entra ID.'], [
+          ['Disabling does not work', 'It works for new sign-ins.'],
+          ['The phone is faster', 'In a way.'],
+          ['It is another person', 'It is not.'],
+        ]),
+        read('If this, then that', ['Entra ID can look at the circumstances: who, from where, on which device, how risky? Then it decides: let in, ask for MFA, or block. It is called Conditional Access.', '"It works in the office, but not from home" often has nothing to do with the user. A rule did it.']),
+        pick('Owen can sign in from Manila, but not from the airport in Dubai. The message says "Your sign-in was successful but does not meet the criteria". What is that?', ['A Conditional Access rule', 'Password and MFA are right. A rule says no to this country or this device. Look in the sign-in log, there is the name of the rule.'], [
+          ['A wrong password', '"Your sign-in was successful", it says.'],
+          ['Bad Wi-Fi', 'Then there would be no message at all.'],
+          ['Dubai', 'It is innocent.'],
+        ]),
+        read('The sign-in log', ['In the Entra admin center, every sign-in is listed: time, app, place, device, MFA yes or no, and a reason if it failed. It is the first place to look when somebody "cannot get in".', 'It also shows you what does not fit: a sign-in from Manila at 9:00 and from Lagos at 9:20.']),
+        spot('Bea works in Manila. Which sign-in do you report to Security?', ['08:58  Manila      Outlook   Windows 11   Success', '09:03  Manila      Teams     iPhone       Success', '09:21  Lagos       Outlook   Linux        Success', '12:40  Manila      Outlook   Windows 11   Failure: wrong password'], 2, 'Nobody flies to Lagos in eighteen minutes. And it says Success, so it is already too late for a password alone: end the sessions, reset, look at the mail rules.'),
+        words('Words for this lesson', {
+          'Entra ID': "Microsoft's directory in the cloud. Until 2023: Azure Active Directory.",
+          Tenant: 'The space of one company in the Microsoft cloud.',
+          Hybrid: 'Accounts live in Active Directory and are copied to the cloud.',
+          'Conditional Access': 'Rules that decide when a sign-in is allowed.',
+          'Impossible travel': 'Two sign-ins that are too far apart for the time between them.',
+          SSPR: 'Self-service password reset. The user does it alone, with MFA.',
+        }),
+      ],
+      ask: { q: 'What is the difference between Active Directory and Entra ID?', hits: ['On-premises directory against cloud identity', 'Kerberos and group policies against web sign-in and Conditional Access', 'Hybrid sync, and where to change things', 'Azure AD is the old name'] },
+    },
+    {
+      id: 'acc-lock',
+      title: 'Locked, expired, forgotten, disabled',
+      goal: 'tell four kinds of "I cannot sign in" apart, and press the right button',
+      steps: [
+        read('Four different problems', 'They sound the same on the phone. The message on the screen tells them apart.', {
+          show: table(['What it says', 'What it is', 'What helps'], ['Account is locked out', 'Too many wrong tries', 'Unlock'], ['Password is incorrect', 'Forgotten, or Caps Lock', 'Try again, else reset'], ['Password has expired', 'Too old', 'Change or reset'], ['Account is disabled', 'Somebody did it on purpose', 'Find out why. Do not enable']),
+        }),
+        match('Which button?', { 'Knows the password, typed it wrong five times': 'Unlock', 'Forgot it over the holidays': 'Reset, must change at sign-in', 'Left the company in June': 'None, ask HR', 'Right password, still refused': 'Check Caps Lock and keyboard language' }, 'Reset is not the answer to everything. A person who knows their password and gets a new one has to change it on five devices. And then it locks again.'),
+        read('Why unlock is better than reset', ['Somebody was locked out because the phone still knows the old password. You reset it. Now the phone, the tablet and the second laptop all know a wrong one. An hour later: locked again.', 'Unlock if they know it. Reset only if they do not.']),
+        order('Locks again and again. Find out who does it.', ['Ask when the password was changed', 'Look for event 4740 on the domain controller', 'Read which computer it came from', 'Remove the old password there', 'Unlock the account', 'Watch it for an hour'], 'Unlock comes near the end. If you do it first, it is locked again before you have found anything.'),
+        spot('Event 4740 for rcruz. Which line tells you where to go?', ['Account That Was Locked Out:', '    Account Name:  rcruz', 'Additional Information:', '    Caller Computer Name:  MF-LT-0412', 'Logged:  24/12/2026 10:14:52'], 3, 'That is the computer with the old password. Whose is it? Look it up in the asset list.'),
+        many('Where do old passwords hide?', ['Mail on the phone', 'Credential Manager in Windows', 'A mapped network drive', 'A service or scheduled task that runs as this user', 'A session that somebody forgot on a server'], ['In the monitor', 'In the mouse'], 'Credential Manager is in the Control Panel. Remove the old entry, and Windows asks once and saves the new one.'),
+        pick('How do you give somebody a new password?', ['By voice, to the person you have checked, and it must be changed at the next sign-in', 'Then only they know it. You never send it by mail together with the user name.'], [
+          ['By email', 'Which they cannot open. And if they can, so can others.'],
+          ['In the ticket', 'Everybody with access reads it.'],
+          ['Welcome123, like for everybody', 'Then everybody knows everybody\'s first password.'],
+        ]),
+        talk('Fe is locked out', 'fe', 'Fe has worked here for thirty-one years. She came back from holiday this morning.', [
+          {
+            they: 'It says my account is locked. I typed it the way I always do!',
+            you: [
+              ['That happens fast after a holiday. Before I touch your account I call you back on 1111, so that nobody else can pretend to be you.', 18, 'Check first, and she knows what it is for.'],
+              ['Okay, unlocked.', -8, 'Quick. And for whom, exactly?'],
+              ['What is your password?', -30, 'Never. Not even as a joke.'],
+            ],
+          },
+          {
+            they: 'Good, it is me. Do I get a new password now?',
+            you: [
+              ['No, yours is fine. I just open the lock again. Please look at the Caps Lock light and type it slowly.', 20, 'She keeps her password, and the phone keeps working.'],
+              ['Yes, it is Welcome123.', -20, 'She knew hers. Now she has two problems.'],
+              ['Did you forget it?', -4, 'She has just told you that she did not.'],
+            ],
+          },
+          {
+            they: 'Oh! There is a light on. There WAS a light on. I am in.',
+            you: [
+              ['That little light gets everybody once a year. Me too. Have a good first day back!', 18, 'She is in, and she does not feel silly.'],
+              ['Caps Lock. As always.', -14, 'True. And now she feels silly.'],
+              ['Closed.', -6, 'The ticket, or your heart?'],
+            ],
+          },
+        ], 'Unlock, not reset. Two minutes, and no follow-up ticket from her phone.'),
+      ],
+      then: { drill: 'signin', mission: 'pslocked' },
+      ask: { q: 'A user\'s account keeps getting locked. How do you find the cause?', hits: ['Recent password change', 'Event ID 4740, Caller Computer Name', 'Phone, Credential Manager, mapped drives, services', 'Fix the source, then unlock, then monitor'] },
+    },
+    {
+      id: 'acc-verify',
+      title: 'Is it really you?',
+      goal: 'check who is calling, without being rude and without exceptions',
+      steps: [
+        read('The cheapest break-in', ['Why hack a server when you can call the help desk? "Hello, this is Marco from Sales, I have a new phone, could you reset my MFA?" In 2023, criminals got into huge casinos in Las Vegas with calls like that.', 'You are the last door. You do not need to be clever. You need to be the same every time.']),
+        sort('Proof, or only information?', { 'Real proof': ['You call back the number in the directory', 'A prompt in the app that is already registered', 'The manager confirms it, and you called the manager', 'They stand in front of you with their badge'], 'Only information': ['Date of birth', 'Employee number', 'Name of the boss', 'The number on your display'] }, 'Everything on the right can be found, bought or guessed. The number on the display can be faked in a minute.'),
+        pick('Caller: "You can call me back at this number." What is wrong with that?', ['It is their number, not the one on file', 'The trick is as old as the telephone. You only call numbers that you looked up yourself.'], [
+          ['Nothing', 'That is what the thief hoped.'],
+          ['It costs money', 'Not the point.'],
+          ['You are not allowed to call', 'You are. The right number.'],
+        ]),
+        read('The four pushes', 'Listen for them. One alone can be innocent. Two together, slow down.', {
+          show: stack(['Hurry', '"My flight leaves in ten minutes"'], ['Rank', '"Do you know who I am?"'], ['Pity', '"I will lose my job"'], ['Help', '"I have already told you everything, you just have to click"']),
+        }),
+        spot('Which sentence is the reddest flag?', ['I have a new phone and cannot sign in.', 'Could you help me with my mail?', 'Do not tell Marco, he is so angry already.', 'I am in the taxi, it is a bit loud.'], 2, 'Somebody who asks you to keep a secret from colleagues does not want to be checked.'),
+        order('The check fails. What now?', ['Change nothing', 'End the call politely', 'Call the real person on the number you have', 'Report it to Security', 'Write down number, time, voice and what they asked for'], 'If the real Marco says "I did not call", somebody is trying doors right now. They will try your colleague next.'),
+        read('What if it was real?', ['Then the real person had to wait three minutes longer. Nobody has ever been fired for a call back.', 'The other way round has ended companies.']),
+        many('For which requests do you always check?', ['Password reset', 'New MFA phone', 'BitLocker recovery key', 'Access to a mailbox'], ['How do I print on both sides?', 'The coffee machine is broken'], 'Everything that opens a door. If you are not sure whether it opens a door, it does.'),
+      ],
+      then: { drill: 'caller' },
+      ask: { q: 'Somebody calls and wants their password reset. What do you do?', hits: ['Verify with a call back to the number on file, app prompt or manager', 'Do not accept birthday or employee number', 'No exceptions for rank or hurry', 'Reset, change at next sign-in, note how you verified'] },
+    },
+    {
+      id: 'acc-groups',
+      title: 'As much as needed, not more',
+      goal: 'hand out access so that you can explain it a year later',
+      steps: [
+        read('Least privilege', ['Everybody gets what they need for their job, and nothing extra. It is not about trust. If Theo\'s account is stolen, the thief can do exactly what Theo can do. The less that is, the better for Theo.']),
+        read('Groups, never people', ['You do not write names on folders. You make a group for the folder, put the right people in, and give the group the rights.', 'When somebody changes jobs, you take them out of one group and put them into another. If you had written names, you would be searching forty folders.']),
+        parts('Read a group name', 'Good names explain themselves. Tap the pieces.', [
+          ['GRP', 'It is a group', 'So that nobody mistakes it for a person.'],
+          ['-FILES', 'What for', 'A shared folder. Others are for printers, licences or VPN.'],
+          ['-Payroll', 'Which one', 'The payroll folder.'],
+          ['-RO', 'How much', 'Read only. RW would be read and write.'],
+        ]),
+        pick('Dennis should look at the price lists, not change them. Which group?', ['GRP-FILES-Prices-RO', 'RO is enough. If he needs more one day, somebody will ask, and somebody will approve it.'], [
+          ['GRP-FILES-Prices-RW', 'Then he can. And one day he will, by accident.'],
+          ['Domain Admins', 'Please hand me your keyboard.'],
+          ['His own name on the folder', 'And who takes it off in two years?'],
+        ]),
+        read('Joiner, mover, leaver', ['Joiner: starts on Monday, needs everything on Monday at eight. Mover: changes the department. Gets the new rights, and the old ones have to go. Leaver: gone, account closed the same hour.', 'Movers are the forgotten ones. After ten years and four departments they can open every door in the building.']),
+        pick('Jaz moves from Sales to Finance. What do people usually forget?', ['Take away the Sales access', 'The new one gets asked for loudly. Nobody ever calls to lose something.'], [
+          ['The new access', 'Never forgotten. She calls at 8:03.'],
+          ['A new chair', 'Facilities.'],
+          ['A farewell cake', 'That is never forgotten either.'],
+        ]),
+        order('Somebody leaves today at 17:00', ['HR tells you name and time', 'Disable the account at the agreed time', 'End all sessions, reset the password', 'Take back laptop, phone and keys', 'Give the manager access to mail and files', 'Delete the account later, after the agreed time'], 'Disable, do not delete. A deleted account in Microsoft 365 can be brought back for 30 days, and then it is gone with everything in it.'),
+        read('Your own rights', ['You have more rights than most people here. So you use two accounts: a normal one for mail and web, and an admin one only for admin work.', 'If you open a bad attachment with the normal one, it is a bad day. With the admin one, it is a bad year.']),
+        many('What do you do with your admin account?', ['Use it only for admin tasks', 'Protect it with strong MFA', 'Sign out when you are done'], ['Read mail', 'Browse the web', 'Lend it to a colleague for a minute'], 'Everything is logged with your name. That is also a protection for you.'),
+      ],
+      ask: { q: 'What does least privilege mean in practice?', hits: ['Only what the job needs', 'Groups, approvals by the data owner', 'Remove old access when people move', 'Separate admin account'] },
+    },
+    {
+      id: 'acc-new',
+      title: 'The new colleague',
+      goal: 'get somebody from zero to working on their first morning',
+      steps: [
+        read('First impressions', ['A new person who sits in front of a dead laptop on Monday will tell that story for years. One who can start at nine will like you forever.', 'It is a request, not an incident: you know about it before. So there are no excuses, only lists.']),
+        order('New starter, in order', ['HR sends name, role, manager, start date', 'Create the account from a template', 'Add licences and groups for the role', 'Prepare laptop, phone, headset', 'Hand over in person and set up MFA together', 'Check in after a day'], 'Create it a few days early, but switch it on only on the day. Accounts that wait are accounts that somebody can steal.'),
+        pick('The manager writes: "Please give her the same rights as Dennis." What is the danger?', ['Dennis has collected rights from four jobs', 'Copy the role, not the person. Ask what she needs to do, or use the group list of the role.'], [
+          ['None, it is quick', 'It is quick, and now there are two.'],
+          ['Dennis will be jealous', 'He will survive.'],
+          ['She may not like Sales', 'Different department.'],
+        ]),
+        match('What gives her what?', { Licence: 'Office apps and a mailbox', 'Security group': 'Folders and programs', 'Distribution list': 'Mails to the whole team', 'MFA registration': 'Sign-in from home', OU: 'Policies for her department' }, 'If something is missing on Monday, this list tells you which drawer to open.'),
+        pick('She signs in to Microsoft 365 and sees no Outlook. Account and password are fine. What is missing?', ['A licence', 'No licence, no mailbox. Assign it, and give it a few minutes.'], [
+          ['A new laptop', 'It is not the laptop.'],
+          ['MFA', 'She got in.'],
+          ['Patience', 'Only after you have assigned the licence.'],
+        ]),
+        read('How does she get her first password?', 'Not by email, because she cannot read any yet. In person, or a temporary access pass that works once.', {
+          show: chat(['You', 'Hi, I am from IT. This is a pass that works for the next hour. We use it once, and set up your phone.'], ['New', 'And my password?'], ['You', 'You choose it yourself, and nobody else ever needs it. Not even us. If somebody asks for it, that is not us.']),
+        }),
+        read('The ten minutes that save ten tickets', ['How to reach us. How to lock the screen. How to print. Where files belong. What a strange email looks like, and which button to press.', 'On day one people remember faces, not facts. So show your face, and send the facts afterwards.']),
+        many('What makes a first day go wrong?', ['HR told IT on Friday at 16:30', 'Nobody ordered the laptop', 'The account name has a typo'], ['The user is friendly', 'There is a checklist', 'IT comes by in person'], 'Two of the three are about talking to each other, not about technology.'),
+      ],
+      ask: { q: 'How would you prepare for a new employee starting on Monday?', hits: ['Checklist from HR: name, role, manager, date', 'Account, licences, role groups, device, MFA', 'Hand over in person, test together', 'Follow up the next day'] },
+    },
+  ],
+};

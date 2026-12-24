@@ -14,8 +14,8 @@ export const people: Course = {
       goal: 'open and close a call so that people relax',
       steps: [
         read('They decide fast', ['Whoever calls has already tried for twenty minutes, is late with something, and feels a bit stupid. In ten seconds they decide if you are going to help or if this will be work.', 'You do not need a perfect voice. You need to sound as if you were glad they called.']),
-        order('A good opening', ['Company or team name', 'Your name', 'An offer to help', 'Listen without interrupting', 'Repeat the problem in your words'], '"IT help desk, this is Ian. What can I do for you?" Then be quiet. The next minute belongs to them.'),
-        pick('Which answer would you like to hear?', ['"IT help desk, Ian speaking. How can I help?"', 'Who, where, and an offer. Four seconds.'], [
+        order('A good opening', ['Company or team name', 'Your name', 'An offer to help', 'Listen without interrupting', 'Repeat the problem in your words'], '"IT help desk, this is Alex. What can I do for you?" Then be quiet. The next minute belongs to them.'),
+        pick('Which answer would you like to hear?', ['"IT help desk, Alex speaking. How can I help?"', 'Who, where, and an offer. Four seconds.'], [
           ['"Yes?"', 'Did I call the right place? Is somebody angry already?'],
           ['"Ticket number?"', 'They called because they do not have one.'],
           ['"Thank you for calling the Mostly Freight Service Excellence Center, your call may be recorded, my name is..."', 'By now they have hung up.'],
