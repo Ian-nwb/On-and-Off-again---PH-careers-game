@@ -1,0 +1,14 @@
+// Maven Central often answers "429 Too Many Requests" to GitHub's shared machines.
+// Google keeps a public mirror of it, so that one is asked first.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+allprojects {
+    buildscript {
+        repositories {
+            maven { url = uri(mirror) }
+        }
+    }
+    repositories {
+        maven { url = uri(mirror) }
+    }
+}

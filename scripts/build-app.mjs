@@ -38,7 +38,7 @@ const result = await build({
   logLevel: 'warning',
 });
 
-const page = (head, foot) => `<!doctype html>
+const page = (head, foot) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">

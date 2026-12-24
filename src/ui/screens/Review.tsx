@@ -62,14 +62,18 @@ export function Review({ summary }: { summary: ShiftSummary }) {
     const row = summary.tickets.map((t) => (t.points >= 850 ? '🟩' : t.points >= 500 ? '🟨' : '🟥')).join('');
     const text = `Off & On Again, ${shiftName(summary.shift)}\n${grade.label}, ${summary.points.toLocaleString('en-US')} points\n${row}`;
     const url = homepage() || undefined;
+    const all = url ? `${text}\n${url}` : text;
     try {
-      if (navigator.share) await navigator.share({ text, url });
-      else {
-        await navigator.clipboard.writeText(url ? `${text}\n${url}` : text);
-        toast('Copied', 'Paste it wherever you like.', 'good');
-      }
+      if (navigator.share) return await navigator.share({ text, url });
+    } catch (e) {
+      // Closed by the player. Anything else means there is no share sheet here.
+      if ((e as Error).name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(all);
+      toast('Copied', 'Paste it wherever you like.', 'good');
     } catch {
-      /* The share sheet was closed. */
+      toast('Could not copy that', 'A screenshot works as well.', 'bad');
     }
   };
 

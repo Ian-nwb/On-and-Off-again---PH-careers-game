@@ -75,7 +75,11 @@ jobs:
         working-directory: mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --console=plain
+          for try in 1 2 3; do
+            ./gradlew --init-script ../mirror.init.gradle assembleRelease --console=plain && break
+            [ "$try" = 3 ] && exit 1
+            echo "Try $try failed. Waiting a minute, in case it was the network." && sleep 60
+          done
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/off-and-on-again.apk"
 
       - uses: actions/upload-artifact@v7
