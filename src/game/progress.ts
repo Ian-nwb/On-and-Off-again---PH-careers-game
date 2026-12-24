@@ -14,6 +14,8 @@ export interface Settings {
   /** Fewer pixels, no shadows: for phones that get warm. */
   light: boolean;
   text: 'm' | 'l' | 'xl';
+  /** Time of the daily reminder, or empty. */
+  remind: string;
 }
 
 export interface Progress {
@@ -71,7 +73,7 @@ export const blank = (): Progress => ({
   days: {},
   planned: 0,
   stories: {},
-  settings: { sound: true, music: true, haptics: true, light: false, text: 'm' },
+  settings: { sound: true, music: true, haptics: true, light: false, text: 'm', remind: '' },
 });
 
 /** Embedded previews can refuse storage. The game still runs. */

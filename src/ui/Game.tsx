@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
-import { type Screen, activeTicket, init, useApp } from '../game/store';
+import { today } from '../game/days';
+import { type Screen, activeTicket, getState, init, useApp } from '../game/store';
 import { Guide } from './Guide';
 import { Tip } from './Mags';
 import { Stage } from './Stage';
 import { Tabs } from './Tabs';
 import { useBack } from './back';
+import { setBars } from './bars';
 import { coach } from './coach';
+import { plan } from './remind';
 import { Build } from './screens/Build';
 import { Cards } from './screens/Cards';
 import { Console } from './screens/Console';
@@ -44,11 +47,21 @@ export function Game() {
   useEffect(init, []);
   useBack();
 
-  const { shift, sheet, screen, param } = app;
+  const { shift, sheet, screen, param, progress } = app;
+  // Learned something today? Then the reminder for today is off, and the next ones are planned.
+  const here = !!progress.days[today()];
+  useEffect(() => void plan(getState().progress), [here]);
+
   const active = activeTicket(shift);
   const about = sheet && 'id' in sheet ? shift?.tickets.find((t) => t.id === sheet.id) : null;
   const tip = sheet?.kind === 'ticket' ? coach(app) : null;
   const tabs = WITH_TABS.includes(screen);
+  const clock = shift?.clock;
+  useEffect(() => {
+    const full = screen === 'console' || (screen === 'game' && param !== 'crimp' && param !== 'words');
+    const night = ['home', 'shift', 'you'].includes(screen) && document.documentElement.dataset.sky === 'dark';
+    setBars(full || night, full || tabs);
+  }, [screen, param, tabs, clock]);
 
   return (
     <div className={`app s-${screen}${tabs ? ' tabbed' : ''}`}>

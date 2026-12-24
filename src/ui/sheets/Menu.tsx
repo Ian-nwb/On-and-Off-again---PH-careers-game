@@ -3,6 +3,7 @@ import { sound } from '../../audio/sound';
 import type { Settings } from '../../game/progress';
 import { abandonShift, applySettings, getState, pauseToHome, set, setProgress, startTour, useApp } from '../../game/store';
 import { Key, SheetFrame } from '../bits';
+import { TIMES, askFirst, canRemind, plan } from '../remind';
 
 const SWITCHES = { sound: 'Sound', music: 'Hold music', haptics: 'Vibration', light: 'Light graphics' } as const;
 const SIZES: { id: Settings['text']; name: string }[] = [
@@ -14,12 +15,20 @@ const SIZES: { id: Settings['text']; name: string }[] = [
 export function Menu() {
   const app = useApp();
   const [sure, setSure] = useState(false);
+  const [refused, setRefused] = useState(false);
   const { settings } = app.progress;
   const close = () => (sound.key(), set({ sheet: null }));
   const change = (patch: Partial<Settings>) => {
     sound.key();
     setProgress({ settings: { ...getState().progress.settings, ...patch } });
     applySettings();
+  };
+
+  const remind = async (time: string) => {
+    if (time && !(await askFirst())) return setRefused(true);
+    setRefused(false);
+    change({ remind: time });
+    void plan(getState().progress);
   };
 
   return (
@@ -66,6 +75,19 @@ export function Menu() {
           </button>
         ))}
       </div>
+      {!app.shift && canRemind() && (
+        <div className="sizes times" role="radiogroup" aria-label="Daily reminder">
+          <span>
+            Remind me
+            <small>{refused ? 'Android said no. You can allow it in the settings of your phone.' : 'Only on days when you have not been here'}</small>
+          </span>
+          {['', ...TIMES].map((t) => (
+            <button key={t} type="button" role="radio" aria-checked={settings.remind === t} onClick={() => void remind(t)}>
+              {t || 'Never'}
+            </button>
+          ))}
+        </div>
+      )}
       {!app.shift && (
         <div className="stack">
           <Key wide icon="play" onClick={() => (sound.key(), startTour())}>

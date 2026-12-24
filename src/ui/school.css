@@ -1312,6 +1312,18 @@
   color: #fff;
   box-shadow: 0 3px 0 #000;
 }
+.times {
+  flex-wrap: wrap;
+}
+.times > span {
+  flex: 1 0 100%;
+}
+.times small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 450;
+}
 .sizes .l {
   font-size: 1.1em;
 }

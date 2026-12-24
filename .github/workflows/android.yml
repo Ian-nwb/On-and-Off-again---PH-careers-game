@@ -1,19 +1,14 @@
 name: Android app
 
 # Every push to main builds an APK. Open the finished run and download it at the bottom of the page.
-# Publish a release with a new tag like v1.0.0, or push the tag, and the APK is attached to it, with a link you can share.
-# Started by hand, or from a branch called emulator, it also opens the app on a virtual phone.
+# Publish a release with a new tag like v2.0.0, or push the tag, and the APK is attached to it, with a link you can share.
+# Started by hand, or from a branch called emulator, it also plays the app on a virtual phone.
 on:
   push:
     branches: [main, emulator]
     tags: ['v*']
     paths-ignore: ['**.md']
   workflow_dispatch:
-    inputs:
-      api_base:
-        description: 'Address of your site, like https://my-game.vercel.app. Empty: no scoreboard.'
-        required: false
-        default: ''
 
 concurrency:
   group: android-${{ github.ref }}
@@ -27,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      # Settings > Secrets and variables > Actions > Variables
-      API_BASE: ${{ inputs.api_base || vars.API_BASE }}
       OWN_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      # The build for the virtual phone can be looked into from outside. It is never published.
+      TRY: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/emulator' }}
     steps:
       - uses: actions/checkout@v6
 
@@ -43,17 +38,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Build the game as plain files
+      - name: Build the game and the Android project
         run: |
           npm ci --no-audit --no-fund
-          npm run build:app
-
-      - name: Create the Android project
-        working-directory: mobile
-        run: |
-          npm ci --no-audit --no-fund
-          npx cap add android
-          node brand.mjs
+          npm run android
 
       # Optional. Without these secrets the testing key in mobile/ is used.
       - name: Unpack your own signing key
@@ -73,15 +61,25 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build the APK
-        working-directory: mobile/android
+        working-directory: android
         run: |
           chmod +x gradlew
           for try in 1 2 3; do
-            ./gradlew --init-script ../mirror.init.gradle assembleRelease --console=plain && break
+            ./gradlew --init-script ../mobile/mirror.init.gradle assembleRelease --console=plain && break
             [ "$try" = 3 ] && exit 1
             echo "Try $try failed. Waiting a minute, in case it was the network." && sleep 60
           done
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/off-and-on-again.apk"
+
+      - name: What the app may do
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/aapt2" dump permissions off-and-on-again.apk
+          "$tools/aapt2" dump badging off-and-on-again.apk | grep -E "^package|sdkVersion|targetSdkVersion|application-label:"
+          ls -l off-and-on-again.apk
+          if "$tools/aapt2" dump permissions off-and-on-again.apk | grep -q "android.permission.INTERNET"; then
+            echo "The app is supposed to work without the internet, so it should not ask for it." && exit 1
+          fi
 
       - uses: actions/upload-artifact@v7
         with:
@@ -99,13 +97,17 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" off-and-on-again.apk --clobber
 
   try:
-    name: Open it on a virtual phone
+    name: Play it on a virtual phone
     needs: apk
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/emulator'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
 
       - uses: actions/download-artifact@v8
         with:
@@ -128,4 +130,4 @@ jobs:
           # The usual software GPU of the emulator falls over when a page draws in 3D. This one is slower and stays up.
           emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: false
-          script: bash mobile/try.sh
+          script: node mobile/try.mjs

@@ -9,6 +9,10 @@
       "insetsHandling": "css",
       "initialViewportFitValueHint": "cover",
       "style": "LIGHT"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_switch",
+      "iconColor": "#ff3d5e"
     }
   }
 }
