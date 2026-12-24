@@ -97,11 +97,16 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" off-and-on-again.apk --clobber
 
   try:
-    name: Play it on a virtual phone
+    name: Play it on a virtual phone, Android API ${{ matrix.api }}
     needs: apk
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/emulator'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # One phone where the app ends below the clock, and one where it reaches behind it.
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v6
 
@@ -121,7 +126,7 @@ jobs:
 
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: Nexus 4

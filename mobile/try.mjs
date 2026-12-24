@@ -119,6 +119,20 @@ async function tap(text, scope = 'button, [role=button], a') {
   await touch(at.x, at.y);
   await wait(700);
 }
+/** A button that belongs to Android and not to the page. */
+async function press(id) {
+  for (let i = 0; i < 8; i++) {
+    const xml = adb('exec-out', 'uiautomator', 'dump', '/dev/tty');
+    const at = xml.match(new RegExp(`resource-id="[^"]*${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
+    if (at) {
+      const [l, t, r, b] = at.slice(1).map(Number);
+      adb('shell', 'input', 'tap', String((l + r) >> 1), String((t + b) >> 1));
+      return true;
+    }
+    await wait(1000);
+  }
+  return false;
+}
 let shots = 0;
 /** A small copy goes into the log, so nobody has to download anything to see it. */
 async function shot(name) {
@@ -242,6 +256,17 @@ try {
   await run(() => document.querySelector('[data-guide="tab-you"]').click());
   await wait(3000);
   await shot('you');
+
+  // The daily reminder. Android asks first.
+  await tap('Settings');
+  await wait(1000);
+  await tap('20:30', '[role=radio]');
+  await wait(2500);
+  if (await press('permission_allow_button')) await wait(2000);
+  check('the reminder is on', await run(() => JSON.parse(localStorage.getItem('off-and-on:progress')).settings.remind === '20:30'));
+  await shot('settings');
+  await tap('Done');
+  await wait(1000);
   await run(() => document.querySelector('[data-guide="tab-home"]').click());
   await wait(2500);
   await tap('Mon');
@@ -249,6 +274,28 @@ try {
   await tap('Sit down');
   await wait(3000);
   await shot('monday');
+
+  // The first call, and the two buttons that once left an empty screen behind.
+  const alive = () => run(() => document.querySelectorAll('#root *').length > 40 && !document.querySelector('[role=dialog]'));
+  await tap('Cora Dizon', '.ticket-card');
+  await tap('One person, Slowed down');
+  await tap('Pick up');
+  await wait(2500);
+  await tap('When did you last restart it?');
+  await wait(1500);
+  await tap('Open the whole conversation');
+  await wait(1000);
+  await shot('conversation');
+  await tap('Back to work');
+  check('back to work from the conversation', await alive());
+  await tap('Pause');
+  await wait(800);
+  await tap('Back to work');
+  check('back to work from the coffee break', await alive());
+  await tap('When did it start?');
+  await wait(1200);
+  check('the call goes on', await alive());
+  await shot('call');
 
   // Put away in the middle of a shift, and back again.
   adb('shell', 'input', 'keyevent', '3');
@@ -264,6 +311,25 @@ try {
   const saved = await run(() => JSON.parse(localStorage.getItem('off-and-on:progress')));
   check('progress is still there', saved.toured === true && !!saved.tickets['black-screen'] && !!saved.missions === true, `${saved.coins} coins`);
   await shot('again');
+
+  // Tomorrow evening. Only the clock is turned, the rest is up to Android.
+  adb('shell', 'input', 'keyevent', '3');
+  adb('root');
+  adb('wait-for-device');
+  adb('shell', 'settings', 'put', 'global', 'auto_time', '0');
+  const [y, m, d] = adb('shell', 'date', '+%Y-%m-%d').split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + 1));
+  const two = (n) => String(n).padStart(2, '0');
+  adb('shell', 'date', `${two(next.getUTCMonth() + 1)}${two(next.getUTCDate())}2031${next.getUTCFullYear()}.00`);
+  let note = '';
+  for (let i = 0; i < 60 && !note; i++) {
+    await wait(3000);
+    note = adb('shell', 'dumpsys', 'notification', '--noredact').match(new RegExp(`pkg=${APP}[\\s\\S]*?android\\.title=\\w+ \\(([^)]*)\\)`))?.[1] ?? '';
+  }
+  check('the reminder comes', !!note, note || adb('shell', 'dumpsys', 'alarm').split('\n').filter((l) => l.includes(APP)).slice(0, 6).join(' | '));
+  adb('shell', 'cmd', 'statusbar', 'expand-notifications');
+  await wait(2500);
+  await shot('reminder');
 } catch (e) {
   check('the whole way', false, e.message);
   await shot('stopped').catch(() => undefined);

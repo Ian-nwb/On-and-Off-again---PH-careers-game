@@ -1,17 +1,43 @@
 # Off & On Again
 
-An IT help desk simulator for your phone. You are the new hire in the basement of a freight company. People call, you find out what is really wrong, fix it, and write a note the next person can use.
+An IT help desk simulator for Android, with a whole school inside. It begins with "what is a computer" and ends with a job interview. In between you sit in the basement of a freight company, and people call you.
 
-No account, no install. Plays offline.
+No account, no server, no ads. The app does not even ask for permission to use the internet.
 
-![Four screens: the title, the tower, a caller, and the terminal](docs/screens.webp)
+![Eight screens: the tower, the lessons, a moving diagram, the command line, a PC in 3D, a cable, your progress and your stickers](docs/screens.webp)
+
+## Get it
+
+**The latest release** is under [Releases](https://github.com/Ian-nwb/ITHD-simulator-/releases). Download `off-and-on-again.apk` on your phone and open it. Android asks once if your browser may install apps.
+
+A new version installs over the old one, and your progress stays. It needs Android 8 or newer, and takes about 4 MB.
 
 ## What is in it
 
-- **A first week written by hand.** 27 tickets, from a PC that has not restarted in 47 days to a fake CFO on the phone.
-- **Every week after that.** New shifts are dealt from 38 causes and 5 kinds of major incident. The same complaint can have five different reasons, so guessing stops working. It gets busier as you go, and something big breaks every Friday.
-- **A career.** Trainee to Head of IT. Every promotion brings a new badge and something new for the basement. There is a case book, a daily shift that is the same for everybody, and a scoreboard.
-- **Practice.** One ticket at a time, by skill, with a new cause every time. 37 interview cards.
+**Desk.** The job itself.
+
+- A tutorial with Mags, your boss, who walks you through the first ticket.
+- A first week written by hand: 28 tickets, from a PC that has not restarted in 47 days to a fake CFO on the phone.
+- Every week after that is dealt from 38 causes and 5 kinds of major incident. The same complaint can have five different reasons, so guessing stops working.
+- A career from Trainee to Head of IT, a daily shift, and single tickets to practise one skill.
+
+**Learn.** From zero to job ready.
+
+- 14 courses with 110 lessons, about eight hours. Computers from zero, the help desk, finding the cause, people, Windows, networks, the command line, hardware, accounts, Microsoft 365, security, the bigger picture, getting the job, and deep dives for later.
+- Diagrams that move, 468 questions, a test and a certificate for every course, a placement test, a short exam and a full one.
+- Cards that come back just before you forget them, a word list, and 143 interview questions with a place to write your own stories.
+
+**Lab.** Your hands, not your memory.
+
+- A practice PC with a command prompt and PowerShell. Type what you like: 24 missions, and 12 ways to break it and find out why.
+- A PC in 3D. Build it part by part, or repair one of 8 that will not start.
+- Seven quick games: ports, subnets, phishing, crimping a cable, triage, plugs and words.
+
+**You.**
+
+- How ready you are for the eight things that job ads ask for, and what to do next.
+- Honest lines for your resume, 42 stickers for your laptop, and a basement to decorate.
+- A backup as a piece of text that you can keep or move to another phone.
 
 ## Is it like the real job?
 
@@ -25,55 +51,43 @@ The advice in the game follows these sources:
 - MetricNet service desk benchmarks, for the averages shown in the review
 - The ServiceNow priority matrix, CompTIA A+ objectives, and what L1 job ads ask for
 
-SLA times are shorter than in most companies, so that a day fits on a phone. Every company sets its own.
+SLA times are shorter than in most companies, so that a day fits on a phone. Every company sets its own. A certificate from this app is for your wall, not for your resume. The exams that employers know are CompTIA A+ and the ones from Microsoft.
 
-## Put it online
-
-1. Import this repository on [Vercel](https://vercel.com/new).
-2. In the project, open **Storage**, create a **Neon** database and connect it. That sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
-3. Redeploy. The build creates the tables.
-
-Without a database everything works except the scoreboard.
-
-## Offline and Android
-
-**From the website:** open it once in Chrome on your phone, then choose *Install app* or *Add to Home screen*. After the first visit it starts without a connection. Scores you earn offline are sent when you are back online.
-
-**As an APK:** every push to `main` builds one. Open **Actions**, then **Android app**, then the latest run, and download `off-and-on-again.apk` at the bottom. To get a link you can share, publish a release with a new tag (**Releases**, then **Draft a new release**), or push the tag:
+## Build it
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+npm ci
+npm run dev        # http://localhost:5173, in the browser
+npm test           # plays every ticket, mission and shift
+npm run android    # makes the folder android/, open it in Android Studio
 ```
 
-The APK is attached to the release about three minutes later. To connect it to your scoreboard, add a repository variable `API_BASE` with the address of your site (Settings, Secrets and variables, Actions, Variables).
+Every push to `main` also builds an APK on GitHub: **Actions**, then **Android app**, then the latest run, at the bottom of the page. If you publish a release with a new tag, the APK is attached to it a few minutes later.
 
 The builds are signed with `mobile/testing.keystore`. That key is public on purpose, so that a new version installs over the old one. Before you hand the app to strangers, use your own key: set the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
 
-## Run it yourself
-
-```bash
-npm install
-npm run dev        # http://localhost:3000, with a small Postgres in .pglite
-npm test
-```
-
-`npm run build:app -- --single` puts the whole game into one HTML file.
+A push to a branch called `emulator` builds the same app and plays it on a virtual phone without a connection. The script is `mobile/try.mjs`.
 
 ## How it works
 
-The game is a pure function: `apply(shift, action)` returns the next shift. There is no randomness outside the seed and no clock outside the game, so the same actions always give the same result. The phone sends its list of actions, never a score. The server plays the shift again and counts that.
+The game is a pure function: `apply(shift, action)` returns the next shift. There is no randomness outside the seed and no clock outside the game, so the same actions always give the same result. That is how the tests can play every shift from start to end.
 
 | Folder | What is there |
 | --- | --- |
-| `src/game/engine` | Rules, scoring, the simulated PC and its terminal |
-| `src/game/content/tickets` | The first week, one file per day |
+| `src/game/engine` | Rules, scoring, the simulated PCs and their terminal |
+| `src/game/content/tickets` | The tutorial and the first week, one file per day |
 | `src/game/content/generated` | Families, causes and incidents for everything after it |
-| `src/world` | The tower: three.js and GSAP, no model files |
+| `src/school` | Courses, interview questions, and the word list that builds itself |
+| `src/lab` | The practice PC, its two shells, missions, faults, and the steps of the PC builder |
+| `src/games` | What the seven quick games ask |
+| `src/world` | The tower, the classroom, the basement and the PC: three.js and GSAP, no model files |
 | `src/ui` | Screens and panels, React and plain CSS |
 | `src/audio` | All sounds, made in the browser |
-| `src/server` | Controllers, services, repositories, validators |
-| `db/migrations` | Plain SQL, applied once each by `scripts/migrate.mjs` |
-| `mobile` | What turns the static build into an Android app |
+| `mobile` | What turns the build into an Android app |
+
+### Add a lesson
+
+Open a course in `src/school/courses` and add an entry to `lessons`. A lesson is a list of steps: `read`, `words`, `parts` and `flow` explain something, `pick`, `many`, `order`, `match`, `sort`, `type` and `spot` ask something. The questions turn into cards by themselves, and the words appear in the word list. The tests tell you if a lesson is too long, too thin, or has two right answers.
 
 ### Add a cause
 
@@ -81,7 +95,7 @@ Pick a family in `src/game/content/generated` and add an entry to `causes`: what
 
 ## Privacy
 
-A player is a random id on one phone. The server stores a hash of it, three letters and points. To slow down spam it also keeps a salted hash of the sender's address for about an hour.
+Nothing leaves the phone. There is no server, no tracking and no permission to use the internet. The app asks to show notifications only if you switch on the daily reminder.
 
 ## Fonts
 
