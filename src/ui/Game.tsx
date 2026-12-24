@@ -1,50 +1,68 @@
-'use client';
-
 import { useEffect } from 'react';
-import { activeTicket, init, useApp } from '../game/store';
+import { type Screen, activeTicket, init, useApp } from '../game/store';
+import { Tip } from './Mags';
 import { Stage } from './Stage';
+import { Tabs } from './Tabs';
+import { useBack } from './back';
+import { coach } from './coach';
+import { Cards } from './screens/Cards';
 import { Contract } from './screens/Contract';
+import { Glossary } from './screens/Glossary';
 import { Home } from './screens/Home';
 import { Interview } from './screens/Interview';
-import { Leaderboard } from './screens/Leaderboard';
+import { Lab } from './screens/Lab';
+import { Course, Learn } from './screens/Learn';
+import { Lesson } from './screens/Lesson';
 import { Queue } from './screens/Queue';
 import { Review } from './screens/Review';
 import { Runbook } from './screens/Runbook';
+import { Test } from './screens/Test';
 import { Title } from './screens/Title';
 import { Workspace } from './screens/Workspace';
+import { You } from './screens/You';
+import { Backup } from './sheets/Backup';
 import { BadgeSheet } from './sheets/Badge';
 import { Log } from './sheets/Log';
 import { Menu } from './sheets/Menu';
 import { Slip } from './sheets/Slip';
 import { TicketSheet } from './sheets/TicketSheet';
 import { WrapUp } from './sheets/WrapUp';
-import { Tip } from './Mags';
-import { useBack } from './back';
-import { coach } from './coach';
+
+/** Screens that keep the bar with the four places. */
+const WITH_TABS: Screen[] = ['home', 'learn', 'lab', 'you', 'course'];
 
 export function Game() {
   const app = useApp();
   useEffect(init, []);
   useBack();
 
-  const { shift, sheet, screen } = app;
+  const { shift, sheet, screen, param } = app;
   const active = activeTicket(shift);
   const about = sheet && 'id' in sheet ? shift?.tickets.find((t) => t.id === sheet.id) : null;
   const tip = sheet?.kind === 'ticket' ? coach(app) : null;
+  const tabs = WITH_TABS.includes(screen);
 
   return (
-    <div className={`app s-${screen}`}>
+    <div className={`app s-${screen}${tabs ? ' tabbed' : ''}`}>
       <Stage />
       <div className={`ui${sheet?.kind === 'slip' ? ' gone' : ''}`} inert={!!sheet}>
         {screen === 'title' && <Title />}
         {screen === 'home' && <Home />}
+        {screen === 'learn' && <Learn />}
+        {screen === 'course' && <Course />}
+        {screen === 'lesson' && <Lesson key={param} />}
+        {screen === 'test' && <Test key={param} />}
+        {screen === 'cards' && <Cards />}
+        {screen === 'glossary' && <Glossary />}
+        {screen === 'lab' && <Lab />}
+        {screen === 'you' && <You />}
         {screen === 'shift' && shift && (active ? <Workspace shift={shift} ticket={active} /> : <Queue shift={shift} />)}
         {screen === 'review' && app.summary && <Review summary={app.summary} />}
         {screen === 'contract' && <Contract />}
         {screen === 'runbook' && <Runbook />}
         {screen === 'interview' && <Interview />}
-        {screen === 'board' && <Leaderboard />}
       </div>
+      {tabs && <Tabs />}
 
       {sheet?.kind === 'ticket' && about && shift && <TicketSheet shift={shift} ticket={about} />}
       {sheet?.kind === 'slip' && about && shift && <Slip shift={shift} ticket={about} />}
@@ -52,6 +70,7 @@ export function Game() {
       {sheet?.kind === 'log' && active && <Log ticket={active} />}
       {sheet?.kind === 'menu' && <Menu />}
       {sheet?.kind === 'badge' && <BadgeSheet />}
+      {sheet?.kind === 'backup' && <Backup />}
       {tip && (
         <div className="over-sheet">
           <Tip text={tip} />

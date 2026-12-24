@@ -1,5 +1,3 @@
-'use client';
-
 import type { Ticket } from '../../game/engine/types';
 import { act } from '../../game/store';
 import { sound } from '../../audio/sound';

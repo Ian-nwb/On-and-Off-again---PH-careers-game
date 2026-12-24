@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { ticketById } from '../../game/content/tickets';
 import { PEOPLE } from '../../game/content/people';

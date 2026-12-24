@@ -1,5 +1,3 @@
-'use client';
-
 import { RANKS, careerPoints, nextRank, rankAt } from '../../game/career';
 import { set, useApp } from '../../game/store';
 import { sound } from '../../audio/sound';

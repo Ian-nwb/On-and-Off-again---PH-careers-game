@@ -1,5 +1,3 @@
-'use client';
-
 import gsap from 'gsap';
 import { useRef } from 'react';
 import { careerPoints, cleared, contractDue, currentWeek, dayOpen, nextRank, rankAt } from '../../game/career';
@@ -7,8 +5,9 @@ import { DAYS, TWISTS, dailyId, dailyNumber, daysOf, shiftById } from '../../gam
 import { GRADES } from '../../game/engine/score';
 import { go, resumeShift, set, shiftName, startShift, useApp } from '../../game/store';
 import { sound } from '../../audio/sound';
-import { Key, Wires } from '../bits';
+import { Wires } from '../bits';
 import { Icon } from '../icons';
+import { Purse } from '../Tabs';
 
 /** The time card: pick a day, punch in. */
 export function Home() {
@@ -48,9 +47,7 @@ export function Home() {
           <br />
           Again
         </h1>
-        <button type="button" className="round" aria-label="Settings" onClick={() => (sound.key(), set({ sheet: { kind: 'menu' } }))}>
-          <Icon name="sound" />
-        </button>
+        <Purse />
       </header>
 
       <div ref={card} className="timecard">
@@ -113,29 +110,18 @@ export function Home() {
             );
           })}
           <li className="daily">
-            <button type="button" disabled={!cleared(progress, 'mon')} onClick={() => punch(today, `Daily #${dailyNumber(today)}`, 'Five tickets, the same ones for everybody today.')}>
+            <button type="button" disabled={!cleared(progress, 'mon')} onClick={() => punch(today, `Daily #${dailyNumber(today)}`, 'Five tickets. Tomorrow there are five others.')}>
               <b className="day">
                 <Icon name="clock" size={26} />
               </b>
               <span className="what">
                 Daily #{dailyNumber(today)}
-                <small>{!cleared(progress, 'mon') ? 'Finish Mon first' : dailyDef.twist ? TWISTS[dailyDef.twist].name : 'Same five tickets for everybody'}</small>
+                <small>{!cleared(progress, 'mon') ? 'Finish Mon first' : dailyDef.twist ? TWISTS[dailyDef.twist].name : 'Five tickets, new every morning'}</small>
               </span>
               {daily ? <span className="mono score">{daily.points.toLocaleString('en-US')}</span> : cleared(progress, 'mon') ? <span className="punch">Punch in</span> : null}
             </button>
           </li>
         </ol>
-        <div className="row home-keys">
-          <Key icon="kb" onClick={() => (sound.key(), go('runbook'))}>
-            Runbook
-          </Key>
-          <Key icon="mic" onClick={() => (sound.key(), go('interview'))}>
-            Interview
-          </Key>
-          <Key icon="cup" onClick={() => (sound.key(), go('board'))}>
-            Scores
-          </Key>
-        </div>
       </div>
     </main>
   );

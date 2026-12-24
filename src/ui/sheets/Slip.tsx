@@ -1,11 +1,9 @@
-'use client';
-
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import { PEOPLE } from '../../game/content/people';
 import { ticketById } from '../../game/content/tickets';
 import type { Outcome, Shift, Ticket } from '../../game/engine/types';
-import { dismissSlip, useApp } from '../../game/store';
+import { dismissSlip } from '../../game/store';
 import { sound } from '../../audio/sound';
 import { Key, SheetFrame, Stars, Wires } from '../bits';
 import { Icon } from '../icons';
@@ -27,12 +25,10 @@ const BREACH =
 
 /** The receipt after every ticket: what it scored, what happened, what to take to the real job. */
 export function Slip({ shift, ticket }: { shift: Shift; ticket: Ticket }) {
-  const { stats } = useApp();
   const root = useRef<HTMLDivElement>(null);
   const def = ticketById(ticket.id);
   const r = ticket.result!;
   const first = PEOPLE[def.who].first;
-  const crowd = stats?.[def.variant ?? ticket.id];
   const breach = r.outcome === 'breach';
 
   useLayoutEffect(() => {
@@ -84,12 +80,6 @@ export function Slip({ shift, ticket }: { shift: Shift; ticket: Ticket }) {
             ))}
           </ul>
         )}
-        {crowd && crowd.plays >= 10 && (
-          <p className="quiet">
-            {Math.round((crowd.solved / crowd.plays) * 100)}% of players get this one right.
-          </p>
-        )}
-
         <Wires />
         <section className="lesson">
           <h3>{def.debrief.title}</h3>

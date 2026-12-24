@@ -1,5 +1,3 @@
-'use client';
-
 import gsap from 'gsap';
 import { type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
 import { go, haptic, set, setProgress, startShift } from '../../game/store';

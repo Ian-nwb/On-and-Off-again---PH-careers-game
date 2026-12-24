@@ -1,36 +1,49 @@
+import { App } from '@capacitor/app';
 import { useEffect } from 'react';
-import { type AppState, act, activeTicket, getState, go, set, useApp } from '../game/store';
+import { HUBS, act, activeTicket, getState, go, goBack, set } from '../game/store';
 
-/** What the back button does right now, or null when it may leave the game. */
-function backOf(a: AppState): (() => void) | null {
-  const { sheet, screen, shift } = a;
-  if (sheet) return sheet.kind === 'slip' ? () => {} : () => set({ sheet: null });
-  if (screen === 'shift' && shift) return activeTicket(shift) ? () => act({ t: 'leave' }) : () => set({ sheet: { kind: 'menu' } });
-  if (screen === 'home' || screen === 'title' || screen === 'boot') return null;
-  return () => go('home');
+/** Screens can ask to handle "back" themselves, for example to leave a fold-out first. */
+const inner: (() => boolean)[] = [];
+export function useInnerBack(handler: () => boolean) {
+  useEffect(() => {
+    inner.push(handler);
+    return () => void inner.splice(inner.indexOf(handler), 1);
+  });
 }
 
-/**
- * The Android back button and the back gesture move inside the game instead of closing it.
- * One extra history entry stands guard. When it is popped, the game takes a step back
- * and puts a new one in place if there is still somewhere to go.
- */
+/** One step back. Returns false when there is nowhere left to go inside the game. */
+export function stepBack(): boolean {
+  const { sheet, screen, shift } = getState();
+  if (sheet) {
+    // A receipt has its own button, because something still has to happen with it.
+    if (sheet.kind !== 'slip') set({ sheet: null });
+    return true;
+  }
+  if (inner.at(-1)?.()) return true;
+  if (screen === 'shift' && shift) {
+    if (activeTicket(shift)) act({ t: 'leave' });
+    else set({ sheet: { kind: 'menu' } });
+    return true;
+  }
+  if (screen === 'home' || screen === 'title' || screen === 'boot') return false;
+  if ((HUBS as string[]).includes(screen)) go('home');
+  else goBack();
+  return true;
+}
+
+/** Android's back button and back gesture. From the desk they put the app away, like everywhere else. */
 export function useBack() {
-  const app = useApp();
-  const needed = backOf(app) !== null;
-
   useEffect(() => {
-    if (needed && !history.state?.guard) history.pushState({ ...history.state, guard: true }, '');
-  }, [needed, app.tick]);
-
-  useEffect(() => {
-    const pop = () => {
-      const back = backOf(getState());
-      if (!back) return;
-      back();
-      if (backOf(getState())) history.pushState({ ...history.state, guard: true }, '');
+    const listening = App.addListener('backButton', () => {
+      if (!stepBack()) void App.minimizeApp();
+    });
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) stepBack();
     };
-    window.addEventListener('popstate', pop);
-    return () => window.removeEventListener('popstate', pop);
+    window.addEventListener('keydown', esc);
+    return () => {
+      void listening.then((l) => l.remove());
+      window.removeEventListener('keydown', esc);
+    };
   }, []);
 }

@@ -1,12 +1,10 @@
-'use client';
-
 import { useEffect, useRef } from 'react';
 import { RANKS, careerPoints, rankAt } from '../game/career';
 import { PEOPLE } from '../game/content/people';
 import { ticketById } from '../game/content/tickets';
 import type { PersonId, Shift, Ticket } from '../game/engine/types';
 import { stage } from '../game/stage';
-import { type AppState, activeTicket, flip, getState, isOpen, openTicket, set, useApp } from '../game/store';
+import { type AppState, type Screen, activeTicket, flip, getState, isOpen, openTicket, set, useApp } from '../game/store';
 import type { FaceId } from '../world/people';
 import type { PersonView, View } from '../world/world';
 
@@ -48,8 +46,14 @@ function peopleOf(s: Shift | null): Partial<Record<PersonId, PersonView>> {
   return out;
 }
 
+const CLASS: Screen[] = ['course', 'lesson', 'test', 'cards', 'glossary', 'runbook', 'interview'];
+const DEN: Screen[] = ['you', 'stickers', 'ready', 'shop'];
+
 function viewOf(a: AppState): View {
   if (a.screen === 'title') return { kind: a.power === 'on' ? 'hello' : 'title' };
+  if (a.screen === 'learn' || a.screen === 'course') return { kind: 'class', frame: 'hub' };
+  if (CLASS.includes(a.screen)) return { kind: 'class', frame: 'lesson' };
+  if (DEN.includes(a.screen)) return { kind: 'den', close: a.screen === 'shop' };
   if (a.screen === 'review' || a.screen === 'contract') return { kind: 'review' };
   if (a.screen !== 'shift') return { kind: 'home' };
   const t = activeTicket(a.shift);
@@ -103,6 +107,7 @@ export function Stage() {
         return;
       }
       stage.world = world;
+      world.setLight(getState().progress.settings.light);
       const fit = () => world.resize(window.innerWidth, window.innerHeight, window.innerWidth >= WIDE ? PANEL : 0);
       fit();
       if (getState().screen === 'title') world.freeze(true);

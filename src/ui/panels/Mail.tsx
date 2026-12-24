@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import type { MailPart, Ticket } from '../../game/engine/types';
 import { act, haptic } from '../../game/store';

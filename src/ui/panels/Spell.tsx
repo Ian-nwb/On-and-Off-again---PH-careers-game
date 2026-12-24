@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 import type { PersonId, Spelling } from '../../game/engine/types';
 import { stage } from '../../game/stage';

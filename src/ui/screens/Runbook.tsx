@@ -1,11 +1,9 @@
-'use client';
-
 import { useState } from 'react';
 import { FAMILIES, INCIDENTS } from '../../game/content/generated';
 import { KB, KB_ORDER } from '../../game/content/kb';
 import { TICKETS, ticketById } from '../../game/content/tickets';
 import type { SkillId } from '../../game/engine/types';
-import { go, startShift, useApp } from '../../game/store';
+import { go, startDrill, startShift, useApp } from '../../game/store';
 import { sound } from '../../audio/sound';
 import { Key, Stars } from '../bits';
 import { Icon } from '../icons';
@@ -58,11 +56,10 @@ export function Runbook() {
   const seen = ALL.filter((c) => best(c.id)).length;
 
   const practise = (id: string) => startShift(`practice:${id}`, 'One ticket', ticketById(id).subject);
-  const drill = (family: string, name: string) => startShift(`practice:${family}:${Math.floor(Math.random() * 1e6)}`, 'One ticket', `${name}. Find out why.`);
   const back = () => {
     sound.key();
     if (open) setOpen(null);
-    else go('home');
+    else go('learn');
   };
 
   return (
@@ -152,7 +149,7 @@ export function Runbook() {
                     {skill === id && (
                       <div className="asks inset">
                         {fresh.map((f) => (
-                          <Key key={f.id} look="soft" wide icon="play" onClick={() => drill(f.id, f.name)}>
+                          <Key key={f.id} look="soft" wide icon="play" onClick={() => startDrill(f.id)}>
                             {f.name}, a new cause every time
                           </Key>
                         ))}

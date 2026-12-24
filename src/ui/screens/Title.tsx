@@ -1,5 +1,3 @@
-'use client';
-
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useLayoutEffect, useRef, useState } from 'react';

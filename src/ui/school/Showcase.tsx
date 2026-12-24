@@ -1,0 +1,128 @@
+import type { Show } from '../../school/types';
+import { Plug, plugName } from './Plug';
+import { Thing } from './Thing';
+
+/** Whatever stands next to the words: a console, a table, a stack of layers. */
+export function Showcase({ show }: { show: Show }) {
+  switch (show.k) {
+    case 'term':
+      return (
+        <div className="s-term mono" tabIndex={0}>
+          {show.lines.map((l, i) => (
+            <pre key={i} className={/^(C:\\|PS )/.test(l) ? 'in' : ''}>
+              {l || ' '}
+            </pre>
+          ))}
+        </div>
+      );
+    case 'table':
+      return (
+        <div className="s-table">
+          <table>
+            <thead>
+              <tr>
+                {show.head.map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {show.rows.map((r, i) => (
+                <tr key={i}>
+                  {r.map((c, j) => (
+                    <td key={j}>{c}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'stack':
+      return (
+        <ol className="s-stack">
+          {show.layers.map(([name, text]) => (
+            <li key={name}>
+              <b>{name}</b>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ol>
+      );
+    case 'bars': {
+      const max = Math.max(...show.bars.map((b) => b[1]));
+      return (
+        <ul className="s-bars">
+          {show.bars.map(([name, value, text]) => (
+            <li key={name}>
+              <span>
+                {name} <b>{text}</b>
+              </span>
+              <i style={{ transform: `scaleX(${Math.max(0.012, value / max)})` }} aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    case 'dialog':
+      return (
+        <div className="s-dialog">
+          <header>
+            {show.title}
+            <span aria-hidden="true">×</span>
+          </header>
+          <p>{show.text}</p>
+          <footer>
+            {show.buttons.map((b) => (
+              <span key={b}>{b}</span>
+            ))}
+          </footer>
+        </div>
+      );
+    case 'note':
+      return (
+        <dl className="s-note">
+          <h4>{show.title}</h4>
+          {show.lines.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case 'chat':
+      return (
+        <ol className="s-chat">
+          {show.lines.map(([who, text], i) => (
+            <li key={i} className={who === 'You' ? 'you' : ''}>
+              <small>{who}</small>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      );
+    case 'plugs':
+      return (
+        <ul className="s-things">
+          {show.plugs.map((id) => (
+            <li key={id}>
+              <Plug id={id} width={96} />
+              <span>{plugName(id)}</span>
+            </li>
+          ))}
+        </ul>
+      );
+    case 'things':
+      return (
+        <ul className="s-things">
+          {show.things.map(([id, text]) => (
+            <li key={text}>
+              <Thing id={id} size={44} />
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      );
+  }
+}

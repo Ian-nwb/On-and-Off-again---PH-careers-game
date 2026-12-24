@@ -1,5 +1,3 @@
-'use client';
-
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import { PEOPLE, floorLabel } from '../../game/content/people';

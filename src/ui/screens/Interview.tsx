@@ -1,5 +1,3 @@
-'use client';
-
 import gsap from 'gsap';
 import { useMemo, useRef, useState } from 'react';
 import { FAMILIES, INCIDENTS } from '../../game/content/generated';
@@ -56,7 +54,7 @@ export function Interview() {
   return (
     <main className="page">
       <header className="page-top">
-        <button type="button" className="round" aria-label="Back" onClick={() => (sound.key(), go('home'))}>
+        <button type="button" className="round" aria-label="Back" onClick={() => (sound.key(), go('learn'))}>
           <Icon name="back" />
         </button>
         <h1>Interview</h1>

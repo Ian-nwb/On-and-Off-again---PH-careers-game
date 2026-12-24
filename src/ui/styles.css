@@ -523,6 +523,7 @@ h3 {
 .home {
   justify-content: space-between;
   color: var(--on-sky);
+  padding-bottom: var(--bar);
 }
 .home-top {
   display: flex;
@@ -540,8 +541,8 @@ h3 {
   color: var(--ink);
   border-radius: 7px 7px 0 0;
   overflow: hidden auto;
-  max-height: 64dvh;
-  padding-bottom: calc(var(--safe-b) + 0.7rem);
+  max-height: 60dvh;
+  padding-bottom: 0.4rem;
   box-shadow: 0 -10px 40px rgb(27 30 60 / 0.16);
 }
 .days button {

@@ -1,5 +1,3 @@
-'use client';
-
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
 import { MATRIX, PRIORITY_NAMES, SLA } from '../game/engine/rules';
@@ -28,10 +26,10 @@ export function Key({ look = 'plain', icon, cost, wide, children, className = ''
   );
 }
 
-export function Stars({ value, size }: { value: number; size?: number }) {
+export function Stars({ value, size, of = 5 }: { value: number; size?: number; of?: number }) {
   return (
-    <span className="stars" role="img" aria-label={`${value} of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((n) => (
+    <span className="stars" role="img" aria-label={`${value} of ${of} stars`}>
+      {[1, 2, 3, 4, 5].slice(0, of).map((n) => (
         <Star key={n} on={n <= value} size={size} />
       ))}
     </span>
@@ -86,14 +84,7 @@ export function SheetFrame({ title, onClose, children, tall, className = '' }: {
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose?.();
-    window.addEventListener('keydown', esc);
-    return () => {
-      window.removeEventListener('keydown', esc);
-      before?.focus?.();
-    };
-    // Only on open and close.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => before?.focus?.();
   }, []);
   return (
     <div className="sheet-wrap">
@@ -102,6 +93,21 @@ export function SheetFrame({ title, onClose, children, tall, className = '' }: {
         {children}
       </div>
     </div>
+  );
+}
+
+/** Petty cash. */
+export function Coins({ n, plus }: { n: number; plus?: boolean }) {
+  return (
+    <span className="coins" aria-label={`${n} coins`}>
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="9" fill="#e39a0c" />
+        <circle cx="10" cy="9.2" r="8.2" fill="#ffc93c" />
+        <path d="M8.200 5.700v7M11.800 5.700a3.500 3.500 0 1 1 0 7" fill="none" stroke="#b36f00" strokeWidth="1.700" strokeLinecap="round" />
+      </svg>
+      {plus ? '+' : ''}
+      {n.toLocaleString('en-US')}
+    </span>
   );
 }
 

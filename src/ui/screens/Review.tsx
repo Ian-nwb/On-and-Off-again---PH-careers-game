@@ -1,16 +1,13 @@
-'use client';
-
 import gsap from 'gsap';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { hasServer, homepage } from '../../game/api';
+import { useLayoutEffect, useRef } from 'react';
 import { contractDue, nextShift } from '../../game/career';
-import { DAYS, daysOf, isRanked, weekOf } from '../../game/content/shifts';
+import { DAYS, daysOf, weekOf } from '../../game/content/shifts';
 import { ticketById } from '../../game/content/tickets';
 import { GRADES, type ShiftSummary } from '../../game/engine/score';
-import { getState, go, sendScores, setProgress, shiftName, startShift, toast, useApp } from '../../game/store';
+import { go, shiftName, startShift, useApp } from '../../game/store';
 import { sound } from '../../audio/sound';
 import { Badge } from '../Badge';
-import { Key, Stars, Wires } from '../bits';
+import { Coins, Key, Stars, Wires } from '../bits';
 import { Tip } from '../Mags';
 
 /** What Mags picks from your worst number. */
@@ -30,12 +27,9 @@ function advice(s: ShiftSummary): string {
 }
 
 export function Review({ summary }: { summary: ShiftSummary }) {
-  const { progress, promoted, sent: scores } = useApp();
+  const { progress, promoted, pay } = useApp();
   const root = useRef<HTMLElement>(null);
-  const [initials, setInitials] = useState(progress.initials);
-  const sent = scores[summary.shift];
   const grade = GRADES[summary.grade];
-  const ranked = isRanked(summary.shift);
   const at = weekOf(summary.shift);
   const following = at ? nextShift(progress, at.week, DAYS.findIndex((d) => d.id === at.day)) : null;
   const next = following ? daysOf(following.week)[following.index]! : null;
@@ -49,33 +43,6 @@ export function Review({ summary }: { summary: ShiftSummary }) {
     }, root);
     return () => c.revert();
   }, []);
-
-  const send = () => {
-    const tag = initials.toUpperCase();
-    if (tag.length !== 3) return;
-    sound.punch();
-    setProgress({ initials: tag, settings: { ...getState().progress.settings, share: true } });
-    void sendScores();
-  };
-
-  const share = async () => {
-    const row = summary.tickets.map((t) => (t.points >= 850 ? '🟩' : t.points >= 500 ? '🟨' : '🟥')).join('');
-    const text = `Off & On Again, ${shiftName(summary.shift)}\n${grade.label}, ${summary.points.toLocaleString('en-US')} points\n${row}`;
-    const url = homepage() || undefined;
-    const all = url ? `${text}\n${url}` : text;
-    try {
-      if (navigator.share) return await navigator.share({ text, url });
-    } catch (e) {
-      // Closed by the player. Anything else means there is no share sheet here.
-      if ((e as Error).name === 'AbortError') return;
-    }
-    try {
-      await navigator.clipboard.writeText(all);
-      toast('Copied', 'Paste it wherever you like.', 'good');
-    } catch {
-      toast('Could not copy that', 'A screenshot works as well.', 'bad');
-    }
-  };
 
   const metrics: { label: string; value: string; note?: string }[] = [
     { label: 'Customer rating', value: `${summary.csat.toFixed(1)} of 5` },
@@ -96,6 +63,7 @@ export function Review({ summary }: { summary: ShiftSummary }) {
         <p className="review-total">
           <b>{summary.points.toLocaleString('en-US')}</b> of {summary.max.toLocaleString('en-US')} points
         </p>
+        {pay > 0 && <Coins n={pay} plus />}
         {promoted && (
           <section className="promoted" aria-label="Promotion">
             <Badge rank={promoted} fresh />
@@ -136,51 +104,6 @@ export function Review({ summary }: { summary: ShiftSummary }) {
           ))}
         </ul>
 
-        {ranked && summary.grade !== 'news' && hasServer() && (
-          <div className="initials">
-            {progress.initials && progress.settings.share ? (
-              <p role="status">
-                {sent?.state === 'sent' ? (
-                  <>
-                    <b>
-                      Place {sent.result.rank} of {sent.result.players}
-                    </b>
-                    {sent.result.points < summary.points || summary.shift.startsWith('daily:') ? `Your ${sent.result.points.toLocaleString('en-US')} points count.` : 'Checked and on the scoreboard'} as {progress.initials}, No. {sent.result.employee}.
-                  </>
-                ) : sent?.state === 'waiting' || sent?.state === 'refused' ? (
-                  sent.why
-                ) : (
-                  'Sending your score.'
-                )}
-              </p>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  send();
-                }}
-              >
-                <label htmlFor="initials">Three letters for the scoreboard</label>
-                <div className="row">
-                  <input
-                    id="initials"
-                    value={initials}
-                    onChange={(e) => setInitials(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3))}
-                    placeholder="AAA"
-                    autoComplete="off"
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    maxLength={3}
-                  />
-                  <Key type="submit" look="ink" disabled={initials.length !== 3}>
-                    Send score
-                  </Key>
-                </div>
-              </form>
-            )}
-          </div>
-        )}
-
         <div className="stack">
           {contractDue(progress) && (
             <Key look="go" wide onClick={() => (sound.punch(), go('contract'))}>
@@ -192,12 +115,9 @@ export function Review({ summary }: { summary: ShiftSummary }) {
               On to {shiftName(next.shift)}
             </Key>
           )}
-          <div className="row">
-            <Key icon="share" onClick={() => void share()}>
-              Share
-            </Key>
-            <Key onClick={() => (sound.key(), go('home'))}>Time card</Key>
-          </div>
+          <Key wide onClick={() => (sound.key(), go('home'))}>
+            Time card
+          </Key>
         </div>
       </div>
     </main>

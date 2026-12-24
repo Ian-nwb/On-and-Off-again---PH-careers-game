@@ -1,9 +1,7 @@
-'use client';
-
 import { useSyncExternalStore } from 'react';
 import { buzz, sound } from '../audio/sound';
-import { type TicketStats, fetchStats } from './api';
-import { TWISTS, dailyNumber, isRanked, shiftById, weekOf } from './content/shifts';
+import { TWISTS, dailyNumber, shiftById, weekOf } from './content/shifts';
+import { FAMILIES } from './content/generated';
 import { ticketById } from './content/tickets';
 import { PEOPLE } from './content/people';
 import { ENGINE_VERSION, apply, createShift } from './engine/engine';
@@ -11,13 +9,39 @@ import { MAX_ACTIONS, replay, summaryOf } from './engine/replay';
 import type { ShiftSummary } from './engine/score';
 import type { Action, Shift, Ticket } from './engine/types';
 import { type Rank, careerPoints, currentWeek, rankAt } from './career';
-import { type Sent, enqueue, flush } from './outbox';
+import { type CardState, answerCard } from './cards';
+import { type Activity, PLAN_REWARD, logDay, planDone, today } from './days';
 import { type Progress, blank, loadProgress, loadShift, record, saveProgress, saveShift } from './progress';
 import { stage } from './stage';
+import { newStickers } from './stickers';
 
-export type Screen = 'boot' | 'title' | 'home' | 'shift' | 'review' | 'contract' | 'runbook' | 'interview' | 'board';
+/** The four places on the bar at the bottom. */
+export type Hub = 'home' | 'learn' | 'lab' | 'you';
+export type Screen =
+  | 'boot'
+  | 'title'
+  | Hub
+  | 'shift'
+  | 'review'
+  | 'contract'
+  | 'runbook'
+  | 'interview'
+  | 'course'
+  | 'lesson'
+  | 'test'
+  | 'cards'
+  | 'glossary'
+  | 'console'
+  | 'build'
+  | 'game'
+  | 'stickers'
+  | 'shop'
+  | 'ready';
+export const HUBS: Hub[] = ['home', 'learn', 'lab', 'you'];
+/** Where "back" leads. Anything not listed goes back to the desk. */
+const PARENT: Partial<Record<Screen, Hub>> = { course: 'learn', lesson: 'learn', test: 'learn', cards: 'learn', glossary: 'learn', runbook: 'learn', interview: 'learn', console: 'lab', build: 'lab', game: 'lab', stickers: 'you', shop: 'you', ready: 'you' };
 export type Tool = 'talk' | 'directory' | 'terminal' | 'remote' | 'status' | 'kb' | 'mail' | 'bench';
-export type Sheet = null | { kind: 'ticket'; id: string } | { kind: 'wrap' } | { kind: 'slip'; id: string } | { kind: 'log' } | { kind: 'menu' } | { kind: 'badge' };
+export type Sheet = null | { kind: 'ticket'; id: string } | { kind: 'wrap' } | { kind: 'slip'; id: string } | { kind: 'log' } | { kind: 'menu' } | { kind: 'badge' } | { kind: 'backup' };
 
 export interface Toast {
   key: number;
@@ -42,13 +66,16 @@ export interface AppState {
   toasts: Toast[];
   summary: ShiftSummary | null;
   progress: Progress;
-  stats: TicketStats | null;
+  /** Which course, lesson, mission or game the screen is about. */
+  param: string | null;
   /** Which week the time card shows. */
   week: number;
   /** Set for the review that follows a promotion. */
   promoted: Rank | null;
-  /** What the scoreboard answered, per shift. */
-  sent: Record<string, Sent>;
+  /** Coins the last shift brought in. */
+  pay: number;
+  /** Step of the tutorial, or null. */
+  guide: number | null;
   /** A shift that was interrupted and can be continued. */
   paused: { shift: string; actions: Action[] } | null;
   intro: { title: string; line: string; twist?: { name: string; line: string } } | null;
@@ -68,10 +95,11 @@ const initial: AppState = {
   toasts: [],
   summary: null,
   progress: blank(),
-  stats: null,
+  param: null,
   week: 1,
   promoted: null,
-  sent: {},
+  pay: 0,
+  guide: null,
   paused: null,
   intro: null,
   bench: { cable: null, port: null },
@@ -100,7 +128,13 @@ export function useApp(): AppState {
 }
 
 export function setProgress(patch: Partial<Progress>) {
-  const progress = { ...state.progress, ...patch };
+  let progress = { ...state.progress, ...patch };
+  const fresh = newStickers(progress);
+  if (fresh.length) {
+    const day = today();
+    progress = { ...progress, stickers: { ...progress.stickers, ...Object.fromEntries(fresh.map((x) => [x.id, day])) } };
+    for (const x of fresh) queueMicrotask(() => toast(`New sticker: ${x.name}`, x.how, 'good'));
+  }
   set({ progress });
   saveProgress(progress);
 }
@@ -117,9 +151,23 @@ export const haptic = (pattern: number | number[]) => {
 };
 
 export function applySettings() {
-  const { sound: on, music } = state.progress.settings;
+  const { sound: on, music, light, text } = state.progress.settings;
   sound.setMuted(!on);
   sound.setMusic(music);
+  document.documentElement.dataset.text = text;
+  stage.world?.setLight(light);
+}
+
+/** Puts a backup in place of what is here. */
+export function restore(progress: Progress) {
+  saveShift(null);
+  set({ progress, shift: null, actions: [], paused: null, sheet: null, screen: 'home', power: 'on', week: currentWeek(progress) });
+  saveProgress(progress);
+  applySettings();
+}
+
+export function startTour() {
+  set({ sheet: null });
 }
 
 /* ---------------------------------------------------------------- start */
@@ -137,22 +185,6 @@ export function init() {
   });
   if (saved && !usable) saveShift(null);
   applySettings();
-  fetchStats()
-    .then((r) => set({ stats: r.tickets }))
-    .catch(() => undefined);
-  void sendScores();
-  window.addEventListener('online', () => void sendScores());
-}
-
-/** Hand in whatever is waiting. Shifts played offline go out as soon as there is a connection. */
-export async function sendScores() {
-  const { initials, player } = state.progress;
-  if (!initials) return;
-  const stopped = await flush({ player, initials }, (shift, sent) => set({ sent: { ...state.sent, [shift]: sent } }));
-  if (stopped === 'initials') {
-    setProgress({ initials: '' });
-    toast('Pick other letters', 'Those three are not allowed on the scoreboard.', 'bad');
-  }
 }
 
 export async function flip() {
@@ -175,12 +207,122 @@ export async function flip() {
   }
 }
 
-export function go(screen: Screen) {
+export function go(screen: Screen, param: string | null = null) {
   sound.unlock();
-  set({ screen, sheet: null });
+  set({ screen, param, sheet: null });
   if (screen === 'home') sound.play();
 }
 
+export const hubOf = (screen: Screen): Hub => ((HUBS as Screen[]).includes(screen) ? (screen as Hub) : (PARENT[screen] ?? 'home'));
+export const goBack = () => go(hubOf(state.screen));
+
+/* -------------------------------------------------- learning and earning */
+
+/**
+ * The one way to get paid. Notes the day, pays the coins, and pays the bonus
+ * once everything on today's list is done.
+ */
+export function earn(what: Activity, coins: number, patch: Partial<Progress> = {}): number {
+  const p = state.progress;
+  const days = logDay(patch.days ?? p.days, what);
+  const day = today();
+  const bonus = planDone(days, day) && p.planned !== day ? PLAN_REWARD : 0;
+  setProgress({ ...patch, days, coins: p.coins + coins + bonus, earned: p.earned + coins + bonus, ...(bonus ? { planned: day } : {}) });
+  if (bonus) queueMicrotask(() => toast("Today's list is done", `${bonus} coins on top.`, 'good'));
+  return coins + bonus;
+}
+
+export interface Answer {
+  card: string;
+  right: boolean;
+}
+/** Phone calls count for the stars, but they are not cards. */
+const withCards = (answers: Answer[]): Record<string, CardState> => answers.filter((a) => a.card).reduce((deck, a) => answerCard(deck, a.card, a.right), state.progress.cards);
+
+/** Three stars for a lesson without a wrong answer, two for a decent one, one for getting through. */
+export const starsFor = (answers: Answer[]) => {
+  const k = answers.length ? answers.filter((a) => a.right).length / answers.length : 1;
+  return k === 1 ? 3 : k >= 0.7 ? 2 : 1;
+};
+
+export function finishLesson(id: string, answers: Answer[]): { stars: number; coins: number } {
+  const p = state.progress;
+  const old = p.lessons[id];
+  const stars = starsFor(answers);
+  const coins = old ? Math.max(2, (stars - old.stars) * 5) : 5 + stars * 5;
+  earn('lesson', coins, {
+    lessons: { ...p.lessons, [id]: { stars: Math.max(stars, old?.stars ?? 0), times: (old?.times ?? 0) + 1, day: today() } },
+    cards: withCards(answers),
+  });
+  return { stars, coins };
+}
+
+export const PASS = 80;
+export function finishTest(id: string, answers: Answer[], pass = PASS): { percent: number; passed: boolean; coins: number } {
+  const p = state.progress;
+  const old = p.tests[id];
+  const percent = Math.round((answers.filter((a) => a.right).length / Math.max(1, answers.length)) * 100);
+  const passed = percent >= pass;
+  const coins = passed && !old?.passed ? 50 : passed ? 10 : 5;
+  earn('lesson', coins, {
+    tests: { ...p.tests, [id]: { best: Math.max(percent, old?.best ?? 0), passed: passed || !!old?.passed, times: (old?.times ?? 0) + 1, day: today() } },
+    // The placement test asks about things nobody has explained yet, so those do not become cards.
+    cards: id === 'place' ? p.cards : withCards(answers),
+  });
+  return { percent, passed, coins };
+}
+
+export function finishCards(answers: Answer[]): number {
+  const coins = Math.min(10, 2 + answers.filter((a) => a.right).length);
+  earn('cards', coins, { cards: withCards(answers) });
+  return coins;
+}
+
+export function finishMission(id: string, clean: boolean): number {
+  const p = state.progress;
+  const old = p.missions[id];
+  const coins = old ? 2 : clean ? 15 : 10;
+  earn('lab', coins, { missions: { ...p.missions, [id]: { times: (old?.times ?? 0) + 1, clean: clean || !!old?.clean } } });
+  return coins;
+}
+
+export function finishGame(id: string, points: number): { coins: number; record: boolean } {
+  const p = state.progress;
+  const old = p.games[id];
+  const record = points > (old?.best ?? 0);
+  const coins = Math.max(1, Math.min(15, Math.floor(points / 100)));
+  earn('game', coins, { games: { ...p.games, [id]: { best: Math.max(points, old?.best ?? 0), times: (old?.times ?? 0) + 1 } } });
+  return { coins, record };
+}
+
+export function finishBuild(kind: 'guided' | 'alone' | 'case', detail: number | string): number {
+  const p = state.progress;
+  const b = p.builds;
+  if (kind === 'case') {
+    const seen = b.cases.includes(detail as string);
+    const coins = seen ? 2 : 10;
+    earn('lab', coins, { builds: { ...b, cases: seen ? b.cases : [...b.cases, detail as string] } });
+    return coins;
+  }
+  const coins = b[kind] ? 5 : kind === 'alone' ? 30 : 20;
+  earn('lab', coins, { builds: { ...b, [kind]: b[kind] + 1, best: kind === 'alone' ? (b.best ? Math.min(b.best, detail as number) : (detail as number)) : b.best } });
+  return coins;
+}
+
+export function buy(id: string, price: number): boolean {
+  const p = state.progress;
+  if (p.owned.includes(id) || p.coins < price) return false;
+  sound.punch();
+  haptic([20, 30, 50]);
+  setProgress({ coins: p.coins - price, owned: [...p.owned, id], placed: [...p.placed, id] });
+  return true;
+}
+
+export function place(id: string) {
+  const p = state.progress;
+  sound.key();
+  setProgress({ placed: p.placed.includes(id) ? p.placed.filter((x) => x !== id) : [...p.placed, id] });
+}
 /* ---------------------------------------------------------------- shift */
 
 const DAY_NAMES: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday' };
@@ -210,6 +352,12 @@ export function startShift(id: string, title: string, line: string) {
     paused: null,
     intro: { title, line, twist: def.twist ? TWISTS[def.twist] : undefined },
   });
+}
+
+/** One fresh ticket from a family, cause unknown. */
+export function startDrill(family: string) {
+  const name = FAMILIES.find((f) => f.id === family)?.name;
+  if (name) startShift(`practice:${family}:${Math.floor(Math.random() * 1e6)}`, 'One ticket', `${name}. Find out why.`);
 }
 
 /** Leave the splash; the first ticket arrives. */
@@ -355,14 +503,15 @@ export function finishShift() {
   if (!shift?.over) return;
   const summary = summaryOf(shift);
   const before = rankAt(careerPoints(state.progress));
-  setProgress(record(state.progress, summary));
+  const pay = summary.grade === 'news' ? 0 : Math.max(2, Math.floor(summary.points / 200));
+  // The day is already noted in record(), so this only pays.
+  const recorded = record(state.progress, summary);
+  const day = today();
+  const bonus = planDone(recorded.days, day) && recorded.planned !== day ? PLAN_REWARD : 0;
+  setProgress({ ...recorded, coins: recorded.coins + pay + bonus, earned: recorded.earned + pay + bonus, planned: bonus ? day : recorded.planned });
   const after = rankAt(careerPoints(state.progress));
   const at = weekOf(shift.shift);
-  set({ summary, screen: 'review', sheet: null, promoted: after.at > before.at ? after : null, week: at?.week ?? state.week });
-  if (isRanked(shift.shift) && summary.grade !== 'news') {
-    enqueue({ shift: shift.shift, engine: ENGINE_VERSION, actions: state.actions, points: summary.points });
-    if (state.progress.initials && state.progress.settings.share) void sendScores();
-  }
+  set({ summary, pay: pay + bonus, screen: 'review', param: null, sheet: null, promoted: after.at > before.at ? after : null, week: at?.week ?? state.week });
   stage.world?.setSiren(false);
   if (summary.grade === 'exceeds' || summary.grade === 'meets') stage.world?.cheer();
 }

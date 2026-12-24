@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef } from 'react';
 import { PEOPLE } from '../../game/content/people';
 import { ticketById } from '../../game/content/tickets';

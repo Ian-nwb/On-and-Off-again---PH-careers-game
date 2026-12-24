@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { KB, KB_ORDER } from '../../game/content/kb';
 import { ticketById } from '../../game/content/tickets';

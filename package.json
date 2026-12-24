@@ -1,34 +1,36 @@
 {
   "name": "off-and-on-again",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
-  "description": "A mobile-first IT help desk simulator. No account needed.",
+  "description": "An IT help desk simulator and school for your phone. From zero knowledge to job ready, fully offline.",
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "node scripts/migrate.mjs && next build",
-    "start": "next start",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "db:migrate": "node scripts/migrate.mjs",
-    "build:app": "node scripts/build-app.mjs"
+    "android": "npm run build && cap add android && node mobile/brand.mjs",
+    "android:sync": "npm run build && cap sync android"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
     "gsap": "^3.15.1",
-    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.188.0",
-    "zod": "^4.6.7"
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
-    "esbuild": "^0.28.2",
+    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^5.9.3",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

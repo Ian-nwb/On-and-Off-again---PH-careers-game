@@ -1,16 +1,26 @@
 import { ticketById } from './content/tickets';
+import type { Deck } from './cards';
+import { type DayLog, logDay } from './days';
 import type { GradeId, ShiftSummary } from './engine/score';
 import type { Action, SkillId } from './engine/types';
 
 const KEY = 'off-and-on:progress';
 const SHIFT_KEY = 'off-and-on:shift';
 
+export interface Settings {
+  sound: boolean;
+  music: boolean;
+  haptics: boolean;
+  /** Fewer pixels, no shadows: for phones that get warm. */
+  light: boolean;
+  text: 'm' | 'l' | 'xl';
+}
+
 export interface Progress {
   v: 1;
-  /** Random id for this phone. It never leaves it, except to own a leaderboard row. */
-  player: string;
-  initials: string;
   seenIntro: boolean;
+  /** Finished or skipped the tutorial. */
+  toured: boolean;
   best: Record<string, { points: number; percent: number; grade: GradeId }>;
   /** Your case book: ticket ids, or "family/cause" for generated ones. */
   tickets: Record<string, { points: number; stars: number; times: number }>;
@@ -18,30 +28,53 @@ export interface Progress {
   interview: Record<string, 'got' | 'again'>;
   /** Drawn with a finger as an SVG path, or "text:" and a name. */
   signature: string;
-  settings: { sound: boolean; music: boolean; haptics: boolean; share: boolean };
+  lessons: Record<string, { stars: number; times: number; day: number }>;
+  tests: Record<string, { best: number; passed: boolean; times: number; day: number }>;
+  cards: Deck;
+  missions: Record<string, { times: number; clean: boolean }>;
+  games: Record<string, { best: number; times: number }>;
+  builds: { guided: number; alone: number; best: number; cases: string[] };
+  coins: number;
+  /** Everything ever earned, so stickers do not disappear when you go shopping. */
+  earned: number;
+  owned: string[];
+  placed: string[];
+  stickers: Record<string, number>;
+  days: Record<string, DayLog>;
+  /** Day on which the plan was paid out last. */
+  planned: number;
+  /** Your STAR stories, in your own words. They stay on this phone. */
+  stories: Record<string, { s: string; t: string; a: string; r: string }>;
+  settings: Settings;
 }
 
-const uuid = () =>
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
-
-/** Safe to use on the server, where there is no phone to give an id to. */
 export const blank = (): Progress => ({
   v: 1,
-  player: '',
-  initials: '',
   seenIntro: false,
+  toured: false,
   best: {},
   tickets: {},
   skills: {},
   interview: {},
   signature: '',
-  settings: { sound: true, music: true, haptics: true, share: true },
+  lessons: {},
+  tests: {},
+  cards: {},
+  missions: {},
+  games: {},
+  builds: { guided: 0, alone: 0, best: 0, cases: [] },
+  coins: 0,
+  earned: 0,
+  owned: [],
+  placed: [],
+  stickers: {},
+  days: {},
+  planned: 0,
+  stories: {},
+  settings: { sound: true, music: true, haptics: true, light: false, text: 'm' },
 });
-const fresh = (): Progress => ({ ...blank(), player: uuid() });
 
-/** Private windows and embedded previews can refuse storage. The game still runs. */
+/** Embedded previews can refuse storage. The game still runs. */
 export function read<T>(key: string): T | null {
   try {
     const raw = localStorage.getItem(key);
@@ -60,13 +93,30 @@ export function write(key: string, value: unknown) {
   }
 }
 
-export function loadProgress(): Progress {
-  const saved = read<Progress>(KEY);
-  if (!saved || saved.v !== 1) return fresh();
-  const base = fresh();
-  return { ...base, ...saved, settings: { ...base.settings, ...saved.settings } };
+/**
+ * Takes whatever is stored and makes it fit. Saves from version 1 lack most fields, and a
+ * backup may have been typed by hand, so every field has to have the right shape or it is dropped.
+ */
+export function mend(saved: unknown): Progress {
+  const base = blank();
+  if (!saved || typeof saved !== 'object' || (saved as Progress).v !== 1) return base;
+  const from = saved as Record<string, unknown>;
+  const out = { ...base } as unknown as Record<string, unknown>;
+  for (const [key, fallback] of Object.entries(base)) {
+    const value = from[key];
+    if (value === undefined || value === null) continue;
+    if (Array.isArray(fallback)) {
+      if (Array.isArray(value)) out[key] = value.filter((x) => typeof x === 'string');
+    } else if (typeof fallback === 'object') {
+      if (typeof value === 'object' && !Array.isArray(value)) out[key] = { ...fallback, ...value };
+    } else if (typeof value === typeof fallback && (typeof value !== 'number' || Number.isFinite(value))) out[key] = value;
+  }
+  // Anybody who has worked a shift knows where the buttons are.
+  if (from.toured === undefined && Object.keys(out.best as object).length > 0) out.toured = true;
+  return out as unknown as Progress;
 }
 
+export const loadProgress = (): Progress => mend(read(KEY));
 export const saveProgress = (p: Progress) => write(KEY, p);
 
 export interface SavedShift {
@@ -107,6 +157,34 @@ export function record(p: Progress, sum: ShiftSummary): Progress {
     ...p,
     tickets,
     skills,
+    days: logDay(p.days, 'shift'),
     best: beats(sum, best) ? { ...p.best, [sum.shift]: { points: sum.points, percent: sum.percent, grade: sum.grade } } : p.best,
   };
+}
+
+/* --------------------------------------------------------------- backup */
+
+const HEAD = 'OFFON2:';
+
+const toText = (bytes: Uint8Array) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+const toBytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+const pipe = async (bytes: Uint8Array<ArrayBuffer>, through: CompressionStream | DecompressionStream) =>
+  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(through)).arrayBuffer());
+
+/** Everything you have done, as one long word. */
+export async function exportProgress(p: Progress): Promise<string> {
+  const packed = await pipe(new TextEncoder().encode(JSON.stringify(p)), new CompressionStream('gzip'));
+  return HEAD + toText(packed);
+}
+
+export async function importProgress(code: string): Promise<Progress | null> {
+  try {
+    const text = code.replace(/\s+/g, '');
+    if (!text.startsWith(HEAD)) return null;
+    const plain = await pipe(toBytes(text.slice(HEAD.length)) as Uint8Array<ArrayBuffer>, new DecompressionStream('gzip'));
+    const saved = JSON.parse(new TextDecoder().decode(plain)) as unknown;
+    return saved && typeof saved === 'object' && (saved as Progress).v === 1 ? { ...mend(saved), seenIntro: true } : null;
+  } catch {
+    return null;
+  }
 }

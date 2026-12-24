@@ -1,5 +1,3 @@
-'use client';
-
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import type { Rank } from '../game/career';
@@ -44,7 +42,7 @@ export function Badge({ rank, fresh }: { rank: Rank; fresh?: boolean }) {
           <small>Mostly Freight, IT</small>
           <b>{rank.title}</b>
           <span className="badge-foot">
-            <span className="mono">{progress.initials || 'You'}</span>
+            <span className="mono">No. {rank.at === 0 ? '0016' : String(1000 + Math.floor(rank.at / 250)).padStart(4, '0')}</span>
             <Signature value={progress.signature} />
           </span>
         </div>

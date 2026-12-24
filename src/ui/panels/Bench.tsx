@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import type { Ticket } from '../../game/engine/types';
 import { stage } from '../../game/stage';

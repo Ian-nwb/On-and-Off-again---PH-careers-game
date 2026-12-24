@@ -24,8 +24,9 @@ import {
 } from 'three';
 import type { Bench, FloorId, PersonId } from '../game/engine/types';
 import { BenchScene } from './bench';
+import { Classroom } from './classroom';
 import { COUNTER, type Building, FLOOR_H, FLOOR_Y, HALF_D, HALF_W, SEATS, type Seat, buildBuilding } from './building';
-import { INK, NIGHT, PAPER, PRIORITY_COLORS, RED, type SkyStop, WIRE, isDark, mixSky, skyAt } from './palette';
+import { INK, NIGHT, PAPER, PRIORITY_COLORS, RED, WIRE, isDark, mixSky, skyAt } from './palette';
 import { type CastId, Character, type FaceId } from './people';
 import { Rig, type Shot } from './rig';
 import { PowerSwitch } from './switch';
@@ -52,7 +53,11 @@ export type View =
   /** A caller nobody can see yet: you, at your desk, with the phone. */
   | { kind: 'line'; frame: 'full' | 'small' }
   | { kind: 'bench' }
-  | { kind: 'review' };
+  | { kind: 'review' }
+  /** The training room with Mags. */
+  | { kind: 'class'; frame: 'hub' | 'lesson' }
+  /** The basement, with everything you put there. */
+  | { kind: 'den'; close?: boolean };
 
 export interface WorldEvents {
   pickPerson(id: PersonId): void;
@@ -119,6 +124,7 @@ export class World {
   private readonly scene = new Scene();
   private readonly building: Building;
   private readonly bench: BenchScene;
+  readonly classroom = new Classroom();
   readonly power: PowerSwitch;
   private readonly sun = new DirectionalLight('#ffffff', 2);
   private readonly fill = new HemisphereLight('#ffffff', '#c9b9ff', 1.7);
@@ -170,6 +176,7 @@ export class World {
     this.scene.add(this.building.group);
     this.bench = new BenchScene();
     this.scene.add(this.bench.group);
+    this.scene.add(this.classroom.group);
     this.power = new PowerSwitch();
     this.rig.camera.add(this.power.group);
     this.scene.add(this.rig.camera);
@@ -288,6 +295,17 @@ export class World {
     this.renderer.dispose();
   }
 
+  /** For phones that get warm: no shadows and one pixel per pixel. */
+  setLight(on: boolean) {
+    this.renderer.shadowMap.enabled = !on;
+    this.sun.castShadow = !on;
+    this.ratio = on ? 1 : Math.min(devicePixelRatio || 1, 2);
+    this.renderer.setPixelRatio(this.ratio);
+    this.scene.traverse((o) => {
+      if (o instanceof Mesh) for (const m of [o.material].flat()) m.needsUpdate = true;
+    });
+  }
+
   setClock(minutes: number, seconds = 0.8) {
     gsap.to(this, { minutes, duration: this.calm ? 0 : seconds, ease: 'power2.inOut', overwrite: 'auto', onUpdate: () => this.applySky() });
   }
@@ -296,6 +314,7 @@ export class World {
     this.view = view;
     this.power.group.visible = view.kind === 'title' || view.kind === 'hello';
     this.bench.group.visible = view.kind === 'bench';
+    this.classroom.group.visible = view.kind === 'class';
     // The floating rooms only throw shadows when you are in them, not across the lawn.
     const away = view.kind === 'person' && SEATS[view.id as keyof typeof SEATS]?.floor === 'remote';
     for (const o of this.building.pods) o.traverse((m) => void (m.castShadow = away));
@@ -353,6 +372,15 @@ export class World {
 
   react(id: PersonId, kind: 'hop' | 'shake') {
     if (!this.calm) this.actor(id)?.[kind]();
+  }
+
+  /** What Mags does in the training room. */
+  teach(what: 'hop' | 'shake' | number) {
+    const { mags } = this.classroom;
+    if (typeof what === 'number') return what > 0 ? mags.talk(what) : mags.hush();
+    mags.setFace(what === 'hop' ? 4 : 5);
+    gsap.delayedCall(1.6, () => mags.setFace(3));
+    if (!this.calm) mags[what]();
   }
 
   cheer() {
@@ -529,6 +557,8 @@ export class World {
     else if (v.kind === 'home') shot = wide ? { x: 0, y: 5.6, z: 0, az: -0.5, el: 0.15, h: 19, w: 11.2, cy: 0.5, ch: 0.94 } : { x: 0, y: 10.1, z: 0, az: -0.5, el: 0.13, h: 9, w: 13.8, cy: 0.32, ch: 0.3 };
     else if (v.kind === 'tower') shot = { x: 0, y: 5.6, z: 0, az: -0.5, el: 0.15, h: 19, w: 11.7, cy: wide ? 0.5 : v.high ? 0.345 : 0.425, ch: wide ? 0.94 : v.high ? 0.56 : 0.66 };
     else if (v.kind === 'review') shot = { x: 0, y: 9.5, z: 0, az: -0.62, el: 0.24, h: 11, w: 9.5, cy: wide ? 0.5 : 0.16, ch: wide ? 0.8 : 0.32 };
+    else if (v.kind === 'class') shot = this.classroom.shot(v.frame);
+    else if (v.kind === 'den') shot = { x: 0, y: FLOOR_Y.b1 + 1.18, z: 0, az: -0.36, el: 0.2, h: v.close ? 2.7 : 3.2, w: v.close ? 7.4 : 8.6, cy: v.close ? 0.2 : 0.17, ch: v.close ? 0.3 : 0.25 };
     else if (v.kind === 'bench') shot = { ...this.bench.shot(), ...(wide ? { cy: 0.5, ch: 0.8 } : {}) };
     else {
       const seat = v.kind === 'line' ? SEATS.you : (SEATS[v.id as keyof typeof SEATS] ?? SEATS.fe);
@@ -584,6 +614,7 @@ export class World {
     }
     this.power.update(t);
     this.bench.update(t);
+    this.classroom.update(t, clock);
     this.rig.apply();
     // Shadows are half the triangles. They can lag a frame or two behind.
     if (this.frame % (this.slow > 22 ? 8 : 3) === 1) this.renderer.shadowMap.needsUpdate = true;

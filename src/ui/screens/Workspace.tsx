@@ -1,5 +1,3 @@
-'use client';
-
 import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ticketById } from '../../game/content/tickets';
