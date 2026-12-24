@@ -249,6 +249,10 @@ export function git(r: Repo, line: string): GitRun {
       }
       const msg = args[0] ?? (r.merging ? `Merge branch '${r.merging.name}'` : '');
       if (r.merging && r.merging.files.some((f) => conflicted(repo.index[f]) || repo.index[f] === last?.tree[f] && conflicted(repo.work[f]))) return say('error: Committing is not possible because you have unmerged files.', 'hint: Fix them up in the work tree, and then use "git add <file>"', 'fatal: Exiting because of an unresolved conflict.');
+      if (has('--amend') && last && !r.merging) {
+        const [next, c] = put(repo, msg || last.msg, repo.index, last.parents);
+        return { repo: { ...next, heads: { ...next.heads, [r.branch]: c.id } }, out: [`[${r.branch} ${c.id}] ${c.msg}`] };
+      }
       if (!msg) return say('Aborting commit due to empty commit message.', 'hint: git commit -m "What you changed"');
       if (same(repo.index, last?.tree ?? {}) && !r.merging) return git(r, 'git status');
       const [next, c] = put(repo, msg, repo.index, [...(last ? [last.id] : []), ...(r.merging ? [r.merging.theirs] : [])]);

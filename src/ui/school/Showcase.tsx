@@ -94,6 +94,7 @@ export function Showcase({ show }: { show: Show }) {
         <figure className="s-code" style={{ '--long': Math.max(...show.text.split('\n').map((l) => l.length)) } as React.CSSProperties}>
           <figcaption className="mono">{show.file}</figcaption>
           <pre className="mono" tabIndex={0} dangerouslySetInnerHTML={{ __html: paint(show.text, show.file) }} />
+          {show.view !== undefined && <iframe title="What comes out" sandbox="" srcDoc={PAPER + show.view} style={{ height: show.height ?? 150 }} />}
         </figure>
       );
     case 'chart':

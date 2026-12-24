@@ -28,7 +28,7 @@ let keys = 0;
 export async function chooseCareer(id: CareerId, then: 'home' | 'learn' = 'home') {
   sound.punch();
   haptic([20, 40, 20]);
-  const got = await openPack(id);
+  const got = await openPack(id, getState().progress.roads[id]);
   const p = getState().progress;
   const first = !p.begun[got];
   setProgress({ career: got, begun: first ? { ...p.begun, [got]: today() } : p.begun });
@@ -47,6 +47,16 @@ export async function chooseCareer(id: CareerId, then: 'home' | 'learn' = 'home'
     tick: getState().tick + 1,
   });
   sound.play();
+}
+
+/** Takes the other road. What you learned on this one stays learned. */
+export async function takeRoad(road: string) {
+  const { progress } = getState();
+  sound.punch();
+  haptic(25);
+  setProgress({ roads: { ...progress.roads, [progress.career]: road } });
+  await openPack(progress.career, road);
+  set({ pack: pack(), tick: getState().tick + 1 });
 }
 
 /* ------------------------------------------------------------ work days */

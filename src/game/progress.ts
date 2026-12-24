@@ -59,6 +59,8 @@ export interface Progress {
   work: Record<string, { points: number; percent: number; grade: GradeId }>;
   /** Jobs and practice in the other careers, by id. */
   jobs: Record<string, { stars: number; times: number }>;
+  /** Which of two roads you walk, in careers that have them. */
+  roads: Record<string, string>;
   settings: Settings;
 }
 
@@ -90,6 +92,7 @@ export const blank = (): Progress => ({
   signed: {},
   work: {},
   jobs: {},
+  roads: {},
   settings: { sound: true, music: true, haptics: true, light: false, text: 'm', remind: '' },
 });
 

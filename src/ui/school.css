@@ -264,6 +264,68 @@
   color: var(--green-ink);
 }
 
+/* Two roads, one choice */
+.crossroad {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.7rem 0 0.9rem;
+  padding: 0.9rem 0.95rem 1rem;
+  border-radius: 16px;
+  background: #fff0c4;
+}
+.crossroad > b {
+  font-size: 1.0625rem;
+}
+.crossroad p {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.crossroad > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.4rem;
+}
+.crossroad button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 0.15rem 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 0.8rem 0.75rem;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px #e6cf8d;
+  text-align: left;
+}
+.crossroad button b {
+  line-height: 1.2;
+}
+.crossroad button small {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.crossroad button i {
+  display: grid;
+  place-items: center;
+  grid-area: 1 / 2;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #cdb469;
+  color: #fff;
+}
+.crossroad button[aria-checked='true'] {
+  box-shadow: 0 0 0 3px var(--blue);
+}
+.crossroad button[aria-checked='true'] i {
+  background: var(--blue);
+  box-shadow: none;
+}
+
 /* Course page */
 .course-head {
   display: grid;
@@ -979,6 +1041,13 @@
 }
 .s-code i {
   font-style: normal;
+}
+.s-code iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-top: 5px solid #ffd45c;
+  background: #fff;
 }
 .s-code .c {
   color: #a3acdf;

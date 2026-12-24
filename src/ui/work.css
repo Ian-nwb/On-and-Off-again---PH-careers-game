@@ -1412,14 +1412,18 @@ details[open] > summary > svg:last-child {
   color: #fff;
 }
 .code-tabs .page-tab {
+  position: sticky;
+  right: 0;
+  z-index: 1;
   margin-left: auto;
   background: #ffd45c;
+  box-shadow: -10px 0 0 var(--mist), 15px 0 0 var(--mist);
   font-weight: 650;
 }
 .code-tabs .page-tab[aria-selected='true'] {
   background: #ffd45c;
   color: var(--ink);
-  box-shadow: inset 0 -4px 0 var(--ink);
+  box-shadow: -10px 0 0 var(--mist), 15px 0 0 var(--mist), inset 0 -4px 0 var(--ink);
 }
 .code-tabs .page-tab.bad {
   background: #ffdde3;
@@ -1429,6 +1433,9 @@ details[open] > summary > svg:last-child {
   gap: 0.45rem;
 }
 .code-tabs + div {
+  margin-top: -0.75rem;
+}
+.code-tabs + div[hidden] + .live {
   margin-top: -0.75rem;
 }
 .code-area {
@@ -1507,22 +1514,38 @@ details[open] > summary > svg:last-child {
 .gap-code i.k {
   color: #ffd45c;
 }
+/* The page is always there, right below the code. With its own tab it gets the whole room. */
+.live {
+  overflow: hidden;
+  border: 2px solid #c3cbe9;
+  border-radius: 14px;
+  background: #fff;
+}
 .page-view {
   display: block;
   width: 100%;
-  height: calc(46 * var(--pct));
+  height: max(11rem, calc(24 * var(--pct)));
   border: 0;
-  border-radius: 0 0 12px 12px;
   background: #fff;
+}
+p.page-view {
+  padding: 1rem;
+}
+.live.big .page-view {
+  height: calc(52 * var(--pct));
 }
 .address {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 38px;
+  min-height: 30px;
   padding: 0 0.8rem;
-  background: var(--ink);
-  color: #c9d0f2;
+  background: #dfe4f7;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.address svg {
+  flex: none;
 }
 .check-frame {
   position: fixed;

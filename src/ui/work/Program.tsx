@@ -134,7 +134,7 @@ export function mergeOutcomes(list: Outcome[], parts: number): Outcome {
   const fatal = list.find((o) => o.fatal)?.fatal;
   return {
     score: Math.round(list.reduce((s, o) => s + o.score, 0) / parts),
-    good: list.flatMap((o) => o.good.slice(0, 2)).slice(0, 5),
+    good: [...new Set(list.flatMap((o) => o.good.slice(0, 2)))].slice(0, 5),
     bad: list.flatMap((o) => o.bad.slice(0, 2)).slice(0, 5),
     fatal,
     extra: list.reduce((s, o) => s + (o.extra ?? 0), 0),

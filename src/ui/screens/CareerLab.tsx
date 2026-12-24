@@ -5,6 +5,7 @@ import { GAMES } from '../../games';
 import { go, useApp } from '../../game/store';
 import { practise } from '../../game/work';
 import { kindName } from '../../work/types';
+import { Crossroad } from '../Crossroad';
 import { Stars } from '../bits';
 import { WhoFace } from '../Face';
 import { Icon } from '../icons';
@@ -94,8 +95,9 @@ export function CareerLab() {
 
         <section>
           <h2>Exercises</h2>
-          {pack.practice.map((s) => (
+          {pack.practice.map((s, i) => (
             <div key={s.title}>
+              {s.road && !pack.practice.slice(0, i).some((x) => x.road) && <Crossroad pack={pack} />}
               <h3>{s.title}</h3>
               <p className="quiet">{s.line}</p>
               <ul className="mission-list">

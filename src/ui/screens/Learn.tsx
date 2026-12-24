@@ -6,6 +6,7 @@ import { stage } from '../../game/stage';
 import { go, useApp } from '../../game/store';
 import { type Course as CourseType, cardById, courseById, courseOf, minutesOf, nextLesson, school } from '../../school';
 import { examId } from '../../school/exams';
+import { Crossroad } from '../Crossroad';
 import { Coins, Key, Stars } from '../bits';
 import { Icon } from '../icons';
 import { Thing } from '../school/Thing';
@@ -37,7 +38,7 @@ function Row({ course }: { course: CourseType }) {
 
 /** From zero to job ready, in one long list. */
 export function Learn() {
-  const { progress } = useApp();
+  const { progress, pack } = useApp();
   const here = school();
   const support = here.id === 'support';
   const next = nextLesson(progress.lessons);
@@ -105,6 +106,7 @@ export function Learn() {
               <span className="mono">{i}</span> {s.name}
             </h2>
             <p className="quiet">{s.line}</p>
+            {pack?.roads?.stage === i && <Crossroad pack={pack} />}
             <ul className="courses">
               {here.courses.filter((c) => c.stage === i).map((c) => (
                 <Row key={c.id} course={c} />

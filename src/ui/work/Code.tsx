@@ -184,20 +184,19 @@ export function Code({ job, onDone }: ProgramProps<'code'>) {
           </button>
         ))}
         <button type="button" role="tab" aria-selected={view === 'page'} className={`page-tab${errors ? ' bad' : ''}`} onClick={() => (tapSound(), setView('page'))}>
-          <Icon name="eye" size={18} /> Page
+          <Icon name="eye" size={18} /> <span>Page</span>
         </button>
       </div>
       <div hidden={view !== 'code'}>
         <Editor key={file} name={file} text={files[file]!} lock={lock} onChange={(t) => setFiles({ ...files, [file]: t })} />
         {lock && <p className="quiet">This file is only there to read.</p>}
       </div>
-      <div hidden={view !== 'page'}>
-        {job.flavor === 'next' && (
-          <div className="address mono">
-            <Icon name="portal" size={16} /> localhost:3000{path}
-          </div>
-        )}
-        {needs && !tools ? <p className="quiet">Starting React</p> : <iframe ref={frame} className="page-view" title="Your page" sandbox="allow-scripts allow-forms" srcDoc={shown?.html ?? ''} />}
+      <div className={`live${view === 'page' ? ' big' : ''}`}>
+        <div className="address mono">
+          <Icon name="portal" size={16} />
+          {job.flavor === 'next' ? `localhost:3000${path}` : needs ? 'localhost:5173' : 'your page'}
+        </div>
+        {needs && !tools ? <p className="page-view quiet">Starting React</p> : <iframe ref={frame} className="page-view" title="Your page" sandbox="allow-scripts allow-forms" srcDoc={shown?.html ?? ''} />}
       </div>
       {(out.length > 0 || note) && !g.over && (
         <section className="console-out mono" aria-label="Console">

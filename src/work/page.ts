@@ -25,6 +25,8 @@ const text = (s) => ($(s)?.textContent ?? '').trim().replace(/\\s+/g, ' ');
 const css = (s, p) => { const el = $(s); return el ? getComputedStyle(el)[p] : ''; };
 const box = (s) => $(s)?.getBoundingClientRect() ?? { width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 };
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+// A fresh frame needs a moment until it knows how wide it is. Before that every box measures nothing.
+const settled = async () => { let last = ''; for (let i = 0; i < 60; i++) { const w = document.documentElement.getBoundingClientRect().width; const now = innerWidth + ' ' + w; if (w > 0 && Math.abs(w - innerWidth) < 40 && now === last) return; last = now; await tick(20); } };
 const tap = async (s) => { const el = $(s); if (!el) throw new Error('Nothing to tap: ' + s); el.click(); await tick(); };
 const fill = async (s, v) => { const el = $(s); if (!el) throw new Error('No field: ' + s); const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value'); d.set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); await tick(); };
 const send = async (s) => { const f = $(s); if (!f) throw new Error('No form: ' + s); f.requestSubmit ? f.requestSubmit() : f.submit(); await tick(80); };
@@ -196,7 +198,7 @@ export type Compile = (code: string, file: string) => string;
 export function pageOf(job: CodeJob, files: Files, key: string, test: string | null, tools?: { runtime: string; compile: Compile }): string {
   const flavor = job.flavor ?? 'page';
   const head = `<script>const KEY=${esc(key)}, FLAVOR=${esc(flavor)}, SOURCE=${esc(JSON.stringify(files)).replace(/^/, 'JSON.parse(')});${TOOLS}</script>`;
-  const check = test === null ? `say({ kind: 'ready' });` : `await tick(60); let ok = false, why = ''; try { ok = !!(await (async () => (${test}))()); } catch (e) { why = e.message; } say({ kind: 'result', ok, text: failed || why });`;
+  const check = test === null ? `say({ kind: 'ready' });` : `await tick(30); await settled(); let ok = false, why = ''; try { ok = !!(await (async () => (${test}))()); } catch (e) { why = e.message; } say({ kind: 'result', ok, text: failed || why });`;
   const base = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light}body{font-family:system-ui,sans-serif}#crash{color:#a5183a;white-space:pre-wrap;font:14px/1.4 ui-monospace,monospace;padding:12px}</style>';
   if (flavor === 'page') {
     let html = files['index.html'] ?? Object.values(files)[0] ?? '';

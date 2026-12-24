@@ -90,7 +90,8 @@ export function checkLesson(l: Lesson) {
 export function checkStyle(x: unknown, what: string) {
   const all = text(x);
   expect(all, what).not.toMatch(/[\u2013\u2014]/);
-  expect(all, what).not.toMatch(/undefined|\[object Object\]/);
+  // In lessons and exercises about JavaScript these two words are the topic. In generated work they would be a mistake.
+  if (!/^(web|qa)(?!-f)|^web-f-bug$|^out$/.test(what)) expect(all, what).not.toMatch(/undefined|\[object Object\]/);
   expect(all, `${what}: real names in links`).not.toMatch(/https?:\/\/(?![^"\s]*example)[^"\s]+\.com/);
   expect(all, `${what}: mail to real places`).not.toMatch(/@[\w-]+\.(com|net|org|ph)\b/);
 }

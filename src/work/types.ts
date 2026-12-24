@@ -30,6 +30,8 @@ export interface JobBase {
   /** Has to be done this many game minutes after it came in. */
   due?: number;
   level?: 1 | 2 | 3;
+  /** Only for one of two roads, see careers/types.ts. */
+  road?: string;
   /** The lesson that explains it. */
   learn?: string;
   /** What they say when it went well. */

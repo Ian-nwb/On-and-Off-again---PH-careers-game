@@ -55,7 +55,7 @@ export type Show =
   | { k: 'stack'; layers: [string, string][] }
   | { k: 'bars'; unit?: string; bars: [string, number, string][] }
   | { k: 'tacc'; name: string; dr: [string, string][]; cr: [string, string][] }
-  | { k: 'code'; file: string; text: string }
+  | { k: 'code'; file: string; text: string; /** What comes out of it, as HTML, and how high it is. */ view?: string; height?: number }
   | { k: 'chart'; kind: 'line' | 'bar' | 'pie' | 'scatter' | 'stack'; x: string[]; series: { name: string; values: number[] }[]; unit?: string }
   | { k: 'page'; html: string; height: number }
   | { k: 'dialog'; title: string; text: string; buttons: string[] }
@@ -111,6 +111,8 @@ export interface Course {
   thing: ThingId;
   color: string;
   lessons: Lesson[];
+  /** Only for one of two roads, see careers/types.ts. */
+  road?: string;
 }
 
 export const STAGES = [
@@ -182,6 +184,12 @@ export const tacc = (name: string, dr: [string, string][], cr: [string, string][
 /** Code with colours. The name of the file says which language it is. */
 export const code = (file: string, ...lines: string[]): Show => ({ k: 'code', file, text: lines.join('\n') });
 export const plot = (kind: 'line' | 'bar' | 'pie' | 'scatter' | 'stack', x: string[], series: Record<string, number[]>, unit?: string): Show => ({ k: 'chart', kind, x, series: Object.entries(series).map(([name, values]) => ({ name, values })), unit });
+/** The same, and below it what comes out. */
+export const both = (file: string, height: number, view: string, ...lines: string[]): Show => ({ k: 'code', file, text: lines.join('\n'), view, height });
+/** HTML and what the browser makes out of exactly these lines. */
+export const live = (height: number, ...lines: string[]): Show => both('index.html', height, lines.join('\n'), ...lines);
+/** CSS, on a piece of HTML that is not shown. */
+export const styled = (height: number, html: string, ...lines: string[]): Show => both('style.css', height, `<style>${lines.join('\n')}</style>${html}`, ...lines);
 /** What a browser makes out of it. No scripts run in there. */
 export const page = (html: string, height = 150): Show => ({ k: 'page', html, height });
 export const dialog = (title: string, text: string, ...buttons: string[]): Show => ({ k: 'dialog', title, text, buttons });

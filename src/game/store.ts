@@ -198,7 +198,7 @@ export function restore(progress: Progress) {
   saveProgress(progress);
   set({ progress, shift: null, actions: [], paused: null, sheet: null, screen: 'boot', power: 'on', week: currentWeek(progress), day: null, job: null, pausedDay: null, welcome: null });
   applySettings();
-  void openPack(progress.career).then((career) => {
+  void openPack(progress.career, progress.roads[progress.career]).then((career) => {
     if (career !== progress.career) setProgress({ career });
     set({ pack: pack(), screen: 'home', week: career === 'support' ? currentWeek(progress) : weekIn(progress, career), tick: state.tick + 1 });
   });
@@ -249,7 +249,7 @@ export function init() {
   if (saved && !usable) saveShift(null);
   applySettings();
   if (!elsewhere) return;
-  void openPack(progress.career).then((career) => {
+  void openPack(progress.career, progress.roads[progress.career]).then((career) => {
     const day = loadDay();
     if (career !== progress.career) setProgress({ career });
     set({ pack: pack(), screen: 'home', week: career === 'support' ? currentWeek(progress) : weekIn(progress, career), pausedDay: day?.id.startsWith(`${career}:`) ? day : null, tick: state.tick + 1 });

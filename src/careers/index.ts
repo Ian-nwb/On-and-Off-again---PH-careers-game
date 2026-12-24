@@ -13,6 +13,7 @@ const PACKS: Partial<Record<CareerId, () => Promise<{ pack: Pack }>>> = {
   books: () => import('./books'),
   office: () => import('./office'),
   data: () => import('./data'),
+  webdev: () => import('./webdev'),
 };
 
 const loaded = new Map<CareerId, { pack: Pack; school: School }>();
@@ -29,8 +30,33 @@ export async function loadPack(id: CareerId): Promise<{ pack: Pack; school: Scho
   loaded.set(id, made);
   return made;
 }
+const views = new Map<string, { pack: Pack; school: School }>();
+/** A career with one of its two roads, as if the other one did not exist. */
+export function onRoad(got: { pack: Pack; school: School }, road?: string): { pack: Pack; school: School } {
+  const { pack: p } = got;
+  if (!p.roads) return got;
+  const pick = p.roads.list.find((r) => r.id === road) ?? p.roads.list[0]!;
+  const key = `${p.id}:${pick.id}`;
+  const have = views.get(key);
+  if (have) return have;
+  const on = (x: { road?: string }) => !x.road || x.road === pick.id;
+  const view: Pack = {
+    ...p,
+    road: pick.id,
+    courses: p.courses.filter(on),
+    week: p.week.map((d) => ({ ...d, jobs: d.jobs.filter(([, j]) => on(j)) })),
+    families: p.families.filter(on),
+    practice: p.practice.filter(on).map((s) => ({ ...s, jobs: s.jobs.filter(on) })),
+    areas: p.areas.filter(on),
+    sheets: p.sheets.filter(on),
+    questions: p.questions.filter(on),
+  };
+  const made = { pack: view, school: makeSchool(p.id, view.stages, view.courses) };
+  views.set(key, made);
+  return made;
+}
 /** Opens a career: from now on lessons, cards and exams come from there. */
-export async function openPack(id: string): Promise<CareerId> {
+export async function openPack(id: string, road?: string): Promise<CareerId> {
   if (!isCareer(id) || id === 'support') {
     now = null;
     enterSchool(SUPPORT_SCHOOL);
@@ -38,8 +64,9 @@ export async function openPack(id: string): Promise<CareerId> {
   }
   const got = await loadPack(id);
   if (!got) return openPack('support');
-  now = got.pack;
-  enterSchool(got.school);
+  const view = onRoad(got, road);
+  now = view.pack;
+  enterSchool(view.school);
   return id;
 }
 

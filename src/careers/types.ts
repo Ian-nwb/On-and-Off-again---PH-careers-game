@@ -4,12 +4,22 @@ import type { Course } from '../school/types';
 import type { Job } from '../work/types';
 import type { CareerId } from './meta';
 
+/** One of two roads through the same part of a career. The player walks one and may change any time. */
+export interface Road {
+  id: string;
+  name: string;
+  line: string;
+}
+/** What belongs to one road only. Without it, it belongs to both. */
+interface OnRoad {
+  road?: string;
+}
 export interface Stage {
   name: string;
   line: string;
 }
 /** Makes a new job every time, so that there is always another day. */
-export interface Family {
+export interface Family extends OnRoad {
   id: string;
   name: string;
   line: string;
@@ -39,7 +49,7 @@ export interface CareerRank {
   line: string;
   real: string;
 }
-export interface PracticeSet {
+export interface PracticeSet extends OnRoad {
   title: string;
   line: string;
   jobs: Job[];
@@ -56,7 +66,7 @@ export interface Deck {
   fixed?: string[];
   mono?: boolean;
 }
-export interface PackArea {
+export interface PackArea extends OnRoad {
   id: string;
   name: string;
   /** How a job ad says it. */
@@ -65,15 +75,13 @@ export interface PackArea {
   /** Jobs and families that count as practice, by id. */
   jobs: string[];
   game?: [id: string, need: number];
-  /** Two ways to the same goal: only the better half of the courses counts. */
-  either?: boolean;
 }
-export interface CheatSheet {
+export interface CheatSheet extends OnRoad {
   title: string;
   line: string;
   rows: [string, string][];
 }
-export interface PackQuestion {
+export interface PackQuestion extends OnRoad {
   id: string;
   q: string;
   hits: string[];
@@ -87,6 +95,10 @@ export interface Pack {
   hello: string[];
   stages: Stage[];
   courses: Course[];
+  /** A choice between two roads, and the stage where they part. */
+  roads?: { stage: number; title: string; line: string; list: Road[] };
+  /** The one that is open right now. */
+  road?: string;
   week: Day[];
   families: Family[];
   practice: PracticeSet[];

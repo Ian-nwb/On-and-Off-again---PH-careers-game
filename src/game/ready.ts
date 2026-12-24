@@ -29,8 +29,6 @@ export interface Area {
   practice: (p: Progress) => number;
   /** Where to practise. */
   go: Way;
-  /** Two ways to the same goal: only the better one of the courses counts. */
-  either?: boolean;
 }
 export interface Way {
   screen: Screen;
@@ -63,10 +61,10 @@ const talked = (p: Progress, pack: Pack) => {
   const known = questionsOf(pack).filter((q) => p.interview[q.id] === 'got').length;
   return 0.5 * part(known, 25) + 0.5 * part(STORIES.filter((s) => storyDone(p.stories[s.id])).length, 4);
 };
-const ways = new Map<string, Area[]>();
+const ways = new WeakMap<Pack, Area[]>();
 export function areasOf(pack: Pack | null): Area[] {
   if (!pack) return AREAS;
-  const have = ways.get(pack.id);
+  const have = ways.get(pack);
   if (have) return have;
   const list = pack.areas.map(
     (a): Area => ({
@@ -75,7 +73,7 @@ export function areasOf(pack: Pack | null): Area[] {
       go: a.id === 'job' ? { screen: 'interview', text: 'Interview practice' } : { screen: 'lab', text: 'Exercises in the lab' },
     }),
   );
-  ways.set(pack.id, list);
+  ways.set(pack, list);
   return list;
 }
 
@@ -90,8 +88,7 @@ export interface Score {
 /** Reading counts for less than half. Doing, remembering and being tested make up the rest. */
 export function scoreOf(p: Progress, area: Area, s: School = SUPPORT_SCHOOL): Score {
   const done = (c: Course) => c.lessons.filter((l) => p.lessons[l.id]).length;
-  let courses = area.courses.flatMap((id) => s.courses.find((c) => c.id === id) ?? []);
-  if (area.either) courses = [...courses].sort((a, b) => done(b) / b.lessons.length - done(a) / a.lessons.length).slice(0, 1);
+  const courses = area.courses.flatMap((id) => s.courses.find((c) => c.id === id) ?? []);
   const lessons = part(courses.reduce((n, c) => n + done(c), 0), courses.reduce((n, c) => n + c.lessons.length, 0) || 1);
   const test = courses.reduce((n, c) => n + (p.tests[c.id]?.passed ? 1 : 0), 0) / Math.max(1, courses.length);
   const cards = grip(p.cards, courses.flatMap((c) => cardsOf(s, c)));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAREERS, type CareerId, PREFIX, jobsOf, loadPack } from '../src/careers';
+import { CAREERS, type CareerId, PREFIX, jobsOf, loadPack, onRoad } from '../src/careers';
 import type { Pack } from '../src/careers/types';
 import { makeRng } from '../src/game/engine/rng';
 import { blank } from '../src/game/progress';
@@ -18,7 +18,8 @@ for (const c of CAREERS) {
   if (got) packs.push(got);
 }
 const only = process.env.CAREER as CareerId | undefined;
-const list = packs.filter((p) => !only || p.pack.id === only);
+// Whoever takes one road has to get a whole career.
+const list = packs.filter((p) => !only || p.pack.id === only).flatMap((p) => p.pack.roads?.list.map((r) => onRoad(p, r.id)) ?? [p]);
 
 describe('all careers together', () => {
   it('do not share a lesson name by accident', () => {
@@ -56,7 +57,8 @@ describe('all careers together', () => {
   });
 });
 
-describe.each(list.map((p) => [p.pack.id, p] as const))('%s', (id, { pack, school }) => {
+describe.each(list.map((p) => [p.pack.id + (p.pack.road ? ` with ${p.pack.road}` : ''), p] as const))('%s', (_, { pack, school }) => {
+  const id = pack.id;
   const jobs = jobsOf(pack);
   it('is big enough', () => {
     expect(pack.stages.length).toBe(6);
