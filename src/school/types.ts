@@ -96,7 +96,8 @@ export interface Lesson {
   goal: string;
   steps: Step[];
   /** What to do with it right away. */
-  then?: { drill?: string; mission?: string; game?: string };
+  /** `build` is "guided", "alone" or "case:" and the name of a broken PC. */
+  then?: { drill?: string; mission?: string; game?: string; build?: string };
   /** A question you may get in an interview, and what a good answer covers. */
   ask?: { q: string; hits: string[] };
 }
@@ -117,6 +118,7 @@ export const STAGES = [
   { name: 'Connected', line: 'You know where the packet went.' },
   { name: 'Trusted', line: 'They give you admin rights. You are careful with them.' },
   { name: 'Job ready', line: 'You can sit down on Monday and take the first call.' },
+  { name: 'And deeper', line: 'For the day when the others start to ask you.' },
 ] as const;
 
 /* Short helpers, so that lessons read like lessons. */

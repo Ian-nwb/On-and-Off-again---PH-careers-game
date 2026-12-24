@@ -94,7 +94,7 @@ export const zero: Course = {
         match('Who does what?', { Processor: 'Follows the instructions', Memory: 'Holds what is open now', SSD: 'Keeps files without power', Motherboard: 'Connects everything', 'Power supply': 'Feeds the parts' }, 'If you can explain this with the kitchen, you can explain it to anybody who calls.'),
         many('Which of these still know their data tomorrow, after a night without power?', ['SSD', 'Hard disk', 'USB stick'], ['Memory (RAM)', 'What was on the screen'], 'Storage keeps. Memory forgets.'),
       ],
-      then: { game: 'plugs' },
+      then: { build: 'guided' },
       ask: { q: 'What is the difference between RAM and storage?', hits: ['RAM is working space, storage keeps files', 'RAM is emptied when the power goes, storage is not', 'Too little RAM makes a PC slow, a full disk stops updates and saving', 'Say it with a picture, like a counter and a pantry'] },
     },
     {

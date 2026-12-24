@@ -163,6 +163,11 @@ export function Lesson() {
                   Try it in the lab
                 </Key>
               )}
+              {lesson.then?.build && (
+                <Key wide icon="hammer" onClick={() => (sound.key(), go('build', lesson.then!.build!))}>
+                  {lesson.then.build.startsWith('case:') ? 'Repair a broken PC' : 'Build a PC with your own hands'}
+                </Key>
+              )}
               {lesson.then?.game && (
                 <Key wide icon="play" onClick={() => (sound.key(), go('game', lesson.then!.game!))}>
                   Make a game of it

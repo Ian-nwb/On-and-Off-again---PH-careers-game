@@ -18,7 +18,7 @@ export function coach(app: AppState): string | null {
 
   if (!t) {
     const open = s.tickets.filter((x) => isOpen(x) && !x.parent);
-    if (open.length === 1 && open[0]!.id === 'slow-pc' && open[0]!.touchedAt === null) return "Morning! I'm Mags, I run this desk. That's Cora waving on the third floor. Tap her ticket.";
+    if (open.length === 1 && open[0]!.id === 'slow-pc' && open[0]!.touchedAt === null) return "Morning! This one is real. That's Cora waving on the third floor. Tap her ticket.";
     if (open.some((x) => x.id === 'gerald' && !x.triage) && open.some((x) => x.id === 'no-signal')) return 'Two at once. Set both priorities, then decide who goes first. That choice is half the job.';
     return null;
   }

@@ -633,7 +633,9 @@
   }
 }
 .sort-card {
+  overflow-wrap: anywhere;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
   padding: 1rem 1.05rem 1.1rem;
   min-height: 92px;
@@ -682,6 +684,12 @@
   line-height: 1.2;
   text-align: center;
   box-shadow: 0 4px 0 #000;
+}
+.n3 .bin button {
+  padding-inline: 0.3rem;
+  font-size: 0.875rem;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .bin button:active:not(:disabled) {
   transform: translateY(3px);
@@ -1062,6 +1070,7 @@
   font-size: 1.0625rem;
 }
 .words span {
+  overflow-wrap: anywhere;
   grid-column: 1 / -1;
   line-height: 1.42;
 }
@@ -1500,7 +1509,7 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   padding: 0.8rem 0.9rem 0.4rem;
-  font-size: 0.75rem;
+  font-size: clamp(0.6875rem, 2.95vw, 0.8125rem);
   line-height: 1.5;
 }
 .crt pre {

@@ -30,6 +30,8 @@ export function Stickers() {
             <>
               <b>{near.name}.</b> {near.how}.
             </>
+          ) : !rest.length ? (
+            'That is all of them. You need a second laptop.'
           ) : got.length ? (
             'Tap a sticker to see what it was for.'
           ) : (

@@ -32,8 +32,8 @@ const PLACE = STICKERS.map((_, i) => {
     const x = Math.sin((i + 1) * n) * 43758.5453;
     return x - Math.floor(x);
   };
-  const [col, row] = [i % 6, Math.floor(i / 6)];
-  return { x: 12 + col * 15.2 + (r(12.9) - 0.5) * 5, y: 11 + row * 15.8 + (r(78.2) - 0.5) * 7, turn: (r(37.7) - 0.5) * 44, size: 17 + r(5.3) * 4 };
+  const [col, row] = [i % 7, Math.floor(i / 7)];
+  return { x: 9.5 + col * 13.5 + (r(12.9) - 0.5) * 4, y: 11 + row * 15.8 + (r(78.2) - 0.5) * 7, turn: (r(37.7) - 0.5) * 44, size: 16 + r(5.3) * 3.5 };
 });
 
 /** Your laptop, from the side that everybody else sees. */

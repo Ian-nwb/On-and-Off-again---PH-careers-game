@@ -14,7 +14,7 @@ const VIOLET = '#7b5cff';
 const SUN = '#ffc93c';
 const SKY = '#bfe6ff';
 
-const box = (x: number, y: number, w: number, h: number, fill: string, r = 3) => <rect x={x} y={y} width={w} height={h} rx={r} fill={fill} />;
+const box = (x: number, y: number, w: number, h: number, fill: string, r = 3) => <rect key={`${x},${y},${w},${h},${fill}`} x={x} y={y} width={w} height={h} rx={r} fill={fill} />;
 const dot = (cx: number, cy: number, r: number, fill: string) => <circle cx={cx} cy={cy} r={r} fill={fill} />;
 const line = (d: string, stroke = INK, w = 2.6) => <path d={d} fill="none" stroke={stroke} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
 

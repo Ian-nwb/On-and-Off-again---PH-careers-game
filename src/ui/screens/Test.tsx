@@ -25,11 +25,15 @@ interface Paper {
 /** Pairs and sorting tell you on the way whether you are right, so they are no use in an exam. */
 const EXAM = CARDS.filter((c) => c.question.t !== 'match' && c.question.t !== 'sort');
 
+/** Everything up to job ready. The deep dives are extra, so no exam asks for them. */
+const CORE = COURSES.filter((c) => c.stage < 5);
+const CORE_CARDS = EXAM.filter((x) => CORE.some((c) => c.id === x.course));
+
 /** The same number from every course, topped up at random. */
 function spread(count: number): Card[] {
-  const each = Math.floor(count / COURSES.length);
-  const first = COURSES.flatMap((c) => mix(EXAM.filter((x) => x.course === c.id)).slice(0, each));
-  const rest = mix(EXAM.filter((x) => !first.includes(x))).slice(0, count - first.length);
+  const each = Math.floor(count / CORE.length);
+  const first = CORE.flatMap((c) => mix(EXAM.filter((x) => x.course === c.id)).slice(0, each));
+  const rest = mix(CORE_CARDS.filter((x) => !first.includes(x))).slice(0, count - first.length);
   return mix([...first, ...rest]);
 }
 
@@ -42,7 +46,7 @@ export function paperOf(id: string): Paper | null {
       line: 'One question per course, from easy to hard. Guess nothing: if you do not know, pick anything and move on.',
       minutes: 0,
       pass: 101,
-      cards: COURSES.map((c) => mix(EXAM.filter((x) => x.course === c.id && x.question.t === 'pick'))[0]).filter((c): c is Card => !!c),
+      cards: CORE.map((c) => mix(EXAM.filter((x) => x.course === c.id && x.question.t === 'pick'))[0]).filter((c): c is Card => !!c),
     };
   const course = courseById(id);
   return course ? { title: `${course.title}, the test`, line: 'Ten questions, no feedback until the end. 80% passes.', minutes: 0, pass: 80, cards: mix(EXAM.filter((x) => x.course === id)).slice(0, 10) } : null;
@@ -119,7 +123,7 @@ export function Test() {
               <>
                 <p className={`grade ${result.passed ? 'meets' : 'improve'}`}>{result.passed ? 'Passed' : 'Not yet'}</p>
                 <h2>{result.percent}%</h2>
-                <p>{result.passed ? 'Look at the ones you missed anyway.' : `You need ${paper.pass}%. The missed ones are now at the top of your cards.`}</p>
+                <p>{result.percent === 100 ? 'Not one mistake. Go and tell somebody.' : result.passed ? 'Have a look at the ones you missed, they are down here.' : `You need ${paper.pass}%. The missed ones are now at the top of your cards.`}</p>
               </>
             )}
             <Coins n={result.coins} plus />

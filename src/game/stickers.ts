@@ -1,9 +1,12 @@
 import { COURSES, LESSONS } from '../school';
+import { STORIES, storyDone } from '../school/interview';
 import { BROKEN } from '../lab/build';
+import { FAULTS } from '../lab/faults';
 import { MISSIONS } from '../lab/missions';
 import { LAST_BOX } from './cards';
 import { streak } from './days';
 import type { Progress } from './progress';
+import { readiness, scores } from './ready';
 
 /** Shapes a sticker can be cut in. */
 export type Cut = 'round' | 'tag' | 'burst' | 'pill' | 'shield' | 'square';
@@ -34,6 +37,7 @@ const lessons = (p: Progress) => LESSONS.filter((l) => p.lessons[l.id]).length;
 const cases = (p: Progress) => Object.keys(p.tickets).length;
 const solved = (p: Progress) => Object.values(p.tickets).reduce((n, t) => n + t.times, 0);
 const missions = (p: Progress) => MISSIONS.filter((m) => p.missions[m.id]).length;
+const passed = (p: Progress) => COURSES.filter((c) => p.tests[c.id]?.passed).length;
 const game = (p: Progress, id: string, need: number) => part(p.games[id]?.best ?? 0, need);
 const course = (id: string) => (p: Progress) => {
   const c = COURSES.find((x) => x.id === id);
@@ -45,12 +49,15 @@ export const STICKERS: Sticker[] = [
   { id: 'lesson1', name: 'Page one', how: 'Finish your first lesson', cut: 'tag', color: BLUE, mark: '1', got: (p) => part(lessons(p), 1) },
   { id: 'lesson10', name: 'Bookworm', how: 'Finish 10 lessons', cut: 'tag', color: GREEN, mark: '10', got: (p) => part(lessons(p), 10) },
   { id: 'lesson40', name: 'Walking manual', how: 'Finish 40 lessons', cut: 'tag', color: ORANGE, mark: '40', got: (p) => part(lessons(p), 40) },
+  { id: 'lesson80', name: 'Overtime', how: 'Finish 80 lessons', cut: 'tag', color: VIOLET, mark: '80', got: (p) => part(lessons(p), 80) },
   { id: 'lessons', name: 'Read the whole manual', how: 'Finish every lesson', cut: 'burst', color: RED, mark: 'All', got: (p) => part(lessons(p), LESSONS.length) },
   { id: 'stars', name: 'Clean sheet', how: 'Get three stars in 15 lessons', cut: 'burst', color: SUN, mark: '3★', got: (p) => part(Object.values(p.lessons).filter((l) => l.stars === 3).length, 15) },
   { id: 'zero', name: 'No longer zero', how: 'Finish the course Computers from zero', cut: 'round', color: BLUE, mark: '0+', got: course('zero') },
   { id: 'dns', name: 'It was DNS', how: 'Finish the course Networks', cut: 'pill', color: INK, mark: 'DNS', got: course('net') },
-  { id: 'test1', name: 'Certified', how: 'Pass a course test', cut: 'shield', color: GREEN, mark: 'OK', got: (p) => part(Object.values(p.tests).filter((t) => t.passed).length, 1) },
-  { id: 'tests', name: 'Wall of paper', how: 'Pass every course test', cut: 'shield', color: SUN, mark: 'All', got: (p) => part(COURSES.filter((c) => p.tests[c.id]?.passed).length, COURSES.length) },
+  { id: 'deep', name: 'Down the rabbit hole', how: 'Finish the course Deep dives', cut: 'round', color: INK, mark: 'ACK', got: course('deep') },
+  { id: 'test1', name: 'Certified', how: 'Pass a course test', cut: 'shield', color: GREEN, mark: 'OK', got: (p) => part(passed(p), 1) },
+  { id: 'tests', name: 'Wall of paper', how: 'Pass every course test', cut: 'shield', color: SUN, mark: 'All', got: (p) => part(passed(p), COURSES.length) },
+  { id: 'perfect', name: 'Show-off', how: 'Pass a course test without a single mistake', cut: 'burst', color: GREEN, mark: '100', got: (p) => (COURSES.some((c) => p.tests[c.id]?.best === 100) ? 1 : 0) },
   { id: 'final', name: 'The big one', how: 'Pass the full mock exam', cut: 'burst', color: VIOLET, mark: '60', got: (p) => (p.tests.final?.passed ? 1 : 0) },
   { id: 'cards', name: 'Sticky memory', how: 'Get 25 cards into the last box', cut: 'square', color: VIOLET, mark: '25', got: (p) => part(Object.values(p.cards).filter((c) => c.box >= LAST_BOX).length, 25) },
   { id: 'monday', name: 'Survived Monday', how: 'Finish your first shift', cut: 'pill', color: ORANGE, mark: 'Mon', got: (p) => (p.best.mon ? 1 : 0) },
@@ -63,6 +70,7 @@ export const STICKERS: Sticker[] = [
   { id: 'shell', name: 'Shell yeah', how: 'Finish 12 missions', cut: 'square', color: GREEN, mark: 'PS', got: (p) => part(missions(p), 12) },
   { id: 'admin', name: 'Run as administrator', how: 'Finish every mission', cut: 'shield', color: RED, mark: 'Root', got: (p) => part(missions(p), MISSIONS.length) },
   { id: 'nohints', name: 'No help needed', how: 'Finish 8 missions without a hint', cut: 'burst', color: BLUE, mark: '8', got: (p) => part(Object.values(p.missions).filter((m) => m.clean).length, 8) },
+  { id: 'faults', name: 'Gremlin hunter', how: 'Repair the practice PC after all 12 faults', cut: 'pill', color: RED, mark: 'Zap', got: (p) => part(FAULTS.filter((f) => p.missions[`fault:${f.id}`]).length, FAULTS.length) },
   { id: 'build', name: 'It posted', how: 'Build a PC', cut: 'square', color: ORANGE, mark: 'PC', got: (p) => part(p.builds.guided + p.builds.alone, 1) },
   { id: 'blind', name: 'From memory', how: 'Build a PC without help', cut: 'square', color: BROWN, mark: 'RAM', got: (p) => part(p.builds.alone, 1) },
   { id: 'doctor', name: 'PC doctor', how: 'Fix every broken PC on the bench', cut: 'round', color: GREEN, mark: '+', got: (p) => part(p.builds.cases.length, BROKEN.length) },
@@ -77,6 +85,8 @@ export const STICKERS: Sticker[] = [
   { id: 'shop', name: 'Home improvement', how: 'Put 5 things in the basement', cut: 'tag', color: BROWN, mark: '5', got: (p) => part(p.owned.length, 5) },
   { id: 'rich', name: 'Petty cash', how: 'Earn 1,000 coins', cut: 'round', color: SUN, mark: '1k', got: (p) => part(p.earned, 1000) },
   { id: 'talker', name: 'Hire me', how: 'Know 30 interview answers', cut: 'shield', color: BLUE, mark: '30', got: (p) => part(Object.values(p.interview).filter((x) => x === 'got').length, 30) },
+  { id: 'stories', name: 'Once upon a ticket', how: 'Write 4 stories for the interview', cut: 'square', color: RED, mark: 'STAR', got: (p) => part(STORIES.filter((s) => storyDone(p.stories[s.id])).length, 4) },
+  { id: 'ready', name: 'They should call you', how: 'Reach 85 % on the job ready dial', cut: 'shield', color: SUN, mark: 'Job', got: (p) => part(readiness(scores(p)), 85) },
 ];
 
 /** Stickers that are earned but not on the laptop yet. */

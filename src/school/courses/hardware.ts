@@ -30,6 +30,7 @@ export const hardware: Course = {
           ['Different monitor', 'The beeps come from the PC.'],
         ]),
       ],
+      then: { build: 'guided' },
     },
     {
       id: 'hw-parts',
@@ -64,7 +65,7 @@ export const hardware: Course = {
         }),
         many('Which of these are signs of a dying disk?', ['Clicking or grinding', 'Files that cannot be read', 'SMART warning at start'], ['A slow internet connection', 'A bright monitor', 'Many icons on the desktop'], 'First thing: copy the data. Second thing: everything else.'),
       ],
-      then: { game: 'plugs' },
+      then: { game: 'plugs', build: 'case:black' },
       ask: { q: 'A PC switches off by itself after a while. What could it be?', hits: ['Heat: dust, fan, thermal paste', 'Power supply under load', 'Look in the event log for ID 41', 'Test one by one, start with the cheap ones'] },
     },
     {
@@ -93,6 +94,7 @@ export const hardware: Course = {
           ['Press the button to mute it, and go', 'You have just switched off the smoke alarm.'],
         ]),
       ],
+      then: { build: 'case:dead' },
     },
     {
       id: 'hw-screens',
@@ -121,7 +123,7 @@ export const hardware: Course = {
           ['Her glasses', 'Out of bounds.'],
         ]),
       ],
-      then: { drill: 'bench' },
+      then: { drill: 'bench', build: 'case:port' },
       ask: { q: 'An external monitor stays black. How do you go about it?', hits: ['Power and input on the monitor', 'Cable, port, second cable', 'Win + P and display settings', 'Dock restart, driver, test with another monitor'] },
     },
     {

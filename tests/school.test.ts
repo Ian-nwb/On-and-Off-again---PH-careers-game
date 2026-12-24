@@ -3,6 +3,7 @@ import { answerCard, dueCards, grip } from '../src/game/cards';
 import { FAMILIES } from '../src/game/content/generated';
 import { planDone, streak } from '../src/game/days';
 import { GAMES } from '../src/games';
+import { BROKEN } from '../src/lab/build';
 import { MISSIONS } from '../src/lab/missions';
 import { CARDS, COURSES, LESSONS, cardId, isQuestion, minutesOf, nextLesson } from '../src/school';
 
@@ -28,6 +29,7 @@ describe('the school', () => {
     expect(l.goal.endsWith('.')).toBe(false);
     if (l.then?.drill) expect(FAMILIES.map((f) => f.id)).toContain(l.then.drill);
     if (l.then?.mission) expect(MISSIONS.map((m) => m.id)).toContain(l.then.mission);
+    if (l.then?.build) expect(['guided', 'alone', ...BROKEN.map((b) => `case:${b.id}`)]).toContain(l.then.build);
     if (l.then?.game) expect(GAMES.map((g) => g.id)).toContain(l.then.game);
 
     for (const s of l.steps) {
