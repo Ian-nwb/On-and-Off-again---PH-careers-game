@@ -36,7 +36,7 @@ export function Talk({ shift, ticket }: { shift: Shift; ticket: Ticket }) {
     <div className="talk">
       <div className="asks">
         {asks.map((a) => (
-          <Key key={a.id} look="soft" wide cost={a.cost ?? 1} onClick={press(() => act({ t: 'ask', q: a.id }))}>
+          <Key key={a.id} data-guide={`ask-${a.id}`} look="soft" wide cost={a.cost ?? 1} onClick={press(() => act({ t: 'ask', q: a.id }))}>
             {a.say}
           </Key>
         ))}

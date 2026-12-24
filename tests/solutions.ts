@@ -12,6 +12,7 @@ const wait: Action = { t: 'skip' };
 
 /** The way a good tech would work each ticket. Used to prove every ticket can be solved well. */
 export const SOLUTIONS: Record<string, Action[]> = {
+  'black-screen': [ask('light'), ask('changed'), ask('cable'), test],
   'slow-pc': [ask('last'), ask('scope'), tool('remote'), ask('save'), { t: 'app', app: 'power', row: 'restart', do: 'go' }, wait, test],
   'locked-out': [ask('message'), ask('caps'), callback, tool('directory'), { t: 'dir', who: 'fe', do: 'unlock' }, test],
   gerald: [

@@ -35,7 +35,7 @@ export function WrapUp({ ticket }: { ticket: Ticket }) {
     <SheetFrame title="Finish the ticket" onClose={close} tall>
       <h2>Finish the ticket</h2>
       <div className="choice" role="radiogroup" aria-label="How does it end?">
-        <Key role="radio" aria-checked={how === 'resolve'} aria-pressed={how === 'resolve'} onClick={() => (sound.key(), setHow('resolve'))}>
+        <Key data-guide="solved" role="radio" aria-checked={how === 'resolve'} aria-pressed={how === 'resolve'} onClick={() => (sound.key(), setHow('resolve'))}>
           It is solved
         </Key>
         <Key role="radio" aria-checked={how === 'escalate'} aria-pressed={how === 'escalate'} onClick={() => (sound.key(), setHow('escalate'))}>
@@ -63,7 +63,7 @@ export function WrapUp({ ticket }: { ticket: Ticket }) {
       {how && (
         <>
           <h3>Which note do you leave?</h3>
-          <div className="notes" role="radiogroup" aria-label="Ticket note">
+          <div className="notes" data-guide="notes" role="radiogroup" aria-label="Ticket note">
             {ticket.noteOrder.map((i) => (
               <button key={i} type="button" role="radio" aria-checked={note === i} onClick={() => (sound.key(), setNote(i))}>
                 {def.notes[i]!.text}
@@ -71,7 +71,7 @@ export function WrapUp({ ticket }: { ticket: Ticket }) {
             ))}
           </div>
           <div className="stick">
-            <Key look="go" wide disabled={!ready} onClick={send}>
+            <Key data-guide="close" look="go" wide disabled={!ready} onClick={send}>
               {how === 'resolve' ? 'Close the ticket' : team ? `Send it to ${TEAM_NAMES[team]}` : 'Choose a team'}
             </Key>
           </div>

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { type Screen, activeTicket, init, useApp } from '../game/store';
+import { Guide } from './Guide';
 import { Tip } from './Mags';
 import { Stage } from './Stage';
 import { Tabs } from './Tabs';
@@ -17,8 +18,11 @@ import { Course, Learn } from './screens/Learn';
 import { Lesson } from './screens/Lesson';
 import { Play } from './screens/Play';
 import { Queue } from './screens/Queue';
+import { Ready } from './screens/Ready';
 import { Review } from './screens/Review';
 import { Runbook } from './screens/Runbook';
+import { Shop } from './screens/Shop';
+import { Stickers } from './screens/Stickers';
 import { Test } from './screens/Test';
 import { Title } from './screens/Title';
 import { Workspace } from './screens/Workspace';
@@ -27,12 +31,13 @@ import { Backup } from './sheets/Backup';
 import { BadgeSheet } from './sheets/Badge';
 import { Log } from './sheets/Log';
 import { Menu } from './sheets/Menu';
+import { Paper } from './sheets/Paper';
 import { Slip } from './sheets/Slip';
 import { TicketSheet } from './sheets/TicketSheet';
 import { WrapUp } from './sheets/WrapUp';
 
 /** Screens that keep the bar with the four places. */
-const WITH_TABS: Screen[] = ['home', 'learn', 'lab', 'you', 'course'];
+const WITH_TABS: Screen[] = ['home', 'learn', 'lab', 'you', 'course', 'shop'];
 
 export function Game() {
   const app = useApp();
@@ -62,6 +67,9 @@ export function Game() {
         {screen === 'build' && <Build />}
         {screen === 'game' && <Play key={param} />}
         {screen === 'you' && <You />}
+        {screen === 'ready' && <Ready />}
+        {screen === 'stickers' && <Stickers />}
+        {screen === 'shop' && <Shop />}
         {screen === 'shift' && shift && (active ? <Workspace shift={shift} ticket={active} /> : <Queue shift={shift} />)}
         {screen === 'review' && app.summary && <Review summary={app.summary} />}
         {screen === 'contract' && <Contract />}
@@ -77,11 +85,14 @@ export function Game() {
       {sheet?.kind === 'menu' && <Menu />}
       {sheet?.kind === 'badge' && <BadgeSheet />}
       {sheet?.kind === 'backup' && <Backup />}
+      {sheet?.kind === 'paper' && <Paper id={sheet.id} />}
       {tip && (
         <div className="over-sheet">
           <Tip text={tip} />
         </div>
       )}
+
+      <Guide />
 
       <div className="toasts" aria-live="polite">
         {app.toasts.map((t) => (

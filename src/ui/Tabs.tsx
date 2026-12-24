@@ -20,7 +20,7 @@ export function Tabs() {
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map((t) => (
-        <button key={t.id} type="button" aria-current={hub === t.id ? 'page' : undefined} onClick={() => hub !== t.id && (sound.key(), haptic(10), go(t.id))}>
+        <button key={t.id} type="button" data-guide={`tab-${t.id}`} aria-current={hub === t.id ? 'page' : undefined} onClick={() => hub !== t.id && (sound.key(), haptic(10), go(t.id))}>
           <Icon name={t.icon} size={24} />
           {t.name}
         </button>

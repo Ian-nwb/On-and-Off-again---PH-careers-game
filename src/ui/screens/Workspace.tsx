@@ -68,7 +68,7 @@ export function Workspace({ shift, ticket }: { shift: Shift; ticket: Ticket }) {
 
       <div className="work-body">
         {app.tool !== 'bench' && <Speech key={ticket.id} ticket={ticket} />}
-        <nav className="dock" aria-label="Tools">
+        <nav className="dock" data-guide="dock" aria-label="Tools">
           {tools.map((t) => (
             <button key={t.id} type="button" aria-pressed={app.tool === t.id} onClick={() => openTool(t.id)}>
               <Icon name={t.icon} />
@@ -110,11 +110,11 @@ export function Workspace({ shift, ticket }: { shift: Shift; ticket: Ticket }) {
         {!waiting && (
           <div className="work-foot">
             {(!def.noTest || (def.unseen && ticket.verified !== 'fail')) && (
-              <Key cost={1} onClick={() => (sound.key(), set({ tool: app.tool === 'bench' ? 'talk' : app.tool }), act({ t: 'test' }))}>
+              <Key data-guide="test" cost={1} onClick={() => (sound.key(), set({ tool: app.tool === 'bench' ? 'talk' : app.tool }), act({ t: 'test' }))}>
                 Have them try it
               </Key>
             )}
-            <Key look={ticket.tested === 'pass' || (def.noTest && !def.unseen) || ticket.verified === 'fail' ? 'go' : 'plain'} onClick={() => (sound.key(), set({ sheet: { kind: 'wrap' } }))}>
+            <Key data-guide="finish" look={ticket.tested === 'pass' || (def.noTest && !def.unseen) || ticket.verified === 'fail' ? 'go' : 'plain'} onClick={() => (sound.key(), set({ sheet: { kind: 'wrap' } }))}>
               Finish
             </Key>
           </div>

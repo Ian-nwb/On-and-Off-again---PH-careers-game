@@ -1,4 +1,5 @@
 import { COURSES, LESSONS } from '../school';
+import { BROKEN } from '../lab/build';
 import { MISSIONS } from '../lab/missions';
 import { LAST_BOX } from './cards';
 import { streak } from './days';
@@ -40,7 +41,7 @@ const course = (id: string) => (p: Progress) => {
 };
 
 export const STICKERS: Sticker[] = [
-  { id: 'hello', name: 'Hello, world', how: 'Finish the tutorial', cut: 'round', color: SUN, mark: 'Hi', got: (p) => (p.toured ? 1 : 0) },
+  { id: 'hello', name: 'Hello, world', how: 'Finish the tutorial', cut: 'round', color: SUN, mark: 'Hi', got: (p) => (p.tickets['black-screen'] ? 1 : 0) },
   { id: 'lesson1', name: 'Page one', how: 'Finish your first lesson', cut: 'tag', color: BLUE, mark: '1', got: (p) => part(lessons(p), 1) },
   { id: 'lesson10', name: 'Bookworm', how: 'Finish 10 lessons', cut: 'tag', color: GREEN, mark: '10', got: (p) => part(lessons(p), 10) },
   { id: 'lesson40', name: 'Walking manual', how: 'Finish 40 lessons', cut: 'tag', color: ORANGE, mark: '40', got: (p) => part(lessons(p), 40) },
@@ -64,7 +65,7 @@ export const STICKERS: Sticker[] = [
   { id: 'nohints', name: 'No help needed', how: 'Finish 8 missions without a hint', cut: 'burst', color: BLUE, mark: '8', got: (p) => part(Object.values(p.missions).filter((m) => m.clean).length, 8) },
   { id: 'build', name: 'It posted', how: 'Build a PC', cut: 'square', color: ORANGE, mark: 'PC', got: (p) => part(p.builds.guided + p.builds.alone, 1) },
   { id: 'blind', name: 'From memory', how: 'Build a PC without help', cut: 'square', color: BROWN, mark: 'RAM', got: (p) => part(p.builds.alone, 1) },
-  { id: 'doctor', name: 'PC doctor', how: 'Fix every broken PC on the bench', cut: 'round', color: GREEN, mark: '+', got: (p) => part(p.builds.cases.length, 6) },
+  { id: 'doctor', name: 'PC doctor', how: 'Fix every broken PC on the bench', cut: 'round', color: GREEN, mark: '+', got: (p) => part(p.builds.cases.length, BROKEN.length) },
   { id: 'phish', name: 'Gone phishing', how: 'Score 1,000 in Phish or fine', cut: 'round', color: BLUE, mark: 'Phish', got: (p) => game(p, 'phish', 1000) },
   { id: 'crimp', name: 'Orange, blue, green', how: 'Score 1,000 in Crimp it', cut: 'pill', color: ORANGE, mark: 'B', got: (p) => game(p, 'crimp', 1000) },
   { id: 'ports', name: 'Port authority', how: 'Score 1,500 in Port sprint', cut: 'tag', color: GREEN, mark: '443', got: (p) => game(p, 'ports', 1500) },

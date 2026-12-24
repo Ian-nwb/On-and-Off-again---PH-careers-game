@@ -1,0 +1,146 @@
+import { useMemo, useState } from 'react';
+import { sound } from '../../audio/sound';
+import { type Score, readiness, resumeLines, scores, verdict } from '../../game/ready';
+import { go, toast, useApp } from '../../game/store';
+import { COURSES } from '../../school';
+import { STORIES, storyDone } from '../../school/interview';
+import { Key } from '../bits';
+import { Icon } from '../icons';
+import { Dial } from './You';
+
+const PARTS: { id: 'lessons' | 'test' | 'cards' | 'practice'; name: string }[] = [
+  { id: 'lessons', name: 'Lessons' },
+  { id: 'test', name: 'Tests' },
+  { id: 'cards', name: 'Still in your head' },
+  { id: 'practice', name: 'Done with your hands' },
+];
+
+function Row({ score, open, onOpen }: { score: Score; open: boolean; onOpen: () => void }) {
+  const { area, total } = score;
+  const percent = Math.round(total * 100);
+  return (
+    <li>
+      <button type="button" aria-expanded={open} onClick={onOpen}>
+        <span>
+          <b>{area.name}</b>
+          <small>{area.ad}</small>
+        </span>
+        <b className="mono">{percent}%</b>
+        <i className="bar" aria-hidden="true">
+          <i style={{ transform: `scaleX(${total})` }} />
+        </i>
+      </button>
+      {open && (
+        <div className="area-more">
+          <ul>
+            {PARTS.map((p) => (
+              <li key={p.id}>
+                <span>{p.name}</span>
+                <i className="bar" aria-hidden="true">
+                  <i style={{ transform: `scaleX(${score[p.id]})` }} />
+                </i>
+              </li>
+            ))}
+          </ul>
+          {area.courses.map((id) => (
+            <Key key={id} look="soft" wide icon="kb" onClick={() => (sound.key(), go('course', id))}>
+              {COURSES.find((c) => c.id === id)!.title}
+            </Key>
+          ))}
+          <Key look="soft" wide icon="bench" onClick={() => (sound.key(), go(area.go.screen, area.go.param ?? null))}>
+            {area.go.text}
+          </Key>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** What a job ad would say about you today. */
+export function Ready() {
+  const { progress } = useApp();
+  const [open, setOpen] = useState<string | null>(null);
+  const list = useMemo(() => scores(progress), [progress]);
+  const percent = readiness(list);
+  const words = verdict(percent);
+  const lines = resumeLines(progress);
+  const got = Object.values(progress.interview).filter((x) => x === 'got').length;
+  const stories = STORIES.filter((s) => storyDone(progress.stories[s.id])).length;
+  const causes = Object.values(progress.tickets).filter((t) => t.stars >= 3).length;
+  const before: { ok: boolean; text: string; tap: () => void }[] = [
+    { ok: causes >= 20, text: `Solve 20 different causes (${Math.min(20, causes)})`, tap: () => go('home') },
+    { ok: progress.builds.alone > 0, text: 'Build a PC from memory', tap: () => go('build', 'alone') },
+    { ok: !!progress.tests.final?.passed, text: 'Pass the full exam', tap: () => go('test', 'final') },
+    { ok: got >= 25, text: `Know 25 interview answers (${Math.min(25, got)})`, tap: () => go('interview') },
+    { ok: stories >= 4, text: `Write 4 stories of your own (${Math.min(4, stories)})`, tap: () => go('interview', 'stories') },
+  ];
+  const copy = async () => {
+    sound.key();
+    try {
+      await navigator.clipboard.writeText(lines.map((l) => `- ${l}`).join('\n'));
+      toast('Copied', 'Paste it into your resume, and make it sound like you.', 'good');
+    } catch {
+      toast('Could not copy that', 'Hold your finger on the text and copy it by hand.', 'bad');
+    }
+  };
+
+  return (
+    <main className="page">
+      <header className="page-top">
+        <button type="button" className="round" aria-label="Back" onClick={() => (sound.key(), go('you'))}>
+          <Icon name="back" />
+        </button>
+        <h1>Ready?</h1>
+      </header>
+      <div className="page-body ready">
+        <div className="ready-head">
+          <Dial percent={percent} size={124} />
+          <div>
+            <h2>{words.title}</h2>
+            <p>{words.line}</p>
+          </div>
+        </div>
+        <ul className="skills">
+          {list.map((s) => (
+            <Row key={s.area.id} score={s} open={open === s.area.id} onOpen={() => (sound.key(), setOpen(open === s.area.id ? null : s.area.id))} />
+          ))}
+        </ul>
+
+        <section>
+          <h2>Before you send the first application</h2>
+          <ul className="mission-list on-page">
+            {before.map((b) => (
+              <li key={b.text} className={b.ok ? 'done' : ''}>
+                <button type="button" onClick={() => (sound.key(), b.tap())}>
+                  <i aria-hidden="true">{b.ok && <Icon name="check" size={16} />}</i>
+                  <b>{b.text}</b>
+                  <Icon name="play" size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2>Lines for your resume</h2>
+          {lines.length ? (
+            <>
+              <p>These are true, and they say "simulated" where it was. Keep it that way. Honest sounds stronger than you think, and somebody will ask.</p>
+              <ul className="cv">
+                {lines.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+              <Key wide icon="share" onClick={() => void copy()}>
+                Copy the lines
+              </Key>
+            </>
+          ) : (
+            <p>After ten lessons, ten tickets or eight missions, sentences appear here that you can put into your resume.</p>
+          )}
+        </section>
+        <p className="quiet">This number counts what you did in here. No game can promise you a job, but everything in it is what the ads ask for. Add something real as soon as you can: an old PC to take apart, a home lab, a neighbour with a printer.</p>
+      </div>
+    </main>
+  );
+}

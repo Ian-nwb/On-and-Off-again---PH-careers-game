@@ -58,7 +58,7 @@ export function TicketSheet({ shift, ticket }: { shift: Shift; ticket: Ticket })
       </div>
 
       {!ticket.triage ? (
-        <div className="matrix" role="group" aria-label="Set the priority">
+        <div className="matrix" data-guide="matrix" role="group" aria-label="Set the priority">
           <span className="axis-y">How many people?</span>
           <span className="axis-x">How bad is it for them?</span>
           {LEVELS.map((u) => (
@@ -88,7 +88,7 @@ export function TicketSheet({ shift, ticket }: { shift: Shift; ticket: Ticket })
           ) : (
             <div className="row stick">
               <Key onClick={close}>Back to the queue</Key>
-              <Key look="go" icon={def.channel === 'phone' ? 'phone' : undefined} onClick={() => pickUp(ticket.id)}>
+              <Key look="go" data-guide="pickup" icon={def.channel === 'phone' ? 'phone' : undefined} onClick={() => pickUp(ticket.id)}>
                 {def.channel === 'phone' ? 'Pick up' : def.channel === 'walkup' ? 'Say hello' : 'Reply'}
               </Key>
             </div>

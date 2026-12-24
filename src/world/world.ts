@@ -25,6 +25,7 @@ import {
 import type { Bench, FloorId, PersonId } from '../game/engine/types';
 import { BenchScene } from './bench';
 import { Classroom } from './classroom';
+import { Decor } from './decor';
 import { COUNTER, type Building, FLOOR_H, FLOOR_Y, HALF_D, HALF_W, SEATS, type Seat, buildBuilding } from './building';
 import { INK, NIGHT, PAPER, PRIORITY_COLORS, RED, WIRE, isDark, mixSky, skyAt } from './palette';
 import { type CastId, Character, type FaceId } from './people';
@@ -130,6 +131,7 @@ export class World {
   private readonly bench: BenchScene;
   readonly classroom = new Classroom();
   readonly pc = new PcScene();
+  private readonly decor: Decor;
   readonly power: PowerSwitch;
   private readonly sun = new DirectionalLight('#ffffff', 2);
   private readonly fill = new HemisphereLight('#ffffff', '#c9b9ff', 1.7);
@@ -163,6 +165,8 @@ export class World {
   private ratio: number;
   private readonly calm: boolean;
   private panel = 0;
+  /** Where to look in the basement, and for how long. */
+  private glance = { x: 0, until: 0 };
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -179,6 +183,8 @@ export class World {
 
     this.building = buildBuilding();
     this.scene.add(this.building.group);
+    this.decor = new Decor(this.building.floors.b1.material);
+    this.scene.add(this.decor.group);
     this.bench = new BenchScene();
     this.scene.add(this.bench.group);
     this.scene.add(this.classroom.group, this.pc.group);
@@ -367,6 +373,15 @@ export class World {
       if (show && this.unpacked && !this.calm) gsap.from(mesh.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.9, ease: 'elastic.out(1, 0.45)', delay: 0.5 });
     });
     this.unpacked = true;
+  }
+
+  /** What you bought and put up in the basement. */
+  setDecor(ids: readonly string[]) {
+    this.decor.set(ids, this.calm);
+  }
+  /** Turns to a new thing for a few seconds. */
+  showDecor(id: string) {
+    this.glance = { x: this.decor.whereIs(id), until: this.time + 4 };
   }
 
   /** Whoever is on stage for this person right now. */
@@ -585,7 +600,7 @@ export class World {
     else if (v.kind === 'review') shot = { x: 0, y: 9.5, z: 0, az: -0.62, el: 0.24, h: 11, w: 9.5, cy: wide ? 0.5 : 0.16, ch: wide ? 0.8 : 0.32 };
     else if (v.kind === 'class') shot = this.classroom.shot(v.frame);
     else if (v.kind === 'pc') shot = this.pc.shot();
-    else if (v.kind === 'den') shot = { x: 0, y: FLOOR_Y.b1 + 1.18, z: 0, az: -0.36, el: 0.2, h: v.close ? 2.7 : 3.2, w: v.close ? 7.4 : 8.6, cy: v.close ? 0.2 : 0.17, ch: v.close ? 0.3 : 0.25 };
+    else if (v.kind === 'den') shot = { x: 0, y: FLOOR_Y.b1 + 1.18, z: 0, az: -0.34, el: 0.11, h: 2.5, w: 5.7, cy: 0.185, ch: 0.21 };
     else if (v.kind === 'bench') shot = { ...this.bench.shot(), ...(wide ? { cy: 0.5, ch: 0.8 } : {}) };
     else {
       const seat = v.kind === 'line' ? SEATS.you : (SEATS[v.id as keyof typeof SEATS] ?? SEATS.fe);
@@ -643,6 +658,10 @@ export class World {
     this.bench.update(t);
     this.classroom.update(t, clock);
     this.pc.update(t);
+    this.decor.update(t);
+    // The basement is wider than a phone, so the view strolls through it.
+    const stroll = this.view.kind !== 'den' ? 0 : t < this.glance.until ? this.glance.x : this.calm ? 0 : Math.sin(t * 0.22) * 1.55;
+    this.rig.pan += (Math.max(-1.6, Math.min(1.6, stroll)) - this.rig.pan) * Math.min(1, dt * 2.2);
     this.rig.apply();
     // Shadows are half the triangles. They can lag a frame or two behind.
     if (this.frame % (this.slow > 22 ? 8 : 3) === 1) this.renderer.shadowMap.needsUpdate = true;

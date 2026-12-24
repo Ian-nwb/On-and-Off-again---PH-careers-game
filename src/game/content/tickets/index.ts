@@ -3,10 +3,11 @@ import { generate } from '../generated';
 import * as friday from './friday';
 import * as monday from './monday';
 import * as thursday from './thursday';
+import * as tour from './tour';
 import * as tuesday from './tuesday';
 import * as wednesday from './wednesday';
 
-const all: TicketDef[] = [monday, tuesday, wednesday, thursday, friday].flatMap((day) => Object.values(day));
+const all: TicketDef[] = [tour, monday, tuesday, wednesday, thursday, friday].flatMap((day) => Object.values(day));
 
 export const TICKETS: Record<string, TicketDef> = Object.fromEntries(all.map((t) => [t.id, t]));
 

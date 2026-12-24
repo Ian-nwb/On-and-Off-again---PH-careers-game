@@ -41,7 +41,7 @@ export const HUBS: Hub[] = ['home', 'learn', 'lab', 'you'];
 /** Where "back" leads. Anything not listed goes back to the desk. */
 const PARENT: Partial<Record<Screen, Hub>> = { course: 'learn', lesson: 'learn', test: 'learn', cards: 'learn', glossary: 'learn', runbook: 'learn', interview: 'learn', console: 'lab', build: 'lab', game: 'lab', stickers: 'you', shop: 'you', ready: 'you' };
 export type Tool = 'talk' | 'directory' | 'terminal' | 'remote' | 'status' | 'kb' | 'mail' | 'bench';
-export type Sheet = null | { kind: 'ticket'; id: string } | { kind: 'wrap' } | { kind: 'slip'; id: string } | { kind: 'log' } | { kind: 'menu' } | { kind: 'badge' } | { kind: 'backup' };
+export type Sheet = null | { kind: 'ticket'; id: string } | { kind: 'wrap' } | { kind: 'slip'; id: string } | { kind: 'log' } | { kind: 'menu' } | { kind: 'badge' } | { kind: 'backup' } | { kind: 'paper'; id: string };
 
 export interface Toast {
   key: number;
@@ -166,8 +166,25 @@ export function restore(progress: Progress) {
   applySettings();
 }
 
+/** One easy call, just to learn where things are. It is not a real shift: nothing is saved, nothing is scored. */
+export const TOUR = 'practice:black-screen';
+
+/** Steps of the tour. In between, the first call has its own order. */
+export const GUIDE = { hello: 0, call: 1, desk: 2, learn: 3, lab: 4, you: 5, choice: 6 } as const;
+
 export function startTour() {
-  set({ sheet: null });
+  set({ sheet: null, screen: 'home', param: null, guide: GUIDE.hello });
+}
+export function tourCall() {
+  startShift(TOUR, '', '');
+  set({ guide: GUIDE.call, intro: null });
+  act({ t: 'skip' });
+}
+export function endTour(done: boolean) {
+  const gone = state.shift?.shift === TOUR ? { shift: null, actions: [], sheet: null, screen: 'home' as Screen } : {};
+  set({ guide: null, ...gone });
+  if (!state.progress.toured) setProgress({ toured: true, ...(done ? { coins: state.progress.coins + 10, earned: state.progress.earned + 10 } : {}) });
+  sound.play();
 }
 
 /* ---------------------------------------------------------------- start */
@@ -182,6 +199,8 @@ export function init() {
     week: currentWeek(progress),
     screen: progress.seenIntro ? 'home' : 'title',
     power: progress.seenIntro ? 'on' : 'hung',
+    // Also for people who come back from version 1: half the building is new.
+    guide: progress.seenIntro && !progress.toured ? GUIDE.hello : null,
   });
   if (saved && !usable) saveShift(null);
   applySettings();
@@ -328,6 +347,7 @@ export function place(id: string) {
 const DAY_NAMES: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday' };
 
 export function shiftName(id: string): string {
+  if (id === TOUR) return 'Training';
   if (id.startsWith('daily:')) return `Daily #${dailyNumber(id)}`;
   const at = weekOf(id);
   if (!at) return 'Practice';
@@ -382,12 +402,14 @@ export function resumeShift() {
 }
 
 export function abandonShift() {
+  if (state.shift?.shift === TOUR) return endTour(false);
   saveShift(null);
   set({ shift: null, actions: [], paused: null, sheet: null, screen: 'home' });
   sound.play();
 }
 
 export function pauseToHome() {
+  if (state.shift?.shift === TOUR) return endTour(false);
   if (state.shift && !state.shift.over && state.actions.length) {
     set({ paused: { shift: state.shift.shift, actions: state.actions } });
   }
@@ -491,7 +513,7 @@ export function act(action: Action): boolean {
     } else if (result.outcome !== 'breach') sound.bad();
   }
   set(patch);
-  saveShift(after.over ? null : { v: ENGINE_VERSION, shift: after.shift, actions });
+  if (after.shift !== TOUR) saveShift(after.over ? null : { v: ENGINE_VERSION, shift: after.shift, actions });
   if (!after.over) sound.play(openCount(after));
   if (after.over && !closed) finishShift();
   return true;
@@ -502,6 +524,11 @@ export function finishShift() {
   const { shift } = state;
   if (!shift?.over) return;
   const summary = summaryOf(shift);
+  if (shift.shift === TOUR) {
+    const { tickets } = record(state.progress, summary);
+    set({ shift: null, actions: [], sheet: null, screen: 'home', guide: state.guide === null ? null : GUIDE.desk });
+    return setProgress({ tickets });
+  }
   const before = rankAt(careerPoints(state.progress));
   const pay = summary.grade === 'news' ? 0 : Math.max(2, Math.floor(summary.points / 200));
   // The day is already noted in record(), so this only pays.

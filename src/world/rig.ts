@@ -26,6 +26,8 @@ export class Rig {
   readonly shot: Shot = { x: 0, y: 5, z: 0, az: -0.5, el: 0.16, h: 18, w: 11, cy: 0.42, ch: 0.8 };
   /** User drag, on top of the shot. */
   readonly drag = { az: 0, el: 0 };
+  /** Slow walk to the side. */
+  pan = 0;
   /** Impulse used for shakes. */
   readonly jolt = { x: 0, y: 0 };
   private width = 1;
@@ -65,7 +67,7 @@ export class Rig {
     const dist = Math.max(distH, distW);
     const az = s.az + this.drag.az;
     const el = Math.max(-0.05, Math.min(1.2, s.el + this.drag.el));
-    this.target.set(s.x + this.jolt.x, s.y + this.jolt.y, s.z);
+    this.target.set(s.x + this.pan + this.jolt.x, s.y + this.jolt.y, s.z);
     this.camera.position.set(
       this.target.x + Math.sin(az) * Math.cos(el) * dist,
       this.target.y + Math.sin(el) * dist,

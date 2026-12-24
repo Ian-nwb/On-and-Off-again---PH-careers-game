@@ -143,6 +143,7 @@ export function Stage() {
     const floor = down ? PEOPLE[ticketById(down.id).who].floor : null;
     world.setOutage(down && floor && floor !== 'remote' ? { floor, storm: down.world.flags.storm === true } : null);
     world.setPresents(RANKS.indexOf(rankAt(careerPoints(app.progress))));
+    world.setDecor(app.progress.placed);
     // These two fill the whole screen, so there is nothing to draw behind them.
     if (app.screen === 'console' || app.screen === 'game') world.stop();
     else if (!document.hidden) world.start();

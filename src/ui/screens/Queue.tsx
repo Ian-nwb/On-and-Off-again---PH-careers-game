@@ -113,7 +113,7 @@ export function Queue({ shift }: { shift: Shift }) {
             const def = ticketById(t.id);
             const p = PEOPLE[def.who];
             return (
-              <button key={t.id} type="button" className={`ticket-card${t.triage ? ` p${t.triage.priority}` : ' fresh'}${t.waiting ? ' waiting' : ''}`} onClick={() => openTicket(t.id)}>
+              <button key={t.id} type="button" data-guide="card" className={`ticket-card${t.triage ? ` p${t.triage.priority}` : ' fresh'}${t.waiting ? ' waiting' : ''}`} onClick={() => openTicket(t.id)}>
                 <span className="card-top">
                   <Icon name={CHANNELS[def.channel].icon} size={18} />
                   <b>{def.impostor || def.unseen ? 'Unknown caller' : p.name}</b>

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { PEOPLE } from '../../game/content/people';
 import { ticketById } from '../../game/content/tickets';
 import type { Outcome, Shift, Ticket } from '../../game/engine/types';
-import { dismissSlip } from '../../game/store';
+import { TOUR, dismissSlip } from '../../game/store';
 import { sound } from '../../audio/sound';
 import { Key, SheetFrame, Stars, Wires } from '../bits';
 import { Icon } from '../icons';
@@ -100,8 +100,8 @@ export function Slip({ shift, ticket }: { shift: Shift; ticket: Ticket }) {
         </details>
       </div>
       <div className="stick">
-        <Key look="go" wide onClick={dismissSlip}>
-          {shift.over ? 'See your review' : r.outcome === 'solved' ? `Bye, ${first}` : 'Back to the queue'}
+        <Key data-guide="bye" look="go" wide onClick={dismissSlip}>
+          {shift.shift === TOUR ? `Bye, ${first}` : shift.over ? 'See your review' : r.outcome === 'solved' ? `Bye, ${first}` : 'Back to the queue'}
         </Key>
       </div>
     </SheetFrame>

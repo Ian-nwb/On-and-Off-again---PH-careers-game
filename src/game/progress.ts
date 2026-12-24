@@ -111,8 +111,6 @@ export function mend(saved: unknown): Progress {
       if (typeof value === 'object' && !Array.isArray(value)) out[key] = { ...fallback, ...value };
     } else if (typeof value === typeof fallback && (typeof value !== 'number' || Number.isFinite(value))) out[key] = value;
   }
-  // Anybody who has worked a shift knows where the buttons are.
-  if (from.toured === undefined && Object.keys(out.best as object).length > 0) out.toured = true;
   return out as unknown as Progress;
 }
 

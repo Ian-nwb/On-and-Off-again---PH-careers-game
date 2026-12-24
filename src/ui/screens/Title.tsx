@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { stage } from '../../game/stage';
-import { flip, go, useApp } from '../../game/store';
+import { flip, startTour, useApp } from '../../game/store';
 import { Key } from '../bits';
 
 gsap.registerPlugin(SplitText);
@@ -58,8 +58,8 @@ export function Title() {
           </h1>
           <div className={`title-foot${ready ? ' in' : ''}`}>
             <p>You are the new hire on the IT help desk. One basement, fifteen colleagues, and a trial week.</p>
-            <Key look="go" wide onClick={() => go('home')}>
-              Start your first week
+            <Key look="go" wide onClick={startTour}>
+              Go down to the basement
             </Key>
           </div>
         </>
