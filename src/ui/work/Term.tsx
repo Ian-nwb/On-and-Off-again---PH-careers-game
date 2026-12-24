@@ -326,7 +326,11 @@ function Map({ lab, net, at, onPick }: { lab: NetJob['lab']; net: Net; at: strin
     const name = p ? Object.keys(net.devices[id!]!.ports).find((x) => shortName(x).toLowerCase() === shortName(x).toLowerCase() && x.toLowerCase().endsWith(p.replace(/^[a-z]+/i, '').toLowerCase()) && x[0]!.toLowerCase() === p[0]!.toLowerCase()) : Object.keys(net.devices[id!]!.ports)[0];
     return { id: id!, port: name ?? '' };
   };
-  const tall = Math.max(...lab.devices.map((d) => d.y)) + 22;
+  const tall = Math.max(...lab.devices.map((d) => d.y)) + 24;
+  /** Pulled in a little, so that a long address at the edge stays on the paper. */
+  const left = (x: number) => 50 + (x - 50) * 0.86;
+  /** "Gi1/0/8" is port 8 of a switch and 0/1 on a router: short enough to stand next to a line. */
+  const tag = (e: { id: string; port: string }) => (net.devices[e.id]!.kind === 'switch' ? e.port.split('/').at(-1) : e.port.replace(/^\D+/, ''));
   return (
     <div className="net-map">
       <svg viewBox={`0 0 100 ${tall}`} role="img" aria-label="The network">
@@ -334,17 +338,25 @@ function Map({ lab, net, at, onPick }: { lab: NetJob['lab']; net: Net; at: strin
           const [x, y] = [end(a), end(b)];
           const [p, q] = [pos.get(x.id)!, pos.get(y.id)!];
           const up = linkUp(net, x.id, x.port) && linkUp(net, y.id, y.port);
-          const [dx, dy] = [q.x - p.x, q.y - p.y];
+          const [px, qx] = [left(p.x), left(q.x)];
+          const [dx, dy] = [qx - px, q.y - p.y];
           const len = Math.hypot(dx, dy) || 1;
-          const label = (e: { id: string; port: string }, from: typeof p, s: number) =>
-            net.devices[e.id]!.kind === 'pc' || net.devices[e.id]!.kind === 'server' ? null : (
-              <text x={from.x + (dx / len) * 11 * s} y={from.y + 8 + (dy / len) * 11 * s - 0.8} textAnchor="middle">
-                {shortName(e.port)}
+          const label = (e: { id: string; port: string }, from: typeof p, s: number) => {
+            const kind = net.devices[e.id]!.kind;
+            if (kind === 'pc' || kind === 'server' || kind === 'cloud') return null;
+            // Where the line comes out from behind the box, and a bit further.
+            const half = 4.5 + net.devices[e.id]!.name.length * 1.05;
+            const out = Math.min(half / Math.max(0.01, Math.abs(dx / len)), 10 / Math.max(0.01, Math.abs(dy / len))) + 3.2;
+            const far = Math.min(out, len * 0.46);
+            return (
+              <text x={left(from.x) + (dx / len) * far * s} y={from.y + 11.2 + (dy / len) * far * s} textAnchor="middle">
+                {tag(e)}
               </text>
             );
+          };
           return (
             <g key={`${a}${b}`} className={up ? 'up' : 'down'}>
-              <line x1={p.x} y1={p.y + 8} x2={q.x} y2={q.y + 8} />
+              <line x1={px} y1={p.y + 10} x2={qx} y2={q.y + 10} />
               {label(x, p, 1)}
               {label(y, q, -1)}
             </g>
@@ -355,7 +367,7 @@ function Map({ lab, net, at, onPick }: { lab: NetJob['lab']; net: Net; at: strin
         const x = net.devices[d.id]!;
         const ip = x.kind === 'pc' || x.kind === 'server' ? Object.values(x.ports)[0]!.ip : undefined;
         return (
-          <button key={d.id} type="button" className={at === d.id ? 'on' : ''} aria-pressed={at === d.id} style={{ left: `${d.x}%`, top: `${((d.y + 8) / tall) * 100}%` }} disabled={d.kind === 'cloud'} onClick={() => onPick(d.id)}>
+          <button key={d.id} type="button" className={at === d.id ? 'on' : ''} aria-pressed={at === d.id} style={{ left: `${left(d.x)}%`, top: `${((d.y + 10) / tall) * 100}%` }} disabled={d.kind === 'cloud'} onClick={() => onPick(d.id)}>
             <Thing id={THING[d.kind]} size={30} />
             <b>{x.name}</b>
             {ip && <small className="mono">{ip}</small>}

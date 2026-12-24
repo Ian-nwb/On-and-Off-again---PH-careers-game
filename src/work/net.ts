@@ -69,7 +69,7 @@ export interface Mode {
 }
 /** How an exercise describes its network. */
 export interface NetLab {
-  devices: { id: string; kind: Device['kind']; name?: string; ports?: string[]; x: number; y: number; ip?: string; gw?: string; dhcp?: boolean; open?: number[]; run?: string[] }[];
+  devices: { id: string; kind: Device['kind']; name?: string; ports?: string[]; x: number; y: number; ip?: string; gw?: string; dhcp?: boolean; open?: number[]; run?: string[]; /** Ports with a bad cable. */ noisy?: string[] }[];
   links: [a: string, b: string, dead?: 'dead'][];
 }
 
@@ -117,6 +117,8 @@ export const shortName = (s: string): string => {
   const hit = LONG.find(([, full]) => s.startsWith(full));
   return hit ? `${hit[2]}${s.slice(hit[1].length)}` : s;
 };
+/** A bad cable. Stands in the port, but not in the configuration. */
+const NOISE = '! errors';
 const port = (name: string, up: boolean): Port => ({ name, up, mode: 'auto', vlan: 1, native: 1, allowed: 'all', misc: [] });
 
 export function buildNet(lab: NetLab): Net {
@@ -147,6 +149,7 @@ export function buildNet(lab: NetLab): Net {
     net = { ...net, devices: { ...net.devices, [d.id]: { ...net.devices[d.id]!, saved: runningConfig(net.devices[d.id]!).join('\n') } }, mode: { ...net.mode, [d.id]: { at: 'user' } } };
   }
   for (const d of lab.devices) if (d.dhcp) net = renew(net, d.id).net;
+  for (const d of lab.devices) for (const x of d.noisy ?? []) net.devices[d.id]!.ports[longName(x)!]!.misc.push(NOISE);
   return net;
 }
 
@@ -503,7 +506,7 @@ export function runningConfig(d: Device): string[] {
     if (p.aclIn) out.push(` ip access-group ${p.aclIn} in`);
     if (p.aclOut) out.push(` ip access-group ${p.aclOut} out`);
     if (p.nat) out.push(` ip nat ${p.nat}`);
-    out.push(...p.misc.map((x) => ` ${x}`));
+    out.push(...p.misc.filter((x) => x !== NOISE).map((x) => ` ${x}`));
     if (!p.up) out.push(' shutdown');
   }
   if (d.ospf) out.push('!', `router ospf ${d.ospf.id}`, ...(d.ospf.router ? [` router-id ${d.ospf.router}`] : []), ...d.ospf.passive.map((p) => ` passive-interface ${p}`), ...d.ospf.nets.map((k) => ` network ${k.net} ${toIp(size(k.wild) - 1)} area ${k.area}`), ...(d.ospf.share ? [' default-information originate'] : []));
@@ -648,7 +651,7 @@ const CMDS: Cmd[] = [
       'Port      Name               Status       Vlan       Duplex  Speed Type',
       ...Object.values(c.d.ports)
         .filter((p) => !/^(Vlan|Loop)/.test(p.name))
-        .map((p) => `${pad(shortName(p.name), 10)}${pad((p.desc ?? '').slice(0, 18), 19)}${pad(p.err ? 'err-disabled' : !p.up ? 'disabled' : linkUp(c.n, c.id, p.name) ? 'connected' : 'notconnect', 13)}${pad(isTrunk(c.n, c.id, p) ? 'trunk' : c.d.kind === 'switch' ? String(p.vlan) : 'routed', 11)}a-full  a-1000 10/100/1000BaseTX`),
+        .map((p) => `${pad(shortName(p.name), 10)}${pad((p.desc ?? '').slice(0, 18), 19)}${pad(p.err ? 'err-disabled' : !p.up ? 'disabled' : linkUp(c.n, c.id, p.name) ? 'connected' : 'notconnect', 13)}${pad(isTrunk(c.n, c.id, p) ? 'trunk' : c.d.kind === 'switch' ? String(p.vlan) : 'routed', 11)}${p.misc.includes(NOISE) ? 'a-half  a-100 ' : 'a-full  a-1000'} 10/100/1000BaseTX`),
     ],
   },
   {
@@ -685,8 +688,8 @@ const CMDS: Cmd[] = [
         ...(p.desc ? [`  Description: ${p.desc}`] : []),
         ...(p.ip ? [`  Internet address is ${p.ip}/${p.mask}`] : []),
         '  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec',
-        '  Full-duplex, 1000Mb/s, media type is 10/100/1000BaseTX',
-        `     ${p.misc.includes('! errors') ? '18423 input errors, 18423 CRC, 0 frame' : '0 input errors, 0 CRC, 0 frame'}, 0 overrun, 0 ignored`,
+        `  ${p.misc.includes(NOISE) ? 'Half-duplex, 100Mb/s' : 'Full-duplex, 1000Mb/s'}, media type is 10/100/1000BaseTX`,
+        `     ${p.misc.includes(NOISE) ? '18423 input errors, 18423 CRC, 0 frame' : '0 input errors, 0 CRC, 0 frame'}, 0 overrun, 0 ignored`,
       ];
     },
   },

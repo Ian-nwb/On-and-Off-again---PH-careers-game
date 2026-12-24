@@ -406,6 +406,7 @@ details[open] > summary > svg:last-child {
   z-index: 4;
   top: -0.3rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.55rem;
   padding: 0.7rem 0.8rem 0.75rem;
   border-radius: 14px;
@@ -1367,8 +1368,12 @@ details[open] > summary > svg:last-child {
   width: 100%;
 }
 .net-map > svg text {
-  font: 600 3.1px var(--mono);
-  fill: var(--ink-2);
+  font: 700 3.5px var(--mono);
+  fill: var(--ink);
+  /* A white edge, so that the number stands clear of its line. */
+  stroke: var(--paper);
+  stroke-width: 1.4px;
+  paint-order: stroke;
 }
 .net-map line {
   stroke: var(--green);
@@ -1383,11 +1388,12 @@ details[open] > summary > svg:last-child {
   display: grid;
   justify-items: center;
   min-width: 44px;
-  padding: 0.15rem 0.35rem 0.2rem;
+  padding: 0.15rem min(0.35rem, 1.2vw) 0.2rem;
   border-radius: 11px;
   background: var(--paper);
   transform: translate(-50%, -50%);
-  font-size: 0.8125rem;
+  /* The paper does not grow with the letters, so they may only grow as far as the paper allows. */
+  font-size: min(0.8125rem, 3.7vw);
   line-height: 1.1;
   text-align: center;
 }
@@ -1395,7 +1401,7 @@ details[open] > summary > svg:last-child {
   box-shadow: 0 0 0 2.5px var(--blue);
 }
 .net-map button small {
-  font-size: 0.6875rem;
+  font-size: min(0.6875rem, 3.05vw);
   color: var(--ink-2);
 }
 .net-map button svg {

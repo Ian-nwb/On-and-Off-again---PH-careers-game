@@ -487,6 +487,7 @@
 .read h2,
 .ask h2,
 .finish h2 {
+  overflow-wrap: anywhere;
   font: 400 1.5625rem/1.12 var(--display);
 }
 .ask h2 {
