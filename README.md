@@ -39,13 +39,13 @@ Without a database everything works except the scoreboard.
 
 **From the website:** open it once in Chrome on your phone, then choose *Install app* or *Add to Home screen*. After the first visit it starts without a connection. Scores you earn offline are sent when you are back online.
 
-**As an APK:** every push to `main` builds one. Open **Actions**, then **Android app**, then the latest run, and download `off-and-on-again.apk` at the bottom. To get a link you can share, push a tag:
+**As an APK:** every push to `main` builds one. Open **Actions**, then **Android app**, then the latest run, and download `off-and-on-again.apk` at the bottom. To get a link you can share, publish a release with a new tag (**Releases**, then **Draft a new release**), or push the tag:
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
-The APK then hangs on the release. To connect it to your scoreboard, add a repository variable `API_BASE` with the address of your site (Settings, Secrets and variables, Actions, Variables).
+The APK is attached to the release about three minutes later. To connect it to your scoreboard, add a repository variable `API_BASE` with the address of your site (Settings, Secrets and variables, Actions, Variables).
 
 The builds are signed with `mobile/testing.keystore`. That key is public on purpose, so that a new version installs over the old one. Before you hand the app to strangers, use your own key: set the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
 

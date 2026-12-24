@@ -1,7 +1,7 @@
 name: Android app
 
 # Every push to main builds an APK. Open the finished run and download it at the bottom of the page.
-# Push a tag like v1.0.0 and the APK is attached to a release instead, with a link you can share.
+# Publish a release with a new tag like v1.0.0, or push the tag, and the APK is attached to it, with a link you can share.
 # Started by hand, or from a branch called emulator, it also opens the app on a virtual phone.
 on:
   push:
@@ -92,7 +92,11 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" off-and-on-again.apk --title "Off & On Again $GITHUB_REF_NAME" --generate-notes
+        # The release is already there when it was published on the website. A pushed tag has none yet.
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "Off & On Again $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" off-and-on-again.apk --clobber
 
   try:
     name: Open it on a virtual phone
