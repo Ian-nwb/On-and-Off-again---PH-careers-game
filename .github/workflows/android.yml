@@ -106,7 +106,7 @@ jobs:
       fail-fast: false
       matrix:
         # One phone where the app ends below the clock, and one where it reaches behind it.
-        api: [34, 36]
+        api: ['34', '37.0']
     steps:
       - uses: actions/checkout@v6
 
@@ -123,11 +123,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-
-      - name: Phones to choose from
-        run: |
-          sdk=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)
-          "$sdk" --list 2> /dev/null | grep -oE "system-images;android-3[5-9][^ ]*x86_64" | sort -u
 
       - uses: reactivecircus/android-emulator-runner@v2
         with:

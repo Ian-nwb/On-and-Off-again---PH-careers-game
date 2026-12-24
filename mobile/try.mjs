@@ -281,6 +281,8 @@ try {
   await wait(2500);
   if (await press('permission_allow_button')) await wait(2000);
   check('the reminder is on', await run(() => JSON.parse(localStorage.getItem('off-and-on:progress')).settings.remind === '20:30'));
+  const front = adb('shell', 'dumpsys', 'activity', 'activities').match(/(?:topResumedActivity|mResumedActivity)[^\n]*/)?.[0] ?? 'nothing';
+  check('Android leaves the app in front', front.includes(APP), front.slice(0, 160));
   await shot('settings');
   await tap('Done');
   await wait(1000);

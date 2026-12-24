@@ -69,6 +69,8 @@ export interface WorldEvents {
   pickCable(id: string): void;
   pickPc(hit: { spot?: SpotId; part?: PartId | WireId }): void;
   sky(hex: string, dark: boolean): void;
+  /** Pixels behind the clock and behind the buttons of the phone. */
+  insets(): [number, number];
 }
 
 const SCREEN_COLORS: Record<ScreenState, string> = { ok: '#bfe6ff', bad: '#ff8f8f', off: '#20254f', blue: '#2f6bff' };
@@ -592,6 +594,8 @@ export class World {
   private frameView(seconds: number) {
     const v = this.view;
     const wide = this.panel > 0;
+    this.rig.inset(...this.events.insets());
+    if (v.kind === 'title') this.power.fit(this.rig.free);
     let shot: Partial<Shot>;
     if (v.kind === 'title') shot = { x: 0, y: 5.2, z: 0, az: -0.5, el: 0.13, h: 18.5, w: 13.4, cy: 0.45, ch: wide ? 0.62 : 0.5 };
     else if (v.kind === 'hello') shot = { x: 0, y: 5.4, z: 0, az: -0.5, el: 0.13, h: 18.5, w: 12.6, cy: wide ? 0.6 : 0.535, ch: wide ? 0.62 : 0.5 };

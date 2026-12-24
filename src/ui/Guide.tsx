@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { sound } from '../audio/sound';
 import { type AppState, GUIDE, TOUR, activeTicket, endTour, go, haptic, set, startTour, tourCall, useApp } from '../game/store';
+import { insets } from './bars';
 import { Key } from './bits';
 import { MagsFace } from './Mags';
 
@@ -108,7 +109,8 @@ function Light() {
         return;
       }
       const r = el?.getBoundingClientRect();
-      if (el && r && (r.top < 70 || r.bottom > innerHeight - 8) && !stop.loose) el.scrollIntoView({ block: r.height > innerHeight * 0.5 ? 'end' : 'center' });
+      const [top, bottom] = insets();
+      if (el && r && (r.top < 70 + top || r.bottom > innerHeight - bottom - 8) && !stop.loose) el.scrollIntoView({ block: r.height > innerHeight * 0.5 ? 'end' : 'center' });
       const box = r && r.width ? { x: r.left - PAD, y: r.top - PAD, w: r.width + PAD * 2, h: r.height + PAD * 2 } : null;
       const key = `${stop.say}|${box ? [box.x, box.y, box.w, box.h].map(Math.round).join() : ''}`;
       if (key === last) return;
@@ -133,11 +135,12 @@ function Light() {
   const { stop, box } = found;
 
   const [vw, vh] = [window.innerWidth, window.innerHeight];
-  const above = box ? box.y : 0;
-  const below = box ? vh - box.y - box.h : vh;
+  const [clock, buttons] = insets();
+  const above = box ? box.y - clock : 0;
+  const below = vh - buttons - (box ? box.y + box.h : 0);
   const under = !box || ((stop.low || below > above) && below > tall + 24);
   // No room on either side: then it sits at the top, where the least is going on.
-  const top = !box ? vh * 0.3 : under ? box.y + box.h + 14 : above > tall + 24 ? box.y - tall - 14 : 12;
+  const top = !box ? vh * 0.3 : under ? box.y + box.h + 14 : above > tall + 24 ? box.y - tall - 14 : clock + 12;
   const nudge = () => {
     sound.bad();
     haptic(25);
@@ -157,7 +160,7 @@ function Light() {
           {stop.next && wall({ left: box.x, top: box.y, width: box.w, height: box.h })}
         </>
       )}
-      <div ref={bubble} className="guide-bubble" style={{ top: Math.max(12, Math.min(vh - tall - 12, top)) }}>
+      <div ref={bubble} className="guide-bubble" style={{ top: Math.max(clock + 12, Math.min(vh - buttons - tall - 12, top)) }}>
         <MagsFace size={44} />
         <div>
           <p>{stop.say}</p>

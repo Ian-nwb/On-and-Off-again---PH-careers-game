@@ -80,7 +80,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  height: 29dvh;
+  height: calc(29 * var(--pct) + var(--safe-t));
   flex: none;
   padding: calc(var(--safe-t) + 0.9rem) 0.9rem 0 1.1rem;
 }
@@ -390,7 +390,7 @@
 }
 .player-room {
   flex: none;
-  height: 13dvh;
+  height: calc(13 * var(--pct));
   transition: height 0.32s cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 .more-room .player-room {
@@ -1357,10 +1357,10 @@
 
 @media (max-height: 690px) {
   .hub-top {
-    height: 24dvh;
+    height: calc(24 * var(--pct) + var(--safe-t));
   }
   .player-room {
-    height: 10dvh;
+    height: calc(10 * var(--pct));
   }
 }
 @media (min-width: 720px) {
@@ -1647,8 +1647,8 @@
 }
 .build-sheet {
   margin-top: auto;
-  max-height: 47dvh;
-  min-height: 27dvh;
+  max-height: calc(47 * var(--pct) + var(--safe-b));
+  min-height: calc(27 * var(--pct) + var(--safe-b));
   overflow: hidden auto;
   overscroll-behavior: contain;
   padding: 1.15rem 1.05rem calc(var(--safe-b) + 1.1rem);

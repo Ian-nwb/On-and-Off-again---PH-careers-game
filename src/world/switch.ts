@@ -32,7 +32,7 @@ export class PowerSwitch {
     // In camera space: low centre, close enough to feel physical.
     this.group.position.set(0, -2.02, -13);
     this.group.rotation.x = -0.34;
-    this.group.scale.setScalar(0.62);
+    this.fit(1);
     this.group.traverse((o) => {
       if (o instanceof Mesh && o.material instanceof MeshBasicMaterial) o.renderOrder = 6;
     });
@@ -48,8 +48,10 @@ export class PowerSwitch {
     return gsap.to(this.group.position, { y: -5.4, duration: 0.7, ease: 'back.in(1.6)' });
   }
 
-  reset() {
-    this.group.position.y = -2.02;
+  /** Smaller and higher up when a part of the screen belongs to the phone. */
+  fit(free: number) {
+    this.group.position.y = -2.02 * free;
+    this.group.scale.setScalar(0.62 * free);
   }
 
   update(t: number) {

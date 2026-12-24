@@ -33,6 +33,9 @@ export class Rig {
   private width = 1;
   private height = 1;
   private right = 0;
+  /** Behind the clock and behind the buttons of the phone, in pixels. */
+  private top = 0;
+  private bottom = 0;
   private tween: gsap.core.Tween | null = null;
   private readonly target = new Vector3();
 
@@ -42,6 +45,17 @@ export class Rig {
     this.right = right;
     this.camera.aspect = width / height;
     this.apply();
+  }
+
+  /** Shots are planned for the free part of the screen. What is behind the clock is only sky. */
+  inset(top: number, bottom: number) {
+    this.top = top;
+    this.bottom = bottom;
+  }
+
+  /** How much of the height is free, from 0 to 1. */
+  get free() {
+    return Math.max(0.3, (this.height - this.top - this.bottom) / this.height);
   }
 
   to(shot: Partial<Shot>, seconds: number, ease = 'power3.inOut') {
@@ -62,7 +76,8 @@ export class Rig {
   apply() {
     const s = this.shot;
     const usable = this.width - this.right;
-    const distH = s.h / s.ch / (2 * TAN);
+    const cy = this.top / this.height + s.cy * this.free;
+    const distH = s.h / (s.ch * this.free) / (2 * TAN);
     const distW = (s.w * (this.height / usable)) / (2 * TAN);
     const dist = Math.max(distH, distW);
     const az = s.az + this.drag.az;
@@ -75,7 +90,7 @@ export class Rig {
     );
     this.camera.lookAt(this.target);
     // Shift the picture so the target sits in the free part of the screen.
-    this.camera.setViewOffset(this.width, this.height, this.right / 2, (0.5 - s.cy) * this.height, this.width, this.height);
+    this.camera.setViewOffset(this.width, this.height, this.right / 2, (0.5 - cy) * this.height, this.width, this.height);
     this.camera.updateProjectionMatrix();
   }
 }

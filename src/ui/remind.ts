@@ -41,7 +41,8 @@ export async function plan(p: Progress) {
     await LocalNotifications.schedule({
       notifications: Array.from({ length: DAYS }, (_, i) => {
         const [title, body] = LINES[(day + first + i) % LINES.length]!;
-        return { id: 100 + i, title, body, schedule: { at: at(time, first + i), allowWhileIdle: true } };
+        // A few minutes late is fine. Asking for the exact time would send people to a page in the settings of Android.
+        return { id: 100 + i, title, body, isExactNotification: false, schedule: { at: at(time, first + i), allowWhileIdle: true } };
       }),
     });
   } catch {

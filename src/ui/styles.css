@@ -40,6 +40,8 @@
   /* The Android app sets the first ones itself, browsers know the second ones. */
   --safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  /* One percent of the height that is left between the clock and the buttons of the phone. */
+  --pct: calc((100dvh - var(--safe-t) - var(--safe-b)) / 100);
 }
 :root[data-sky='dark'] {
   --on-sky: #ffffff;
@@ -131,6 +133,14 @@ h3 {
   width: 100%;
   height: 100%;
   display: block;
+}
+/* Exactly as tall as what the phone keeps for itself. */
+.bars {
+  position: fixed;
+  top: 0;
+  width: 1px;
+  height: calc(var(--safe-t) + var(--safe-b));
+  visibility: hidden;
 }
 .hitbox {
   position: fixed;
@@ -467,7 +477,7 @@ h3 {
 }
 .ask-switch {
   position: absolute;
-  inset: auto 0 calc(var(--safe-b) + 2.2vh);
+  inset: auto 0 calc(var(--safe-b) + 2.2 * var(--pct));
   text-align: center;
   padding: 0 1.4rem;
   pointer-events: none !important;
@@ -475,7 +485,7 @@ h3 {
 .ask-switch p {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 27vh);
+  bottom: calc(100% + 27 * var(--pct));
   width: min(20rem, 88vw);
   transform: translateX(-50%);
   padding: 0.8rem 1.1rem;
@@ -494,7 +504,7 @@ h3 {
   font: 400 1.5rem/1 var(--display);
 }
 .title h1 {
-  padding: calc(var(--safe-t) + 3.4vh) 1.2rem 0;
+  padding: calc(var(--safe-t) + 3.4 * var(--pct)) 1.2rem 0;
   font: 400 clamp(3.6rem, 19.5vw, 6.4rem) / 0.86 var(--display);
   letter-spacing: -0.02em;
   text-align: center;
@@ -547,7 +557,7 @@ h3 {
   color: var(--ink);
   border-radius: 7px 7px 0 0;
   overflow: hidden auto;
-  max-height: 60dvh;
+  max-height: calc(60 * var(--pct));
   padding-bottom: 0.4rem;
   box-shadow: 0 -10px 40px rgb(27 30 60 / 0.16);
 }
@@ -859,7 +869,7 @@ h3 {
   display: grid;
   align-content: start;
   gap: 0.7rem;
-  margin: 15dvh 0.6rem 0;
+  margin: calc(15 * var(--pct) + var(--safe-t)) 0.6rem 0;
   min-height: 85dvh;
   padding: 0 1.1rem calc(var(--safe-b) + 1.2rem);
   border-radius: 7px 7px 0 0;
@@ -1149,12 +1159,12 @@ h3 {
   display: none;
 }
 .work-stage {
-  flex: 0 0 calc(31dvh - 54px - var(--safe-t));
+  flex: 0 0 calc(31 * var(--pct) - 54px);
   pointer-events: none !important;
   transition: flex-basis 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 .work.at-tool .work-stage {
-  flex-basis: calc(23.5dvh - 54px - var(--safe-t));
+  flex-basis: calc(23.5 * var(--pct) - 54px);
 }
 .work.at-tool .bubble {
   padding: 0.55rem 1rem 0.62rem;
@@ -1169,7 +1179,7 @@ h3 {
   overflow: hidden;
 }
 .work.at-bench .work-stage {
-  flex-basis: calc(47dvh - 54px - var(--safe-t));
+  flex-basis: calc(47 * var(--pct) - 54px);
 }
 .work-body {
   flex: 1;
@@ -2228,7 +2238,7 @@ h3 {
 .sheet:has(.slip) {
   background: var(--paper);
   border-radius: 0;
-  max-height: 77dvh;
+  max-height: calc(77 * var(--pct) + var(--safe-b));
   padding-top: 1.7rem;
   --tooth: 12px;
   mask:
@@ -2434,7 +2444,7 @@ h3 {
 }
 .review-paper {
   flex: none;
-  margin: 30dvh 0.6rem 0;
+  margin: calc(30 * var(--pct) + var(--safe-t)) 0.6rem 0;
   padding: 1.2rem 1.1rem calc(var(--safe-b) + 1.4rem);
   min-height: 72dvh;
   border-radius: 7px 7px 0 0;
@@ -2714,13 +2724,13 @@ h3 {
 
 @media (max-height: 690px) {
   .work-stage {
-    flex-basis: calc(26dvh - 54px);
+    flex-basis: calc(26 * var(--pct) - 54px);
   }
   .bubble {
     font-size: 1rem;
   }
   .timecard {
-    max-height: 70dvh;
+    max-height: calc(70 * var(--pct));
   }
   .days button {
     min-height: 54px;

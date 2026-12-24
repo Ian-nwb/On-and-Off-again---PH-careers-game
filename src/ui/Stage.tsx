@@ -7,6 +7,7 @@ import { stage } from '../game/stage';
 import { type AppState, type Screen, activeTicket, flip, getState, isOpen, openTicket, set, useApp } from '../game/store';
 import type { FaceId } from '../world/people';
 import type { PersonView, View } from '../world/world';
+import { insets } from './bars';
 
 const WIDE = 900;
 /** Width of the control panel on large screens. */
@@ -76,6 +77,7 @@ export function Stage() {
   const app = useApp();
   const canvas = useRef<HTMLCanvasElement>(null);
   const hitbox = useRef<HTMLDivElement>(null);
+  const bars = useRef<HTMLElement>(null);
   const lastView = useRef('');
 
   useEffect(() => {
@@ -97,6 +99,7 @@ export function Stage() {
           pickPort: (port) => set({ bench: { ...getState().bench, port } }),
           pickCable: (cable) => set({ bench: { cable, port: null } }),
           pickPc: (hit) => stage.onPc?.(hit),
+          insets,
           sky: (hex, dark) => {
             root.style.setProperty('--sky', hex);
             root.dataset.sky = dark ? 'dark' : 'light';
@@ -117,9 +120,13 @@ export function Stage() {
       world.start();
       const visibility = () => (document.hidden || ['console', 'game'].includes(getState().screen) ? world.stop() : world.start());
       window.addEventListener('resize', fit);
+      // Android says a moment later how much of the screen is behind the clock.
+      const later = new ResizeObserver(fit);
+      if (bars.current) later.observe(bars.current);
       document.addEventListener('visibilitychange', visibility);
       cleanup = () => {
         window.removeEventListener('resize', fit);
+        later.disconnect();
         document.removeEventListener('visibilitychange', visibility);
         world.dispose();
         stage.world = null;
@@ -200,6 +207,7 @@ export function Stage() {
   return (
     <>
       <canvas ref={canvas} className="stage" aria-hidden="true" />
+      <i ref={bars} className="bars" aria-hidden="true" />
       <div ref={hitbox} className="hitbox" aria-hidden="true" />
     </>
   );
