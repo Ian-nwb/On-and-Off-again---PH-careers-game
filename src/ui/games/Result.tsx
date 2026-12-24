@@ -10,7 +10,7 @@ export interface Miss {
 }
 
 /** Points, coins, and what to look at once more. */
-export function Result({ id, points, missed, onAgain, line }: { id: string; points: number; missed: Miss[]; onAgain: () => void; line?: string }) {
+export function Result({ id, points, missed, onAgain, line, facts }: { id: string; points: number; missed: Miss[]; onAgain: () => void; line?: string; /** Numbers that people write into a resume. */ facts?: [string, string][] }) {
   const { progress } = useApp();
   // Written down once, when the round ends.
   const [before] = useState(progress.games[id]?.best ?? 0);
@@ -39,6 +39,16 @@ export function Result({ id, points, missed, onAgain, line }: { id: string; poin
         {points.toLocaleString('en-US')}
       </p>
       <p>{points > before && before > 0 ? `New record. It was ${before.toLocaleString('en-US')}.` : before > 0 ? `Your record is ${Math.max(before, points).toLocaleString('en-US')}.` : (line ?? 'Not bad for the first time.')}</p>
+      {facts && (
+        <dl className="result-facts">
+          {facts.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {coins !== null && <Coins n={coins} plus />}
       <div className="stack">
         <Key look="go" wide onClick={() => (sound.punch(), onAgain())}>

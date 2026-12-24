@@ -113,7 +113,7 @@ export const ranks: CareerRank[] = [
   { id: 'senior', at: 20_000, title: 'Senior Bookkeeper', short: 'Senior', line: 'Payroll, VAT, month end. Your handwriting is on every folder.', real: 'Closes months alone, prepares payroll and tax papers.' },
   { id: 'super', at: 45_000, title: 'Accounting Supervisor', short: 'Supervisor', line: 'You are the one who now looks over shoulders.', real: 'Checks the work of others, talks to the accountant and the auditor.' },
   { id: 'chief', at: 90_000, title: 'Head Bookkeeper', short: 'Head bookkeeper', line: 'Owners call you before they buy a truck.', real: 'Responsible for all clients of an office, or for all books of a company.' },
-  { id: 'partner', at: 160_000, title: 'Partner of the Office', short: 'Partner', line: 'Resurreccion, Daughters and You. The sign is already ordered.', real: 'Own practice, together with a CPA for audits, own clients and own staff.' },
+  { id: 'partner', at: 160_000, title: 'Partner of the Office', short: 'Partner', line: 'Resibo, Daughters and You. The sign is already ordered.', real: 'Own practice, together with a CPA for audits, own clients and own staff.' },
 ];
 
 export const cheats: CheatSheet[] = [

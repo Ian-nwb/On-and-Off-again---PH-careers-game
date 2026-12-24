@@ -166,3 +166,32 @@ export function dealPair(round: number, rnd: () => number = Math.random): Pair {
   const range = (block: number) => `${block * size} to ${block * size + size - 1}`;
   return { a: `${x}.${y}.${c}.${d}`, b: `${x}.${y}.${c}.${e}`, bits, same, why: `/${bits} cuts into blocks of ${size}. .${d} is in ${range(one)}, .${e} is in ${range(two)}.` };
 }
+
+/** What an encoder types all day: codes, amounts, phone numbers. Harder after a while. */
+export function dealNumber(round: number, rnd: () => number = Math.random): { name: string; text: string } {
+  const pick = <T,>(list: T[]) => list[Math.floor(rnd() * list.length)]!;
+  const digits = (n: number) => Array.from({ length: n }, (_, i) => Math.floor(rnd() * (i ? 10 : 9)) + (i ? 0 : 1)).join('');
+  const kinds: [string, () => string][] = [
+    ['Pieces', () => digits(3)],
+    ['Item code', () => digits(5)],
+    ['Amount', () => `${digits(pick([2, 3]))}.${pick(['00', '25', '50', '75', '99'])}`],
+    ['Order number', () => digits(6)],
+    ['Amount', () => `${digits(pick([4, 5]))}.${digits(2)}`],
+    ['Mobile number', () => `09${digits(9)}`],
+    ['Customer number', () => digits(8)],
+  ];
+  const [name, make] = pick(kinds.slice(0, round < 4 ? 3 : round < 9 ? 5 : 7));
+  return { name, text: make() };
+}
+/** Short things that people type in offices. The later, the longer. */
+export const LINES = [
+  'order', 'invoice', 'Friday', 'thank you', 'address', 'received', 'delivery', 'schedule', 'customer', 'signature',
+  '12 pails, blue', 'Rizal Avenue 14', 'Good morning!', 'by 5 PM today', 'see page 3', 'Mrs. Ocampo', 'in two copies', 'paid in full',
+  'Please sign here.', 'The meeting is at 10.', 'We received your order.', 'Call me back, please.', 'Attached: 2 files', 'Delivery on Monday, 8 AM',
+  'Thank you for your patience.', 'The invoice is due on Friday.', 'Please confirm the new address.', 'Mr. Timbol is out until 3 PM.', 'We are closed on Holy Thursday.', 'Could you send it again?',
+  'Five boxes arrived, one of them is wet.', 'The room is booked from 2 to 4 PM.', 'Please bring two valid IDs with you.', 'I will find out and call you back today.', 'The new price list starts on the 1st of May.',
+];
+export function dealLine(round: number, rnd: () => number = Math.random): string {
+  const [from, to] = round < 3 ? [0, 10] : round < 7 ? [6, 24] : [16, LINES.length];
+  return LINES[from + Math.floor(rnd() * (to - from))]!;
+}

@@ -35,6 +35,9 @@ export const rightSound = () => {
   haptic(18);
 };
 
+/** Codes and phone numbers stay in one line, names may break. */
+export const keep = (text: string, column: number, columns: number) => (column > 0 && text.length <= (columns > 4 ? 7 : 13) ? 'nw' : undefined);
+
 /** A document, drawn the way it would lie on your desk. */
 export function PaperView({ paper, onPick }: { paper: Paper; onPick?: (text: string) => void }) {
   const pick = (text: string) => (onPick ? { onClick: () => onPick(text) } : {});
@@ -48,7 +51,7 @@ export function PaperView({ paper, onPick }: { paper: Paper; onPick?: (text: str
         <p key={t}>{t}</p>
       ))}
       {paper.rows && (
-        <dl>
+        <dl className={paper.rows.every(([k]) => k.length < 4) ? 'tight' : undefined}>
           {paper.rows.map(([k, v], i) => (
             <div key={`${k}${i}`} {...pick(v)}>
               <dt>{k}</dt>
@@ -70,7 +73,9 @@ export function PaperView({ paper, onPick }: { paper: Paper; onPick?: (text: str
             {paper.table.rows.map((r, i) => (
               <tr key={i}>
                 {r.map((c, j) => (
-                  <td key={j}>{c}</td>
+                  <td key={j} className={keep(c, j, r.length)}>
+                    {c}
+                  </td>
                 ))}
               </tr>
             ))}

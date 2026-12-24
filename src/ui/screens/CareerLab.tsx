@@ -83,7 +83,7 @@ export function CareerLab() {
             {games.map((g) => (
               <li key={g.id}>
                 <button type="button" className={`g-${g.id}`} onClick={() => (sound.punch(), go('game', g.id))}>
-                  <Icon name="play" size={26} />
+                  <Icon name={g.id === 'tenkey' ? 'calc' : g.id === 'typing' ? 'terminal' : g.id === 'phish' ? 'mail' : 'play'} size={26} />
                   <b>{g.name}</b>
                   <small>{progress.games[g.id] ? `Best ${progress.games[g.id]!.best.toLocaleString('en-US')}` : g.line}</small>
                 </button>

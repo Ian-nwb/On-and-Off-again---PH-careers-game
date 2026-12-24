@@ -273,6 +273,8 @@ export function Blank({ job, onDone }: ProgramProps<'blank'>) {
   };
   const gap = job.gaps[at]!;
   const pieces = job.code.split(/(\{\{\d+\}\})/);
+  // Not every text with gaps is a program.
+  const letter = job.lang === 'Letter';
   return (
     <div className="program">
       <section className="gap-code mono" aria-label={job.file}>
@@ -283,7 +285,7 @@ export function Blank({ job, onDone }: ProgramProps<'blank'>) {
         <pre>
           {pieces.map((p, i) => {
             const m = /^\{\{(\d+)\}\}$/.exec(p);
-            if (!m) return <span key={i} dangerouslySetInnerHTML={{ __html: paint(p, 'x.js').replace(/\n$/, '') }} />;
+            if (!m) return letter ? <span key={i}>{p}</span> : <span key={i} dangerouslySetInnerHTML={{ __html: paint(p, 'x.js').replace(/\n$/, '') }} />;
             const k = Number(m[1]) - 1;
             return (
               <button key={i} type="button" className={`gap${at === k ? ' on' : ''}${ran >= 0 && given[k] !== null ? (right(k) ? ' ok' : ' no') : ''}`} onClick={() => (tapSound(), setAt(k), setHint(null))}>
@@ -346,7 +348,7 @@ export function Blank({ job, onDone }: ProgramProps<'blank'>) {
         </Key>
       ) : (
         <Key look={full ? 'go' : 'plain'} wide disabled={!full} icon="play" onClick={run}>
-          Run it
+          {letter ? 'Show the preview' : 'Run it'}
         </Key>
       )}
     </div>

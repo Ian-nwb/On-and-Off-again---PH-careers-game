@@ -5,7 +5,7 @@ import type { CountJob, JournalJob } from '../../work/types';
 import { Key } from '../bits';
 import { Icon } from '../icons';
 import { Showcase } from '../school/Showcase';
-import { PaperView, type ProgramProps, peso, rightSound, tapSound, typedNumber, wrongSound } from './kit';
+import { keep, PaperView, peso, type ProgramProps, rightSound, tapSound, typedNumber, wrongSound } from './kit';
 
 /* ------------------------------------------------------------- encoding */
 
@@ -438,7 +438,9 @@ export function Hunt({ job, onDone, calm }: ProgramProps<'hunt'>) {
               {job.table.rows.map((r, i) => (
                 <tr key={i} className={whole && taps.includes(String(i)) ? 'hit' : ''}>
                   {r.map((c, j) => (
-                    <td key={j}>{cell(whole ? String(i) : `${i},${j}`, c)}</td>
+                    <td key={j} className={keep(c, j, r.length)}>
+                      {cell(whole ? String(i) : `${i},${j}`, c)}
+                    </td>
                   ))}
                 </tr>
               ))}

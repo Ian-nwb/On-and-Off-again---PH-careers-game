@@ -10,6 +10,7 @@ import { ALL_PLUGS, Plug, plugName } from '../school/Plug';
 import { Crimp } from '../games/Crimp';
 import { Phish } from '../games/Phish';
 import { type Card, Sprint } from '../games/Sprint';
+import { TenKey, TypeIt } from '../games/Typist';
 
 const any = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
 /** The right one and some others, in random order. */
@@ -137,6 +138,8 @@ function House() {
       <div className="play-room">
         {info.id === 'phish' && <Phish />}
         {info.id === 'crimp' && <Crimp />}
+        {info.id === 'tenkey' && <TenKey />}
+        {info.id === 'typing' && <TypeIt />}
         {deal[info.id] && <Sprint id={info.id} ask={ASK[info.id]!} deal={deal[info.id]!} fixed={info.id === 'rush' || info.id === 'subnet'} />}
       </div>
     </main>

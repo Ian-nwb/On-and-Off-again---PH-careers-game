@@ -12,7 +12,7 @@ import { Plug } from '../school/Plug';
 import { Purse } from '../Tabs';
 
 const LEVELS = ['', 'Find your way', 'Fix things', 'Think around corners'];
-const ART: Record<string, IconName | 'plug'> = { phish: 'mail', ports: 'network', crimp: 'plug', subnet: 'link', words: 'kb', plugs: 'bench', rush: 'clock' };
+const ART: Record<string, IconName | 'plug'> = { phish: 'mail', ports: 'network', crimp: 'plug', subnet: 'link', words: 'kb', plugs: 'bench', rush: 'clock', tenkey: 'calc', typing: 'terminal' };
 
 /** Places where nothing you do can hurt anybody. */
 export function Lab() {

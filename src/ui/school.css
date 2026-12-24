@@ -1799,6 +1799,12 @@
 .g-rush {
   --g: #c9213f;
 }
+.g-tenkey {
+  --g: #0f6f86;
+}
+.g-typing {
+  --g: #a8326f;
+}
 .play .round {
   color: var(--ink);
 }
@@ -1900,6 +1906,105 @@
   color: #fff;
   font-style: normal;
   font-weight: 700;
+}
+.sprint-card.typist {
+  align-content: center;
+  min-height: max(8.2rem, 19dvh);
+}
+.typist small {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.typist .target {
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: #6a7099;
+}
+.typist .target.long {
+  font-size: 1.4rem;
+  line-height: 1.35;
+}
+.typist .target span {
+  white-space: pre-wrap;
+  border-bottom: 3px solid transparent;
+}
+.typist .target .ok {
+  color: var(--green-ink);
+}
+.typist .target .no {
+  border-radius: 4px;
+  background: #ffd9df;
+  color: #a5183a;
+}
+.typist .target .next {
+  border-color: var(--blue);
+  color: var(--ink);
+}
+.typist .typed {
+  min-height: 1.5em;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  touch-action: manipulation;
+}
+.pad button {
+  display: grid;
+  place-items: center;
+  min-height: clamp(48px, 8.4dvh, 76px);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 1.6rem/1 var(--mono);
+  box-shadow: 0 4px 0 rgb(27 30 60 / 0.4);
+  user-select: none;
+}
+.pad button:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 rgb(27 30 60 / 0.4);
+}
+/* The little bump under the middle finger. */
+.pad .bump {
+  background: linear-gradient(var(--blue), var(--blue)) 50% calc(100% - 9px) / 20px 3px no-repeat, var(--paper);
+}
+.pad .enter {
+  grid-column: 1 / -1;
+  background: #ffcf4d;
+  font: 700 1.125rem/1 var(--text);
+}
+.type-here {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+.result-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.6rem;
+  margin: 0;
+}
+.result-facts > div {
+  display: grid;
+  justify-items: center;
+}
+.result-facts dt {
+  order: 2;
+  font-size: 0.9063rem;
+}
+.result-facts dd {
+  margin: 0;
+  font: 700 1.375rem/1.2 var(--mono);
 }
 .sprint-options {
   display: grid;

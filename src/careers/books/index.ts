@@ -63,7 +63,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'What if' },
   contract: {
     by: 'Celia Resurreccion',
-    role: 'Bookkeeper at Resurreccion and Daughters. March was closed on the third. That has not happened since 1998.',
+    role: 'Bookkeeper at Resibo and Daughters. March was closed on the third. That has not happened since 1998.',
     rows: [
       ['Hours', '8 AM to 5 PM, Monday to Friday, and a few long evenings in April'],
       ['Pay', 'On the 15th and the 30th, calculated by yourself, checked by Pia'],
