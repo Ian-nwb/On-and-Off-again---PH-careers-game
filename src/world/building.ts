@@ -213,6 +213,8 @@ export interface Building {
   gerald: Mesh;
   /** Everything that belongs to the two floating rooms. */
   pods: Object3D[];
+  /** One present per promotion, in the order of the ranks. */
+  presents: Mesh[];
 }
 
 export function buildBuilding(): Building {
@@ -366,6 +368,40 @@ export function buildBuilding(): Building {
     for (let i = 0; i < 5; i++) kit.box(0.22, 0.26, 0.26, -3.4 + i * 0.3, y + 1.71, -2.05, ['#ffd45c', '#7fe0c3', '#ff8fab', '#7fb7ff', '#ffffff'][i]!, { r: 0.02 });
   }
 
+  /* What a career leaves behind in a basement */
+  const presents: Mesh[] = [];
+  {
+    const y = FLOOR_Y.b1;
+    const GOLD = '#ffc93c';
+    const present = (x: number, h: number, z: number, build: (kit: Kit) => void, turn = 0) => {
+      const kit = new Kit();
+      build(kit);
+      const mesh = kit.bake(floors.b1.material);
+      mesh.position.set(x, y + h, z);
+      mesh.rotation.y = turn;
+      mesh.visible = false;
+      group.add(mesh);
+      presents.push(mesh);
+    };
+    // A framed photo of your first ticket, on the counter
+    present(-2.42, 1.0, -0.72, (k) => k.box(0.66, 0.54, 0.07, 0, 0.28, 0, GOLD, { rx: -0.14 }).box(0.52, 0.4, 0.05, 0, 0.28, 0.03, '#fff6d6', { r: 0, rx: -0.14 }).ball(0.11, 0, 0.32, 0.06, '#ff8fab', 1, 1, 0.3).box(0.28, 0.05, 0.03, 0, 0.16, 0.075, INK, { r: 0 }), 0.1);
+    // A plant that would like more light than this
+    present(-3.72, 0, 1.5, (k) => {
+      k.cyl(0.3, 0.22, 0.42, 0, 0.21, 0, WIRE.blue, { seg: 16 });
+      for (let i = 0; i < 7; i++) k.ball(0.26, Math.cos(i * 0.9) * 0.22, 0.72 + (i % 4) * 0.2, Math.sin(i * 0.9) * 0.16, i % 2 ? '#5cc98d' : '#3fae78', 0.8, 1.5, 0.6);
+    });
+    // A real lamp
+    present(2.62, 0, 0.62, (k) => k.cyl(0.22, 0.26, 0.06, 0, 0.03, 0, PAPER, { seg: 18 }).cyl(0.03, 0.03, 1.2, 0, 0.62, 0, PAPER).cyl(0.2, 0.33, 0.38, 0, 1.36, 0, '#ffe083', { seg: 20 }));
+    // A rug, so that it stops echoing
+    present(-0.35, 0.03, 0.72, (k) => k.cyl(1.32, 1.32, 0.03, 0, 0, 0, '#ff8fab', { seg: 40 }).cyl(0.98, 0.98, 0.035, 0, 0.002, 0, '#ffe083', { seg: 40 }).cyl(0.62, 0.62, 0.04, 0, 0.004, 0, '#7fb7ff', { seg: 40 }));
+    // The power sign from the old server room
+    present(HALF_W - 0.16, 1.34, 0.95, (k) => k.ring(0.4, 0.07, 0, 0, 0, '#59ffa8', { arc: 5.1, rz: 2.16 }).box(0.14, 0.52, 0.12, 0, 0.24, 0, '#59ffa8', { r: 0.05 }), -Math.PI / 2);
+    // Coffee that is not from the coffee machine
+    present(-3.5, 1.0, -0.62, (k) => k.box(0.5, 0.56, 0.4, 0, 0.28, 0, RED).box(0.4, 0.16, 0.12, 0, 0.42, 0.22, INK, { r: 0.02 }).cyl(0.07, 0.06, 0.12, 0, 0.1, 0.26, PAPER).box(0.52, 0.05, 0.5, 0, 0.02, 0.05, INK, { r: 0.01 }));
+    // The golden switch
+    present(1.75, 0, 1.25, (k) => k.box(0.66, 0.5, 0.5, 0, 0.25, 0, PAPER).box(0.8, 0.44, 0.24, 0, 0.78, 0, '#d99a12').box(0.68, 0.34, 0.16, 0, 0.78, 0.08, GOLD, { ry: 0.12 }).box(0.05, 0.18, 0.03, -0.16, 0.78, 0.2, '#ffffff', { r: 0 }).ring(0.075, 0.02, 0.17, 0.78, 0.17, '#ffffff'));
+  }
+
   /* Remote pods */
   const pods: Object3D[] = [];
   for (const id of ['hana', 'owen'] as const) {
@@ -494,5 +530,5 @@ export function buildBuilding(): Building {
     group.add(n);
   }
 
-  return { group, floors, cast, screens, screenOf, screenFloor: all.map((s) => s.floor), leds, gerald, pods };
+  return { group, floors, cast, screens, screenOf, screenFloor: all.map((s) => s.floor), leds, gerald, pods, presents };
 }

@@ -146,6 +146,7 @@ export class World {
   private time = 0;
   private last = 0;
   private frame = 0;
+  private unpacked = false;
   private running = false;
   private slow = 0;
   private ratio: number;
@@ -324,6 +325,17 @@ export class World {
       if ((before?.atCounter ?? false) !== v.atCounter) this.walk(person, v.atCounter);
       this.people.set(person, v);
     }
+  }
+
+  /** Unpacks one present per promotion. A new one arrives with a hop. */
+  setPresents(count: number) {
+    this.building.presents.forEach((mesh, i) => {
+      const show = i < count;
+      if (mesh.visible === show) return;
+      mesh.visible = show;
+      if (show && this.unpacked && !this.calm) gsap.from(mesh.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.9, ease: 'elastic.out(1, 0.45)', delay: 0.5 });
+    });
+    this.unpacked = true;
   }
 
   /** Whoever is on stage for this person right now. */

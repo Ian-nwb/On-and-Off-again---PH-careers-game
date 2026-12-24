@@ -102,6 +102,11 @@ export function Review({ summary }: { summary: ShiftSummary }) {
             <div>
               <h3>New badge: {promoted.title}</h3>
               <p>{promoted.line}</p>
+              {promoted.present && (
+                <p>
+                  <b>New in the basement:</b> {promoted.present.toLowerCase()}.
+                </p>
+              )}
               <p className="quiet">
                 <b>In real life:</b> {promoted.real}
               </p>

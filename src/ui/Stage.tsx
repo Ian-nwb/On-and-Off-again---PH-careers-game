@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { RANKS, careerPoints, rankAt } from '../game/career';
 import { PEOPLE } from '../game/content/people';
 import { ticketById } from '../game/content/tickets';
 import type { PersonId, Shift, Ticket } from '../game/engine/types';
@@ -133,6 +134,7 @@ export function Stage() {
     const down = !s || s.over ? undefined : s.tickets.find((t) => isOpen(t) && (t.world.flags.storm === true || t.world.flags.dark === true));
     const floor = down ? PEOPLE[ticketById(down.id).who].floor : null;
     world.setOutage(down && floor && floor !== 'remote' ? { floor, storm: down.world.flags.storm === true } : null);
+    world.setPresents(RANKS.indexOf(rankAt(careerPoints(app.progress))));
     const t = activeTicket(s);
     world.setBench(t?.world.bench ?? null);
     world.highlightCable(app.bench.cable);

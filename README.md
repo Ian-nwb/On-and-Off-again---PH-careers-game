@@ -10,7 +10,7 @@ No account, no install. Plays offline.
 
 - **A first week written by hand.** 27 tickets, from a PC that has not restarted in 47 days to a fake CFO on the phone.
 - **Every week after that.** New shifts are dealt from 38 causes and 5 kinds of major incident. The same complaint can have five different reasons, so guessing stops working. It gets busier as you go, and something big breaks every Friday.
-- **A career.** Trainee to Head of IT, a badge, a case book, a daily shift that is the same for everybody, and a scoreboard.
+- **A career.** Trainee to Head of IT. Every promotion brings a new badge and something new for the basement. There is a case book, a daily shift that is the same for everybody, and a scoreboard.
 - **Practice.** One ticket at a time, by skill, with a new cause every time. 37 interview cards.
 
 ## Is it like the real job?
