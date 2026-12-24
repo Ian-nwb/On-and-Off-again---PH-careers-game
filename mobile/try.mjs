@@ -247,6 +247,8 @@ try {
   await run(() => document.querySelector('[data-guide="tab-lab"]').click());
   await wait(2500);
   await shot('lab');
+  await wait(5000);
+  await shot('lab-later');
   await tap('Start here');
   await wait(1500);
   const box = await run(() => {

@@ -1808,11 +1808,13 @@ h3 {
 }
 .status li.bad::before {
   background: #ff5c79;
-  animation: blink 0.8s steps(2) infinite;
+  animation: blink 0.8s infinite;
 }
+/* On and off, without a layer of its own on the graphics chip. */
 @keyframes blink {
-  50% {
-    opacity: 0.2;
+  50%,
+  to {
+    visibility: hidden;
   }
 }
 .status li span {
