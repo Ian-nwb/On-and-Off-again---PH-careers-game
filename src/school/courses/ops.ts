@@ -1,4 +1,4 @@
-import { type Course, chat, flow, many, match, note, order, pick, read, sort, spot, stack, table, term, type, words } from '../types';
+import { type Course, chat, many, match, note, order, pick, read, sort, spot, stack, table, term, type, words } from '../types';
 
 export const ops: Course = {
   id: 'ops',

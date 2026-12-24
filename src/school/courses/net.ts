@@ -306,7 +306,7 @@ export const net: Course = {
             ['gw', 'router', 'Gateway', 38, 90],
             ['web', 'web', 'Web server', 92, 50],
           ],
-          'pc-dns pc-gw gw-web',
+          'pc-dns pc-gw gw-web pc-web',
           [
             ['pc', 'have IP?', 'Your PC already has an address, a gateway and a DNS server, from DHCP this morning.'],
             ['pc>dns', 'number?', 'It needs the number for the name. Cache first, then the DNS server.'],

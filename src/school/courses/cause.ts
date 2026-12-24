@@ -117,7 +117,7 @@ export const cause: Course = {
             ['gw', 'router', 'Gateway', 50, 50],
             ['web', 'web', 'Website', 94, 50],
           ],
-          'pc-gw gw-web',
+          'pc-gw gw-web pc-web',
           [
             ['pc>gw', 'ping', 'Ping the gateway, which is the way out of your network. It is right in the middle.'],
             ['gw>pc', 'reply', 'It answers. So cable, port and address are fine. Everything below is done, and you never touched it.', 'ok'],

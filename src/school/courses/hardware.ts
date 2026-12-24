@@ -86,7 +86,7 @@ export const hardware: Course = {
           ['Windows is counting backwards', 'I like it, but no.'],
         ]),
         read('A UPS', ['A UPS is a box with a battery that sits between the wall and the servers. When the power goes, it takes over for ten minutes. That is not to keep working, it is to shut down properly.', 'A surge protector is the smaller cousin. It only catches spikes, for example from lightning.']),
-        match('Who does what?', { UPS: 'Bridges a power cut for some minutes', 'Surge protector': 'Catches voltage spikes', 'Power supply': 'Turns wall power into low voltage', Battery: 'Powers a laptop on the train' }, 'And no printers on the UPS. A laser printer drinks it empty in one gulp.'),
+        match('Which box does it?', { UPS: 'Bridges a power cut for some minutes', 'Surge protector': 'Catches voltage spikes', 'Power supply': 'Turns wall power into low voltage', Battery: 'Powers a laptop on the train' }, 'And no printers on the UPS. A laser printer drinks it empty in one gulp.'),
         pick('The UPS in the server room beeps every few seconds. What does that usually mean?', ['It runs on battery, or its battery is worn out', 'Look at the display and tell the people who own the servers. Right away, because the clock is ticking.'], [
           ['It is saying hello', 'In a way.'],
           ['The servers are done', 'They do not beep when they are happy.'],
