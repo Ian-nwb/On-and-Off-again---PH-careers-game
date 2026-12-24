@@ -50,8 +50,8 @@ export const SHEET_GYM: SheetJob[] = [
     money: 'BC',
     tools: ['fill'],
     goals: [
-      { text: 'In C2: the old price plus the raise from E2', hint: '=B2*(1+$E$2). The dollar signs nail the raise down, so that you can copy it.', done: (s) => near(s, 'C2', 91.8) && isFormula(s, 'C2', /E\$?2/i), solve: [['set', 'C2', '=B2*(1+$E$2)']] },
-      { text: 'Copy it down to the drum', hint: 'If the others come out as the old price, the dollar signs are missing.', done: (s) => [91.8, 172.8, 48.6, 129.6, 1026].every((n, i) => near(s, `C${i + 2}`, n)), solve: [['set', 'C2', '=B2*(1+$E$2)'], ['fill', 'C2', 'C6']] },
+      { text: 'In C2: the old price plus the raise from E2', hint: '=B2*(1+$E$2). The dollar signs nail the raise down, so that you can copy it.', done: (s) => (near(s, 'C2', 91.8) || near(s, 'C2', 93.5)) && isFormula(s, 'C2', /E\$?2/i), solve: [['set', 'C2', '=B2*(1+$E$2)']] },
+      { text: 'Copy it down to the drum', hint: 'If the others come out as the old price, the dollar signs are missing.', done: (s) => [[91.8, 172.8, 48.6, 129.6, 1026], [93.5, 176, 49.5, 132, 1045]].some((all) => all.every((n, i) => near(s, `C${i + 2}`, n))), solve: [['set', 'C2', '=B2*(1+$E$2)'], ['fill', 'C2', 'C6']] },
       { text: 'Now they say 10 percent. Change one single cell', hint: 'Only E2. Type 10% or 0.1.', done: (s) => near(s, 'E2', 0.1) && [93.5, 176, 49.5, 132, 1045].every((n, i) => near(s, `C${i + 2}`, n)), solve: [['set', 'E2', '10%']] },
     ],
     after: 'One cell. Last year I typed all of that twice.',
@@ -135,7 +135,7 @@ export const SHEET_GYM: SheetJob[] = [
     tools: ['fill', 'dupes', 'replace', 'sort'],
     goals: [
       { text: 'In C2: the name without extra spaces and with proper capitals', hint: '=PROPER(TRIM(A2))', done: (s) => textAt(s, 'C2') === 'Maria Santos' && isFormula(s, 'C2'), solve: [['set', 'C2', '=PROPER(TRIM(A2))']] },
-      { text: 'The same for everybody', hint: 'Copy C2 down to C7.', done: (s) => ['Maria Santos', 'Jose Reyes', 'Ana Cruz', 'Jose Reyes', 'Liza Ramos', 'Ana Cruz'].every((t, i) => textAt(s, `C${i + 2}`) === t), solve: [['fill', 'C2', 'C7']] },
+      { text: 'The same for everybody', hint: 'Copy C2 down to C7.', done: (s) => column(s, 'C').length >= 4 && column(s, 'C').every((v) => ['Maria Santos', 'Jose Reyes', 'Ana Cruz', 'Liza Ramos'].includes(String(v))), solve: [['fill', 'C2', 'C7']] },
       { text: 'Everywhere "Manila" instead of "Mnl"', hint: 'Tap a cell in column B, then Tools, Find and replace.', done: (s) => column(s, 'B').every((v) => v === 'Manila' || v === 'Cebu') && column(s, 'B').length >= 4, solve: [['replace', 'B', 'Mnl', 'Manila']] },
       { text: 'Nobody twice. Look at column C', hint: 'Tap a cell in column C, then Tools, Remove doubles in C.', done: (s) => new Set(column(s, 'C')).size === column(s, 'C').length && column(s, 'C').length === 4, solve: [['dupes', 'C']] },
     ],
@@ -150,7 +150,7 @@ export const SHEET_GYM: SheetJob[] = [
     minutes: 10,
     learn: 'sheet-sort',
     name: 'Seven days',
-    cols: ['Day', 'Sales', 'Customers'],
+    cols: ['Day', 'Sales', 'Customers', 'Per customer'],
     rows: [
       ['Monday', 8450, 61],
       ['Tuesday', 7980, 58],
@@ -160,7 +160,7 @@ export const SHEET_GYM: SheetJob[] = [
       ['Saturday', 16240, 118],
       ['Sunday', 12900, 90],
     ],
-    money: 'B',
+    money: 'BD',
     tools: ['sort', 'fill'],
     goals: [
       { text: 'Sort by sales, the biggest on top', hint: 'Tap a cell in column B, then Tools, Sort, big to small. The whole row moves along.', done: (s) => textAt(s, 'A2') === 'Saturday' && textAt(s, 'A8') === 'Tuesday' && rowCount(s) >= 7, solve: [['sort', 'B', 'za']] },

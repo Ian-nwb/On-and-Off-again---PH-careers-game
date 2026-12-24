@@ -36,12 +36,14 @@ describe('all careers together', () => {
   });
   it('do not ask the same question twice', () => {
     const seen = new Map<string, Card>(CARDS.map((c) => [c.id, c]));
+    const twice = new Set<string>();
     for (const { school } of packs)
       for (const c of school.cards) {
         const old = seen.get(c.id);
-        expect(!old || old.lesson === c.lesson, `"${c.question.q}" stands in ${old?.lesson} and in ${c.lesson}`).toBe(true);
+        if (old && old.lesson !== c.lesson) twice.add(`"${c.question.q}" stands in ${old.lesson} and in ${c.lesson}`);
         seen.set(c.id, c);
       }
+    expect([...twice]).toEqual([]);
   });
   it('do not share a job name by accident', () => {
     const jobs = new Map<string, Job>();

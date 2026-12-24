@@ -23,7 +23,7 @@ export function where(address: string): [col: number, row: number] {
   return [colOf(m[1]!), Number(m[2]) - 1];
 }
 
-export function newSheet(cols: string[], rows: (string | number)[][], spare = 2): Sheet {
+export function newSheet(cols: string[], rows: (string | number)[][], spare = 4): Sheet {
   const cells: Record<string, string> = {};
   cols.forEach((name, c) => (cells[at(c, 0)] = name));
   rows.forEach((row, r) => row.forEach((v, c) => v !== '' && (cells[at(c, r + 1)] = String(v))));
@@ -571,8 +571,11 @@ export function sortBy(s: Sheet, column: string, way: 'az' | 'za'): Sheet {
 export function dedupe(s: Sheet, column: string): Sheet {
   const { rows, end } = body(s);
   const seen = new Set<string>();
+  // What people see counts, not the formula behind it.
+  const calc = new Calc(s);
+  const see = (c: number, i: number) => shown(calc.cell(at(c, i + 1))).trim();
   const kept = rows.flatMap((row, i) => {
-    const key = (column === '*' ? row.join('\u0001') : row[colOf(column)]!).trim().toLowerCase();
+    const key = (column === '*' ? row.map((_, c) => see(c, i)).join('\u0001') : see(colOf(column), i)).toLowerCase();
     if (seen.has(key)) return [];
     seen.add(key);
     return [{ from: i + 1, row }];

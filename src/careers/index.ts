@@ -9,6 +9,7 @@ export type { Pack } from './types';
 /** Every career comes in its own file, so that the phone only reads the one you work in. */
 const PACKS: Partial<Record<CareerId, () => Promise<{ pack: Pack }>>> = {
   callcenter: () => import('./callcenter'),
+  assistant: () => import('./assistant'),
 };
 
 const loaded = new Map<CareerId, { pack: Pack; school: School }>();

@@ -490,10 +490,13 @@ details[open] > summary > svg:last-child {
   color: var(--ink-2);
   font-size: 0.9063rem;
 }
+.doc dl {
+  margin: 0;
+}
 .doc dl > div,
 .file dl > div {
   display: grid;
-  grid-template-columns: minmax(6.2rem, 0.8fr) 1.4fr;
+  grid-template-columns: minmax(5rem, 0.62fr) 1.4fr;
   gap: 0.7rem;
   padding: 0.24rem 0;
 }
@@ -773,7 +776,7 @@ details[open] > summary > svg:last-child {
 }
 .slots button {
   display: grid;
-  grid-template-columns: 3.4rem 1fr;
+  grid-template-columns: 4.7rem 1fr;
   align-items: center;
   gap: 0 0.6rem;
   width: 100%;
@@ -784,6 +787,8 @@ details[open] > summary > svg:last-child {
 }
 .slots .mono {
   color: var(--ink-2);
+  font-size: 0.9063rem;
+  white-space: nowrap;
 }
 .slots small {
   grid-column: 2;
@@ -1176,7 +1181,31 @@ details[open] > summary > svg:last-child {
   gap: 0.45rem;
 }
 .formula .prompt-line {
+  overflow: hidden;
   margin: 0;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.formula .prompt-line:focus-within {
+  border-color: var(--blue);
+}
+.formula .prompt-line label {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-width: 3rem;
+  padding: 0 0.6rem;
+  margin-right: 0.6rem;
+  background: var(--mist);
+  color: var(--ink);
+  font-weight: 700;
+}
+.formula .prompt-line input {
+  color: var(--ink);
+}
+.formula .prompt-line input::placeholder {
+  color: #6a7099;
 }
 .formula .prompt-line button {
   display: grid;

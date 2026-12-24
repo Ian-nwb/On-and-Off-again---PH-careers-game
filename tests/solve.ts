@@ -2,7 +2,7 @@ import { DBS, database } from '../src/work/db';
 import { type Call, judge, newCall, perfect, talk } from '../src/work/call';
 import { APPS, BUGS } from '../src/work/bugs';
 import { playNet } from '../src/ui/work/Term';
-import { act, newSheet } from '../src/work/sheet';
+import { act, newSheet, where } from '../src/work/sheet';
 import { git, save } from '../src/work/git';
 import { buildNet } from '../src/work/net';
 import { type Slot, bestPath, conflicts, entryOk, freeSlots, huntKey, scoreAlert, scoreBugs, scoreCases, scoreChart, scoreEncode, scoreHunt, scoreInbox, scoreMatch, scoreStory, scoreWrite } from '../src/work/score';
@@ -93,7 +93,14 @@ export function solve(job: Job): Solved {
       let s = newSheet(job.cols, job.rows);
       job.goals.forEach((g, i) => {
         if (g.done(s)) bad(`goal ${i + 1} is done before anybody did it: ${g.text}`);
-        for (const a of g.solve) s = act(s, a);
+        for (const a of g.solve) {
+          // Every cell has to be there, so that somebody can tap it.
+          for (const x of a[0] === 'set' ? [a[1]] : a[0] === 'fill' ? [a[1], a[2]] : []) {
+            const [col, row] = where(x);
+            need(col < s.cols && row < s.rows, `goal ${i + 1}: ${x} is outside of the sheet`);
+          }
+          s = act(s, a);
+        }
         if (!g.done(s)) bad(`goal ${i + 1} is not reached: ${g.text}`);
       });
       job.goals.forEach((g, i) => need(g.done(s), `goal ${i + 1} is broken again at the end`));
