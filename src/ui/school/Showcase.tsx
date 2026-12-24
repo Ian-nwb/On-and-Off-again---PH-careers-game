@@ -91,7 +91,7 @@ export function Showcase({ show }: { show: Show }) {
       );
     case 'code':
       return (
-        <figure className="s-code">
+        <figure className="s-code" style={{ '--long': Math.max(...show.text.split('\n').map((l) => l.length)) } as React.CSSProperties}>
           <figcaption className="mono">{show.file}</figcaption>
           <pre className="mono" tabIndex={0} dangerouslySetInnerHTML={{ __html: paint(show.text, show.file) }} />
         </figure>

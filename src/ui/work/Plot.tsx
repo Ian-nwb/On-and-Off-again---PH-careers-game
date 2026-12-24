@@ -121,7 +121,7 @@ export function Plot({ kind, data }: { kind: ChartKind; data: PlotData }) {
     const py = (v: number) => H - B - (v / ty.at(-1)!) * (H - T - B);
     return (
       <figure className="plot">
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${b.name} against ${a.name}`}>
+        <svg viewBox={`0 -14 ${W} ${H + 14}`} role="img" aria-label={`${b.name} against ${a.name}`}>
           <Grid list={ty} y={py} />
           {tx.map((v) => (
             <text key={v} x={px(v)} y={H - B + 14} textAnchor="middle" className="plot-tick">
@@ -131,7 +131,7 @@ export function Plot({ kind, data }: { kind: ChartKind; data: PlotData }) {
           <text x={W - R} y={H - 4} textAnchor="end" className="plot-name">
             {a.name}
           </text>
-          <text x={4} y={10} className="plot-name">
+          <text x={4} y={-3} className="plot-name">
             {b.name}
           </text>
           {a.values.map((v, i) => (

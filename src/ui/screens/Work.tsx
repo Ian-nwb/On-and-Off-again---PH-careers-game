@@ -5,7 +5,7 @@ import { speakerOf } from '../../careers/cast';
 import { set, useApp } from '../../game/store';
 import { beginDay, takeJob, waitForNext } from '../../game/work';
 import { type DayPlan, type DayRun, dueOf, isOver, nextAt, waiting } from '../../work/day';
-import { type Job, KIND_NAMES } from '../../work/types';
+import { type Job, kindName } from '../../work/types';
 import { Key, time } from '../bits';
 import { WhoFace } from '../Face';
 import { Icon, type IconName } from '../icons';
@@ -130,7 +130,7 @@ export function Work() {
               <button key={job.id} type="button" className={`ticket-card work-card${left < 0 ? ' p1' : tight ? ' p2' : ' p3'}`} onClick={() => takeJob(i)}>
                 <span className="card-top">
                   <Icon name={KIND_ICONS[job.kind]} size={18} />
-                  <b>{KIND_NAMES[job.kind]}</b>
+                  <b>{kindName(job)}</b>
                 </span>
                 <strong>
                   {job.title}

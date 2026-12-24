@@ -1553,7 +1553,10 @@ details[open] > summary > svg:last-child {
   color: #ff9fb0;
 }
 .gap-code {
+  min-width: 0;
+  max-width: calc(100% + 1.8rem);
   margin-inline: -0.9rem;
+  container-type: inline-size;
   background: var(--ink);
   color: #eef1ff;
   font-size: 0.8125rem;
@@ -1570,6 +1573,7 @@ details[open] > summary > svg:last-child {
   margin: 0;
   padding: 0.7rem 0.9rem 0.9rem;
   font: inherit;
+  font-size: clamp(0.72rem, (100cqi - 1.9rem) / var(--long, 38) / 0.63, 0.9063rem);
   line-height: 1.85;
   overflow: auto hidden;
 }

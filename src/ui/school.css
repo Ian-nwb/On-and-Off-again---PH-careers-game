@@ -955,6 +955,7 @@
   background: var(--brown);
 }
 .s-code {
+  container-type: inline-size;
   margin: 0;
   overflow: hidden;
   border-radius: 14px;
@@ -971,7 +972,8 @@
   overflow-x: auto;
   margin: 0;
   padding: 0.75rem 0.9rem 0.35rem;
-  font-size: 0.9063rem;
+  /* As big as the longest line allows. Even longer ones can be pushed sideways. */
+  font-size: clamp(0.7rem, (100cqi - 1.9rem) / var(--long, 38) / 0.63, 0.9063rem);
   line-height: 1.55;
   tab-size: 2;
 }

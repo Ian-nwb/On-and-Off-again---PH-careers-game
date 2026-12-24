@@ -4,7 +4,7 @@ import { sound } from '../../audio/sound';
 import { speakerOf } from '../../careers/cast';
 import { lessonById } from '../../school';
 import { isOver } from '../../work/day';
-import { KIND_NAMES } from '../../work/types';
+import { kindName } from '../../work/types';
 import { go, useApp } from '../../game/store';
 import { type OpenJob, again, finish, leaveJob, nextUp } from '../../game/work';
 import { useInnerBack } from '../back';
@@ -37,7 +37,7 @@ export function JobScreen() {
           <Icon name="close" />
         </button>
         <h1>{j.title}</h1>
-        {job.from === 'day' && day ? <span className="mono">{time(day.run.clock % 1440)}</span> : <span className="kind">{KIND_NAMES[j.kind]}</span>}
+        {job.from === 'day' && day ? <span className="mono">{time(day.run.clock % 1440)}</span> : <span className="kind">{kindName(j)}</span>}
       </header>
       <div ref={body} className="page-body">
         {j.kind !== 'chain' || !job.done ? <Brief job={j} /> : null}

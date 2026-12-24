@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { type Files, type Report, pageOf } from '../../work/page';
 import { scoreTries } from '../../work/score';
 import type { CodeJob } from '../../work/types';
 import { Key } from '../bits';
 import { Icon } from '../icons';
-import { paint } from '../paint';
+import { paint, paintPieces } from '../paint';
 import { GoalBar, type ProgramProps, SignKeys, insertAt, mixed, rightSound, tapSound, useGoals, wrongSound } from './kit';
 
 const KEYS: Record<string, string[]> = {
@@ -253,25 +253,29 @@ export function Blank({ job, onDone }: ProgramProps<'blank'>) {
     setRan((r) => r + 1);
   };
   const gap = job.gaps[at]!;
-  const pieces = job.code.split(/(\{\{\d+\}\})/);
   // Not every text with gaps is a program.
   const letter = job.lang === 'Letter';
+  const pieces = useMemo(() => (letter ? job.code.split(/\{\{\d+\}\}/) : paintPieces(job.code, job.file)), [job, letter]);
+  const holes = [...job.code.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1]) - 1);
   return (
     <div className="program">
-      <section className="gap-code mono" aria-label={job.file}>
+      <section className="gap-code mono" aria-label={job.file} style={{ '--long': Math.max(...job.code.split('\n').map((l) => l.replace(/\{\{\d+\}\}/g, 'read_csv ').length)) } as React.CSSProperties}>
         <header>
           <b>{job.file}</b>
           <small>{job.lang}</small>
         </header>
         <pre>
           {pieces.map((p, i) => {
-            const m = /^\{\{(\d+)\}\}$/.exec(p);
-            if (!m) return letter ? <span key={i}>{p}</span> : <span key={i} dangerouslySetInnerHTML={{ __html: paint(p, 'x.js').replace(/\n$/, '') }} />;
-            const k = Number(m[1]) - 1;
+            const k = holes[i];
             return (
-              <button key={i} type="button" className={`gap${at === k ? ' on' : ''}${ran >= 0 && given[k] !== null ? (right(k) ? ' ok' : ' no') : ''}`} onClick={() => (tapSound(), setAt(k), setHint(null))}>
-                {given[k] ?? `  ${m[1]}  `}
-              </button>
+              <Fragment key={i}>
+                {letter ? <span>{p}</span> : <span dangerouslySetInnerHTML={{ __html: p }} />}
+                {k !== undefined && (
+                  <button type="button" className={`gap${at === k ? ' on' : ''}${ran >= 0 && given[k] !== null ? (right(k) ? ' ok' : ' no') : ''}`} onClick={() => (tapSound(), setAt(k), setHint(null))}>
+                    {given[k] ?? `  ${k + 1}  `}
+                  </button>
+                )}
+              </Fragment>
             );
           })}
         </pre>

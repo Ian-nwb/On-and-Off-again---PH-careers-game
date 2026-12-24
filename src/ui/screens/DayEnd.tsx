@@ -7,7 +7,7 @@ import { offerDue } from '../../game/ladder';
 import { go, useApp } from '../../game/store';
 import { followingDay, startWork } from '../../game/work';
 import type { DaySummary } from '../../work/day';
-import { KIND_NAMES } from '../../work/types';
+import { kindName } from '../../work/types';
 import { Badge } from '../Badge';
 import { Coins, Key, Stars, Wires } from '../bits';
 import { WhoFace } from '../Face';
@@ -79,7 +79,7 @@ export function DayEnd({ sum }: { sum: DaySummary }) {
               <span>
                 {job.title}
                 <small>
-                  {KIND_NAMES[job.kind]}
+                  {kindName(job)}
                   {result.late ? ', late' : ''}
                 </small>
               </span>

@@ -113,7 +113,9 @@ export function Cases({ job, onDone }: ProgramProps<'cases'>) {
   return (
     <div className="program">
       <p className="rule-card">{job.rule}</p>
-      <h3 className="ask-now">Choose your tests. {job.max} are enough.</h3>
+      <h3 className="ask-now">
+        Choose your {job.noun?.[1] ?? 'tests'}. {job.max} are enough.
+      </h3>
       <div className="options many">
         {order.map((i) => (
           <button key={i} type="button" aria-pressed={on.includes(i)} className={`option${on.includes(i) ? ' on' : ''}`} onClick={() => (tapSound(), setOn(on.includes(i) ? on.filter((x) => x !== i) : [...on, i]))}>
@@ -123,7 +125,7 @@ export function Cases({ job, onDone }: ProgramProps<'cases'>) {
         ))}
       </div>
       <Key look={on.length ? 'go' : 'plain'} wide disabled={!on.length} onClick={() => onDone({ ...scoreCases(job, on), extra: Math.max(0, on.length - job.max) })}>
-        Run {on.length || 'the'} {on.length === 1 ? 'test' : 'tests'}
+        {job.noun ? 'Take' : 'Run'} {on.length || 'the'} {(job.noun ?? ['test', 'tests'])[on.length === 1 ? 0 : 1]}
       </Key>
     </div>
   );

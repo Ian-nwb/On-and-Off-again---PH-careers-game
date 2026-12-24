@@ -230,6 +230,8 @@ export interface CasesJob extends JobBase {
   options: [test: string, covers: string][];
   max: number;
   why: string;
+  /** What you choose, if it is not tests: one number, two numbers. */
+  noun?: [one: string, many: string];
 }
 
 export interface AlertJob extends JobBase {
@@ -333,3 +335,5 @@ export const KIND_NAMES: Record<JobKind, string> = {
   net: 'Network',
   chain: 'The big one',
 };
+/** The same, for jobs that use a program in an unusual way. */
+export const kindName = (job: Job): string => (job.kind === 'cases' && job.noun ? 'Selection' : job.kind === 'blank' && job.lang === 'Letter' ? 'Letter with gaps' : KIND_NAMES[job.kind]);

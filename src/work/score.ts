@@ -230,10 +230,11 @@ export function scoreCases(job: CasesJob, taken: number[]): Outcome {
   const all = Object.keys(job.need);
   const missing = all.filter((c) => !covered.has(c));
   const spare = taken.length - covered.size;
+  const things = (n: number) => (job.noun ? `${n} ${job.noun[n === 1 ? 0 : 1]}` : plural(n, 'test'));
   return {
     score: pct(share(covered.size, all.length) - spare * 0.12),
-    good: [`${covered.size} of ${plural(all.length, 'case')} covered with ${plural(taken.length, 'test')}`],
-    bad: [...missing.map((c) => `Nobody tests this: ${job.need[c]}`), ...(spare > 0 ? [`${plural(spare, 'test')} that ${spare === 1 ? 'tells' : 'tell'} you nothing new`] : [])],
+    good: [job.noun ? `${covered.size} of ${all.length} things covered with ${things(taken.length)}` : `${covered.size} of ${plural(all.length, 'case')} covered with ${things(taken.length)}`],
+    bad: [...missing.map((c) => `${job.noun ? 'Missing' : 'Nobody tests this'}: ${job.need[c]}`), ...(spare > 0 ? [`${things(spare)} that ${spare === 1 ? 'tells' : 'tell'} you nothing new`] : [])],
   };
 }
 export function scoreAlert(job: AlertJob, verdict: string, severity: string | null, acts: number[], opened: number[]): Outcome {

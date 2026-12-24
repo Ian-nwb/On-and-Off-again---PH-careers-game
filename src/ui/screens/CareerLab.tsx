@@ -4,7 +4,7 @@ import type { Pack } from '../../careers/types';
 import { GAMES } from '../../games';
 import { go, useApp } from '../../game/store';
 import { practise } from '../../game/work';
-import { KIND_NAMES } from '../../work/types';
+import { kindName } from '../../work/types';
 import { Stars } from '../bits';
 import { WhoFace } from '../Face';
 import { Icon } from '../icons';
@@ -106,7 +106,7 @@ export function CareerLab() {
                       <button type="button" onClick={() => (sound.punch(), practise(j.id))}>
                         <i aria-hidden="true">{got ? <Icon name="check" size={16} /> : <Icon name={KIND_ICONS[j.kind]} size={16} />}</i>
                         <b>{j.title}</b>
-                        {got ? <Stars value={got.stars} size={12} /> : <small>{KIND_NAMES[j.kind].toLowerCase()}</small>}
+                        {got ? <Stars value={got.stars} size={12} /> : <small>{kindName(j).toLowerCase()}</small>}
                       </button>
                     </li>
                   );
