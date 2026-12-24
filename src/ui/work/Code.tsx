@@ -5,27 +5,8 @@ import { scoreTries } from '../../work/score';
 import type { CodeJob } from '../../work/types';
 import { Key } from '../bits';
 import { Icon } from '../icons';
+import { paint } from '../paint';
 import { GoalBar, type ProgramProps, SignKeys, insertAt, mixed, rightSound, tapSound, useGoals, wrongSound } from './kit';
-
-/* --------------------------------------------------------- light colours */
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-/** Just enough colour to see where a text ends and a tag begins. */
-export function paint(code: string, file: string): string {
-  const css = /\.css$/.test(file);
-  const rule = css
-    ? /(\/\*[^]*?(?:\*\/|$))|("[^"\n]*"?|'[^'\n]*'?)|(#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|fr|s|ms|deg)?\b)|([a-z-]+)(?=\s*:)|([.#]?[a-zA-Z][\w-]*)(?=[^{};]*\{)/g
-    : /(<!--[^]*?(?:-->|$)|\/\*[^]*?(?:\*\/|$)|(?<![:"'])\/\/[^\n]*)|("[^"\n]*"?|'[^'\n]*'?|`[^`]*`?)|(\b\d+(?:\.\d+)?\b)|(<\/?[A-Za-z][\w.]*|\/?>)|\b(const|let|var|function|return|if|else|for|of|in|while|new|class|extends|import|export|from|default|async|await|try|catch|throw|true|false|null|undefined|typeof|public|private|static|void|int|string|var|using|namespace|interface|package|final|record)\b/g;
-  let out = '';
-  let last = 0;
-  for (const m of code.matchAll(rule)) {
-    out += esc(code.slice(last, m.index));
-    const kind = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : m[4] ? 't' : 'k';
-    out += `<i class="${kind}">${esc(m[0])}</i>`;
-    last = m.index + m[0].length;
-  }
-  return out + esc(code.slice(last)) + '\n';
-}
 
 const KEYS: Record<string, string[]> = {
   html: ['<', '>', '/', '=', '"', '-', '!', '.', '#', '&', '  '],

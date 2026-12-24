@@ -55,6 +55,9 @@ export type Show =
   | { k: 'stack'; layers: [string, string][] }
   | { k: 'bars'; unit?: string; bars: [string, number, string][] }
   | { k: 'tacc'; name: string; dr: [string, string][]; cr: [string, string][] }
+  | { k: 'code'; file: string; text: string }
+  | { k: 'chart'; kind: 'line' | 'bar' | 'pie' | 'scatter' | 'stack'; x: string[]; series: { name: string; values: number[] }[]; unit?: string }
+  | { k: 'page'; html: string; height: number }
   | { k: 'dialog'; title: string; text: string; buttons: string[] }
   | { k: 'note'; title: string; lines: [string, string][] }
   | { k: 'chat'; lines: [string, string][] }
@@ -176,6 +179,11 @@ export const stack = (...layers: [string, string][]): Show => ({ k: 'stack', lay
 export const bars = (...list: [string, number, string][]): Show => ({ k: 'bars', bars: list });
 /** An account the way bookkeepers draw it: a big T, left and right. */
 export const tacc = (name: string, dr: [string, string][], cr: [string, string][]): Show => ({ k: 'tacc', name, dr, cr });
+/** Code with colours. The name of the file says which language it is. */
+export const code = (file: string, ...lines: string[]): Show => ({ k: 'code', file, text: lines.join('\n') });
+export const plot = (kind: 'line' | 'bar' | 'pie' | 'scatter' | 'stack', x: string[], series: Record<string, number[]>, unit?: string): Show => ({ k: 'chart', kind, x, series: Object.entries(series).map(([name, values]) => ({ name, values })), unit });
+/** What a browser makes out of it. No scripts run in there. */
+export const page = (html: string, height = 150): Show => ({ k: 'page', html, height });
 export const dialog = (title: string, text: string, ...buttons: string[]): Show => ({ k: 'dialog', title, text, buttons });
 export const note = (title: string, lines: Record<string, string>): Show => ({ k: 'note', title, lines: Object.entries(lines) });
 export const chat = (...lines: [string, string][]): Show => ({ k: 'chat', lines });

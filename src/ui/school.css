@@ -954,6 +954,78 @@
 .s-bars li:nth-child(4n) i {
   background: var(--brown);
 }
+.s-code {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #eef1ff;
+}
+.s-code figcaption {
+  padding: 0.45rem 0.9rem;
+  background: rgb(255 255 255 / 0.09);
+  color: #c3cbf2;
+  font-size: 0.8438rem;
+}
+.s-code pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.75rem 0.9rem 0.35rem;
+  font-size: 0.9063rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.s-code i {
+  font-style: normal;
+}
+.s-code .c {
+  color: #a3acdf;
+}
+.s-code .s {
+  color: #9be8b9;
+}
+.s-code .n {
+  color: #ffb38a;
+}
+.s-code .t {
+  color: #8cc0ff;
+}
+.s-code .k {
+  color: #ffd45c;
+}
+.s-chart {
+  min-height: 15rem;
+  padding: 0.8rem 0.9rem 0.6rem;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.s-chart .plot {
+  padding: 0;
+}
+.s-page {
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.s-page figcaption {
+  display: flex;
+  gap: 5px;
+  padding: 7px 10px;
+  background: var(--line);
+}
+.s-page figcaption i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+}
+.s-page iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
 .s-tacc {
   display: grid;
   grid-template-columns: 1fr 1fr;

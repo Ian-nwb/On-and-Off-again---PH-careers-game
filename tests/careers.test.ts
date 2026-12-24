@@ -26,7 +26,8 @@ describe('all careers together', () => {
     const courses = new Map(COURSES.map((c) => [c.id, c]));
     for (const { pack } of packs)
       for (const c of pack.courses) {
-        expect(courses.get(c.id) ?? c, `course ${c.id}`).toBe(c);
+        // The same course may stand in another stage somewhere else, but it has to be the same lessons.
+        expect((courses.get(c.id) ?? c).lessons, `course ${c.id}`).toBe(c.lessons);
         courses.set(c.id, c);
         for (const l of c.lessons) {
           expect(lessons.get(l.id) ?? l, `lesson ${l.id}`).toBe(l);

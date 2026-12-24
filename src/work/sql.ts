@@ -18,7 +18,7 @@ const fail = (text: string): never => {
 };
 
 type Tok = { t: 'id' | 'num' | 'str' | 'op' | 'key'; v: string; raw: string };
-const KEYS = new Set('SELECT DISTINCT FROM WHERE GROUP BY HAVING ORDER ASC DESC LIMIT OFFSET JOIN INNER LEFT OUTER ON AS AND OR NOT IN LIKE BETWEEN IS NULL CASE WHEN THEN ELSE END UNION ALL EXISTS'.split(' '));
+const KEYS = new Set('SELECT DISTINCT FROM WHERE GROUP BY HAVING ORDER ASC DESC LIMIT OFFSET JOIN INNER LEFT OUTER ON AS AND OR NOT IN LIKE BETWEEN IS NULL CASE WHEN THEN ELSE END UNION ALL EXISTS WITH'.split(' '));
 
 function lex(sql: string): Tok[] {
   const out: Tok[] = [];
@@ -55,11 +55,19 @@ type Expr =
   | { k: 'case'; on?: Expr; when: [Expr, Expr][]; or?: Expr }
   | { k: 'sub'; q: Query }
   | { k: 'exists'; q: Query };
+interface Source0 {
+  table: string;
+  as: string;
+  /** A question in brackets instead of a table. */
+  sub?: Query;
+}
 interface Query {
+  /** Little tables that only live as long as this question. */
+  with?: [name: string, q: Query][];
   distinct: boolean;
   items: { e: Expr; as?: string; text: string }[];
-  from?: { table: string; as: string };
-  joins: { kind: 'inner' | 'left'; table: string; as: string; on?: Expr }[];
+  from?: Source0;
+  joins: (Source0 & { kind: 'inner' | 'left'; on?: Expr })[];
   where?: Expr;
   group: Expr[];
   having?: Expr;
@@ -109,6 +117,17 @@ class Parser {
   }
 
   private query(): Query {
+    if (this.take('WITH')) {
+      const made: [string, Query][] = [];
+      do {
+        const name = this.name();
+        this.need('AS');
+        this.need('(');
+        made.push([name, this.query()]);
+        this.need(')');
+      } while (this.take(','));
+      return { ...this.query(), with: made };
+    }
     this.need('SELECT');
     const distinct = this.take('DISTINCT');
     const items: Query['items'] = [];
@@ -169,7 +188,14 @@ class Parser {
     this.i++;
     return t.v;
   }
-  private source() {
+  private source(): Source0 {
+    if (this.take('(')) {
+      const sub = this.query();
+      this.need(')');
+      this.take('AS');
+      const as = this.now?.t === 'id' ? this.name() : 'sub';
+      return { table: as, as, sub };
+    }
     const table = this.name();
     this.take('AS');
     const as = this.now?.t === 'id' ? this.name() : table;
@@ -523,9 +549,20 @@ const counts = (e: Expr | undefined): boolean => {
   }
 };
 
-function select(db: Db, q: Query, outer?: Ctx): Answer {
+function select(tables: Db, q: Query, outer?: Ctx): Answer {
+  let db = tables;
+  for (const [name, sub] of q.with ?? []) {
+    const a = select(db, sub, outer);
+    db = { ...db, [name]: { cols: a.cols, rows: a.rows } };
+  }
   const from: Source[] = [];
-  const open = (s: { table: string; as: string }) => {
+  const open = (s: Source0) => {
+    if (s.sub) {
+      const a = select(db, s.sub, outer);
+      const made: Table = { cols: a.cols, rows: a.rows };
+      from.push({ as: s.as, table: made });
+      return made;
+    }
     const name = Object.keys(db).find((x) => same(x, s.table));
     if (!name) fail(`no such table: ${s.table}`);
     from.push({ as: s.as, table: db[name!]! });

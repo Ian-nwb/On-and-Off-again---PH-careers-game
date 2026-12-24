@@ -1,6 +1,12 @@
+import { Suspense, lazy } from 'react';
 import type { Show } from '../../school/types';
+import { paint } from '../paint';
 import { Plug, plugName } from './Plug';
 import { Thing } from './Thing';
+
+const Plot = lazy(() => import('../work/Plot').then((m) => ({ default: m.Plot })));
+/** A page without any style looks like 1995. This one looks like last week. */
+const PAPER = '<!doctype html><meta name="viewport" content="width=device-width"><style>*{box-sizing:border-box}body{margin:0;padding:14px;font:16px/1.45 system-ui,sans-serif;color:#1b1e3c}</style>';
 
 /** Whatever stands next to the words: a console, a table, a stack of layers. */
 export function Showcase({ show }: { show: Show }) {
@@ -81,6 +87,32 @@ export function Showcase({ show }: { show: Show }) {
               </dl>
             </section>
           ))}
+        </figure>
+      );
+    case 'code':
+      return (
+        <figure className="s-code">
+          <figcaption className="mono">{show.file}</figcaption>
+          <pre className="mono" tabIndex={0} dangerouslySetInnerHTML={{ __html: paint(show.text, show.file) }} />
+        </figure>
+      );
+    case 'chart':
+      return (
+        <Suspense fallback={<div className="s-chart" />}>
+          <div className="s-chart">
+            <Plot kind={show.kind} data={show} />
+          </div>
+        </Suspense>
+      );
+    case 'page':
+      return (
+        <figure className="s-page">
+          <figcaption aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </figcaption>
+          <iframe title="What the browser shows" sandbox="" srcDoc={PAPER + show.html} style={{ height: show.height }} />
         </figure>
       );
     case 'dialog':
