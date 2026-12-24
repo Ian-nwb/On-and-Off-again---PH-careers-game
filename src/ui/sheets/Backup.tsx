@@ -3,6 +3,7 @@ import { sound } from '../../audio/sound';
 import { exportProgress, importProgress } from '../../game/progress';
 import { restore, set, toast, useApp } from '../../game/store';
 import { Key, SheetFrame } from '../bits';
+import { copyText } from '../copy';
 
 /** No account, so this is how progress moves to a new phone: as one long text. */
 export function Backup() {
@@ -22,12 +23,8 @@ export function Backup() {
 
   const copy = async () => {
     sound.key();
-    try {
-      await navigator.clipboard.writeText(code);
-      toast('Copied', 'Paste it into a note or a message to yourself.', 'good');
-    } catch {
-      toast('Could not copy that', 'Hold your finger on the text and copy it by hand.', 'bad');
-    }
+    if (await copyText(code)) toast('Copied', 'Paste it into a note or a message to yourself.', 'good');
+    else toast('Could not copy that', 'Hold your finger on the text and copy it by hand.', 'bad');
   };
   const load = async () => {
     const p = await importProgress(pasted);

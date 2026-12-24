@@ -286,6 +286,12 @@ try {
   await shot('settings');
   await tap('Done');
   await wait(1000);
+  await tap('Back up or restore');
+  await wait(1000);
+  await tap('Copy the text');
+  check('the backup can be copied', (await text()).includes('Copied'));
+  adb('shell', 'input', 'keyevent', '4');
+  await wait(1000);
   await run(() => document.querySelector('[data-guide="tab-home"]').click());
   await wait(2500);
   await tap('Mon');

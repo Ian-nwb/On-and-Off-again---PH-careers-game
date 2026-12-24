@@ -5,6 +5,7 @@ import { go, toast, useApp } from '../../game/store';
 import { COURSES } from '../../school';
 import { STORIES, storyDone } from '../../school/interview';
 import { Key } from '../bits';
+import { copyText } from '../copy';
 import { Icon } from '../icons';
 import { Dial } from './You';
 
@@ -76,12 +77,8 @@ export function Ready() {
   ];
   const copy = async () => {
     sound.key();
-    try {
-      await navigator.clipboard.writeText(lines.map((l) => `- ${l}`).join('\n'));
-      toast('Copied', 'Paste it into your resume, and make it sound like you.', 'good');
-    } catch {
-      toast('Could not copy that', 'Hold your finger on the text and copy it by hand.', 'bad');
-    }
+    if (await copyText(lines.map((l) => `- ${l}`).join('\n'))) toast('Copied', 'Paste it into your resume, and make it sound like you.', 'good');
+    else toast('Could not copy that', 'Hold your finger on the text and copy it by hand.', 'bad');
   };
 
   return (
