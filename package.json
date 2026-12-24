@@ -1,6 +1,6 @@
 {
   "name": "off-and-on-again",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A mobile-first IT help desk simulator. No account needed.",
   "scripts": {

@@ -2525,6 +2525,27 @@ h3 {
 
 /* ------------------------------------------------------------------ pages */
 
+/* The last line of defence. See Crash.tsx. */
+.crash {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: calc(var(--safe-t) + 1.5rem) 1.5rem calc(var(--safe-b) + 1.5rem);
+  background: var(--mist);
+  color: var(--ink);
+}
+.crash h1 {
+  font: 400 2.25rem/1.05 var(--display);
+}
+.crash small {
+  color: var(--ink-2);
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
 .page {
   background: var(--mist);
 }

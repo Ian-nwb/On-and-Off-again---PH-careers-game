@@ -12,7 +12,10 @@ export function Log({ ticket }: { ticket: Ticket }) {
   const end = useRef<HTMLDivElement>(null);
   const def = ticketById(ticket.id);
   const close = () => (sound.key(), set({ sheet: null }));
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), []);
+  // The braces matter: scrolling returns a promise since Chrome 150, and React would call it as a cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, []);
   return (
     <SheetFrame title="Conversation" onClose={close} tall>
       <h2>Conversation</h2>
