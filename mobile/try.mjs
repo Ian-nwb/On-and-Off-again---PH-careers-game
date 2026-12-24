@@ -45,11 +45,16 @@ async function connect() {
     await wait(1500);
   }
   if (!socket) throw new Error('The page did not open');
+  // Capacitor tries this once before there is a page, complains, and then does it again.
+  const early = (line) => /Error injecting safe area CSS/.test(line);
   socket.onmessage = ({ data }) => {
     const m = JSON.parse(data);
     if (m.id) return open.get(m.id)?.(m);
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
-    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
+      const line = m.params.args.map((a) => a.value ?? a.description).join(' ');
+      if (!early(line)) errors.push(line);
+    }
   };
   await send('Runtime.enable');
   await send('Page.enable');
@@ -98,24 +103,29 @@ async function calibrate() {
   console.log(`The page is ${w} by ${h}, ${dpr} pixels each, and begins at ${from.x.toFixed(1)}, ${from.y.toFixed(1)}`);
 }
 /** A real touch, through Android. */
-async function touch(x, y) {
-  adb('shell', 'input', 'tap', String(Math.round((x + from.x) * from.dpr)), String(Math.round((y + from.y) * from.dpr)));
+async function touch(x, y, ms = 0) {
+  const at = [String(Math.round((x + from.x) * from.dpr)), String(Math.round((y + from.y) * from.dpr))];
+  if (ms) adb('shell', 'input', 'swipe', ...at, ...at, String(ms));
+  else adb('shell', 'input', 'tap', ...at);
 }
 async function tap(text, scope = 'button, [role=button], a') {
   const at = await until(
     `find "${text}"`,
-    (text, scope) => {
+    async (text, scope) => {
       const all = [...document.querySelectorAll(scope)].filter((e) => !e.disabled && !e.closest('[inert]') && e.getClientRects().length);
       const el = all.find((e) => (e.getAttribute('aria-label') ?? e.textContent).trim() === text) ?? all.find((e) => (e.getAttribute('aria-label') ?? '').startsWith(text) || e.textContent.trim().startsWith(text)) ?? all.find((e) => e.textContent.includes(text));
       if (!el) return null;
       el.scrollIntoView({ block: 'center' });
+      // Nobody hits a button that is still flying in.
+      const before = el.getBoundingClientRect();
+      await new Promise((r) => setTimeout(r, 150));
       const r = el.getBoundingClientRect();
+      if (Math.hypot(r.x - before.x, r.y - before.y) > 1) return null;
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     },
     text,
     scope,
   );
-  await wait(120);
   await touch(at.x, at.y);
   await wait(700);
 }
@@ -154,6 +164,7 @@ try {
   check('3D works', await run(() => document.documentElement.dataset.flat !== 'true'));
   check('no internet needed', await run(() => performance.getEntriesByType('resource').every((r) => r.name.startsWith(location.origin) || r.name.startsWith('blob:') || r.name.startsWith('data:'))));
   await calibrate();
+  console.log(await run(() => ['top', 'bottom'].map((s) => `${s} ${getComputedStyle(document.documentElement).getPropertyValue(`--safe-area-inset-${s}`) || 'none'}`).join(', ')), 'kept free');
   await shot('hung');
   await tap('Turn it off');
   await wait(1500);
@@ -199,8 +210,14 @@ try {
   await shot('lesson');
   await tap('Leave the lesson');
   await wait(800);
-  await run(() => document.querySelector('[data-guide="tab-learn"]').click());
-  await wait(1200);
+  // A slow thumb, almost a second on the button. That has to count, and must not offer to copy the word.
+  const learn = await run(() => {
+    const r = document.querySelector('[data-guide="tab-learn"]').getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  await touch(learn.x, learn.y, 900);
+  await wait(1500);
+  check('holding a button is a tap', await run(() => !!document.querySelector('main.learn') && !String(getSelection())));
   await shot('learn');
 
   // The practice PC, typed with the real keyboard.

@@ -59,6 +59,12 @@ body {
   color: var(--ink);
   font: 450 1rem/1.45 var(--text);
   -webkit-text-size-adjust: 100%;
+  /* Holding a button should not offer to copy it. */
+  user-select: none;
+}
+input,
+textarea {
+  user-select: text;
 }
 h1,
 h2,

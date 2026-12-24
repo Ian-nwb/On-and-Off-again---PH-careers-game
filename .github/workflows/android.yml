@@ -124,6 +124,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Phones to choose from
+        run: |
+          sdk=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)
+          "$sdk" --list 2> /dev/null | grep -oE "system-images;android-3[5-9][^ ]*x86_64" | sort -u
+
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
