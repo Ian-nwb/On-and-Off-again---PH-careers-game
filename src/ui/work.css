@@ -276,6 +276,8 @@
 }
 .program {
   display: grid;
+  /* Nothing in here may push the page wider, however big the text is. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 .program.center {
@@ -826,6 +828,7 @@ details[open] > summary > svg:last-child {
 
 .number-ask {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.55rem;
   padding: 0.8rem 0.95rem 0.9rem;
   border-radius: 14px;
@@ -906,7 +909,18 @@ details[open] > summary > svg:last-child {
 }
 .hunt-lines {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+}
+.hunt-lines button {
+  overflow-wrap: anywhere;
+}
+/* Code keeps its steps to the right, and breaks where it has to. */
+.hunt-lines.mono button {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
 }
 .hunt-lines button {
   padding: 0.6rem 0.85rem;
@@ -1245,6 +1259,7 @@ details[open] > summary > svg:last-child {
 
 .term-box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   margin-inline: -0.9rem;
   padding-bottom: 0.6rem;

@@ -449,7 +449,7 @@ export function Hunt({ job, onDone, calm }: ProgramProps<'hunt'>) {
         </div>
       )}
       {job.lines && (
-        <ol className="hunt-lines">
+        <ol className={`hunt-lines${job.lines.some((l) => /[;{}]\s*$|^\s*<\w/.test(l)) ? ' mono' : ''}`}>
           {job.lines.map((l, i) => (
             <li key={i}>{cell(String(i), l)}</li>
           ))}
