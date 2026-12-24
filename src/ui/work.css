@@ -359,7 +359,7 @@ details[open] > summary > svg:last-child {
 }
 .house-rules .points,
 .file > .points,
-.file > dl {
+.file > dl:not(.s-note) {
   padding: 0 0.95rem 0.8rem;
 }
 .small-rules {
@@ -1100,8 +1100,16 @@ details[open] > summary > svg:last-child {
   border-radius: 13px;
   background: var(--paper);
 }
-.file > *:not(summary, dl, .points) {
+.file > *:not(summary, dl, .points),
+.file > .s-note {
   margin: 0 0.8rem 0.9rem;
+}
+.file > .s-note {
+  box-shadow: none;
+}
+.file .s-term pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .confirm-fix {
   display: grid;

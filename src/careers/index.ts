@@ -16,6 +16,7 @@ const PACKS: Partial<Record<CareerId, () => Promise<{ pack: Pack }>>> = {
   webdev: () => import('./webdev'),
   qa: () => import('./qa'),
   network: () => import('./network'),
+  security: () => import('./security'),
 };
 
 const loaded = new Map<CareerId, { pack: Pack; school: School }>();

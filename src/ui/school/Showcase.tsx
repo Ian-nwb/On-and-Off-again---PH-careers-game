@@ -27,8 +27,8 @@ export function Showcase({ show }: { show: Show }) {
           <table>
             <thead>
               <tr>
-                {show.head.map((h) => (
-                  <th key={h}>{h}</th>
+                {show.head.map((h, i) => (
+                  <th key={i}>{h}</th>
                 ))}
               </tr>
             </thead>
