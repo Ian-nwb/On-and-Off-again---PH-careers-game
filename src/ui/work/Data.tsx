@@ -289,7 +289,7 @@ export function Logs({ job, onDone }: ProgramProps<'logs'>) {
       {said && <p className={`landed${log[at]?.tries ? ' no' : ' ok'}`}>{said}</p>}
       <div className="search log-search">
         <Icon name="search" size={20} />
-        <input ref={input} className="mono" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="user=maria result=fail" aria-label="Search the logs" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} />
+        <input ref={input} className="mono" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`${job.fields[0]}=${String(job.rows[0]?.[job.fields[0]!] ?? '').split(' ')[0]}`} aria-label="Search the logs" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} />
         {query && (
           <button type="button" aria-label="Clear" onClick={() => (tapSound(), setQuery(''))}>
             <Icon name="close" size={18} />

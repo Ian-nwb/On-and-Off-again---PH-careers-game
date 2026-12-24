@@ -161,7 +161,7 @@ export function Inbox({ job, onDone, calm }: ProgramProps<'inbox'>) {
         </ul>
       </details>
       <p className="quiet">
-        Mail {Math.min(at + (said ? 0 : 1), job.mails.length)} of {job.mails.length}
+        {Math.min(at + (said ? 0 : 1), job.mails.length)} of {job.mails.length}
       </p>
       {shown && (
         <article className="mail-paper one" key={shown.subject}>

@@ -83,6 +83,52 @@ export const decks: Deck[] = [
       { show: 'KPI', right: 'Key performance indicator', why: 'Any number that hangs on the wall.' },
     ],
   },
+  {
+    id: 'plan',
+    name: 'Insurance, translated',
+    line: 'For the team by the window',
+    ask: 'What is it?',
+    cards: [
+      { show: 'Premium', right: 'What you pay every month', why: 'Sick or not.' },
+      { show: 'Deductible', right: 'What you pay each year before the plan does', why: 'Counts once a year.' },
+      { show: 'Copay', right: 'A fixed amount for each visit', why: 'Right at the counter.' },
+      { show: 'Coinsurance', right: 'Your part in percent', why: 'After the deductible.' },
+      { show: 'Out-of-pocket maximum', right: 'The most that you pay in one year', why: 'After that the plan pays what is covered.' },
+      { show: 'EOB', right: 'A letter that explains a claim', why: 'It is not a bill.' },
+      { show: 'Prior authorization', right: 'Permission before an expensive treatment', why: 'The doctor asks for it.' },
+      { show: 'Provider', right: 'Doctor, clinic, lab, pharmacy', why: 'Everybody who treats.' },
+      { show: 'Member', right: 'The person who is insured', why: 'With a card and a member ID.' },
+      { show: 'NPI', right: 'The ten-digit number of a provider', why: 'For life.' },
+      { show: 'PCP', right: 'The family doctor', why: 'Primary care provider.' },
+      { show: 'Referral', right: 'The letter to a specialist', why: 'In an HMO you usually need it.' },
+      { show: 'PHI', right: 'Health data that belongs to a person', why: 'Health plus person.' },
+      { show: 'Appeal', right: 'Asking for a decision to be checked again', why: 'Usually within 180 days.' },
+      { show: 'Medicare', right: 'For people over 65, from the government', why: 'Care for the old.' },
+      { show: 'Medicaid', right: 'For people with a low income', why: 'Aid for the poor.' },
+    ],
+  },
+  {
+    id: 'post',
+    name: 'Three buttons',
+    line: 'Behind the frosted glass',
+    ask: 'What do you do with it?',
+    fixed: ['Leave', 'Remove', 'Escalate'],
+    cards: [
+      { show: '"Worst halo-halo in town"', right: 'Leave', why: 'An opinion, even if it hurts.' },
+      { show: '"Send 300 and your loan is approved"', right: 'Remove', why: 'Whoever lends does not ask first.' },
+      { show: '"There is smoke, and I hear somebody screaming"', right: 'Escalate', why: 'Somebody needs help now.' },
+      { show: 'A drawing of the mayor as a crocodile', right: 'Leave', why: 'Satire.' },
+      { show: 'The home address of an ex-boyfriend', right: 'Remove', why: 'Private data.' },
+      { show: '"Tomorrow after class he will see what he gets"', right: 'Escalate', why: 'Announced harm.' },
+      { show: '"WARNING, this lottery is fake"', right: 'Leave', why: 'It warns.' },
+      { show: 'The fake lottery', right: 'Remove', why: 'It is what the other one warned about.' },
+      { show: '"Throw your pills away, drink my tea"', right: 'Remove', why: 'A dangerous tip.' },
+      { show: '"You are so dead, you ate my lumpia"', right: 'Leave', why: 'Among brothers.' },
+      { show: 'Photo of somebody\'s ID, "this is the thief"', right: 'Remove', why: 'For thieves there is the police.' },
+      { show: '"He is standing at my door again"', right: 'Escalate', why: 'Right now, not after lunch.' },
+      { show: 'You really do not know', right: 'Escalate', why: 'Never guess.' },
+    ],
+  },
 ];
 
 export const twists: Twist[] = [
@@ -110,6 +156,8 @@ export const cheats: CheatSheet[] = [
   { title: 'Never, ever', line: 'Things that end careers', rows: [['Card data', 'Not in notes, chat, mail or on paper'], ['Hints', 'Never say which detail was right or wrong'], ['Curiosity', 'Never open an account without a case'], ['Selling data', 'It is a crime, and it is always found out'], ['Hanging up', 'Only after clear warnings']] },
   { title: 'Alphabet', line: 'For names on a bad line', rows: [['A to F', 'Alfa, Bravo, Charlie, Delta, Echo, Foxtrot'], ['G to L', 'Golf, Hotel, India, Juliett, Kilo, Lima'], ['M to R', 'Mike, November, Oscar, Papa, Quebec, Romeo'], ['S to Z', 'Sierra, Tango, Uniform, Victor, Whiskey, X-ray, Yankee, Zulu']] },
   { title: 'What time is it there?', line: 'When it is 10 PM in Manila', rows: [['New York, Ohio', '9 AM in winter, 10 AM in summer'], ['Chicago', '8 AM in winter, 9 AM in summer'], ['Los Angeles', '6 AM in winter, 7 AM in summer'], ['London', '2 PM in winter, 3 PM in summer'], ['Sydney', 'Midnight, or 1 AM during their summer. The next day already']] },
+  { title: 'Who pays what?', line: 'US health insurance', rows: [['Premium', 'every month'], ['Deductible', 'first this, once a year'], ['Copay', 'fixed, per visit'], ['Coinsurance', 'percent of the rest'], ['Maximum', 'after that nothing more'], ['EOB', 'explains, is not a bill'], ['Denied', 'reason, who does what, appeal in 180 days'], ['Pain in the chest', '911 first, paper later']] },
+  { title: 'A reported post', line: 'Leave, remove, escalate', rows: [['1', 'What exactly is there?'], ['2', 'Which rule, by name?'], ['3', 'What stands around it?'], ['4', 'News, satire, a warning? Then leave it'], ['Danger', 'escalate, at once'], ['Fakes', 'look for the whole nest'], ['You', 'breaks, talking, a clear end of the day']] },
 ];
 
 export const questions: PackQuestion[] = [
@@ -122,5 +170,8 @@ export const questions: PackQuestion[] = [
   { id: 'cc:accent', q: 'What if a customer does not want to talk to somebody in the Philippines?', hits: ['You do not take it personally', 'Offer help once more, quickly and well', 'Follow the rule of the company if they insist'], topic: 'tickets' },
   { id: 'cc:team', q: 'Your seat neighbour takes a photo of the screen. What do you do?', hits: ['Say something at once', 'Tell the team leader or security', 'Customer data comes before being friends'], topic: 'tickets' },
   { id: 'cc:sell', q: 'Are you comfortable with offering products?', hits: ['Yes, if it fits what the customer told you', 'An example: a bigger plan for a full house', 'You name the full price'], topic: 'tech' },
+  { id: 'cc:hipaa', q: 'What is HIPAA, and what does it change about a call?', hits: ['US law for health data', 'Check who it is, then only say as much as necessary', 'Relatives only with permission'], topic: 'tech' },
+  { id: 'cc:letter', q: 'A member is angry because of a letter with "denied" on it. How do you begin?', hits: ['First the person, then the reason in simple words', 'Who has to do what now', 'The ways that are open: correction, doctor to doctor, appeal'], topic: 'tickets' },
+  { id: 'cc:posts', q: 'Many people have reported a post, but it breaks no rule. What do you do?', hits: ['Leave it, the number of reports is not a rule', 'Check the context once more', 'Escalate if you are not sure'], topic: 'tickets' },
   { id: 'cc:learn', q: 'What did you do to get ready for this job?', hits: ['Practice calls, also difficult ones', 'Spelling alphabet, typing, listening', 'You can name one thing you got better at'], topic: 'you' },
 ];
