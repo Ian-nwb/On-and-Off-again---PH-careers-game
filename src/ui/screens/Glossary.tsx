@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { go } from '../../game/store';
-import { LESSONS } from '../../school';
+import { GLOSSARY } from '../../school/words';
 import { Icon } from '../icons';
 
-const WORDS = [...new Map(LESSONS.flatMap((l) => l.steps.flatMap((s) => (s.t === 'words' ? s.words.map(([word, meaning]) => [word.toLowerCase(), { word, meaning, lesson: l }] as const) : []))))].map(([, w]) => w).sort((a, b) => a.word.localeCompare(b.word));
+const WORDS = GLOSSARY;
 
 /** Every word from every lesson, for the moment somebody says one in a meeting. */
 export function Glossary() {

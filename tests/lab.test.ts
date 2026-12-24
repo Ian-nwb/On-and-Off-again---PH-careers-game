@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FAULTS, startFault } from '../src/lab/faults';
 import { newMachine } from '../src/lab/machine';
 import { MISSIONS, type Goal, missionById, sameAnswer, startMission } from '../src/lab/missions';
 import { CMDLETS } from '../src/lab/ps';
@@ -172,5 +173,38 @@ describe('the console', () => {
   it('explains every cmdlet it knows', () => {
     const ps = { ...newMachine(), ps: true };
     for (const k of Object.keys(CMDLETS)) expect(run(ps, `Get-Help ${k}`).out.join('\n'), k).toContain('WHAT IT DOES');
+  });
+});
+
+describe('sabotage', () => {
+  const FIXES: Record<string, string[]> = {
+    spooler: ['net start spooler'],
+    address: ['ipconfig /renew'],
+    oldname: ['ipconfig /flushdns'],
+    hostsfile: ['ren C:\\Windows\\System32\\drivers\\etc\\hosts hosts.old'],
+    stuck: ['net stop spooler', 'del C:\\Windows\\System32\\spool\\PRINTERS\\*', 'net start spooler'],
+    hot: ['taskkill /im freecoupons.exe /f'],
+    nospace: ['del C:\\Users\\you\\Downloads\\offsite-video-RAW.mov'],
+    holes: ['DISM /Online /Cleanup-Image /RestoreHealth', 'sfc /scannow'],
+    lockedout: ['powershell', 'Unlock-ADAccount rcruz'],
+    sales: ['net use F: \\\\files01\\sales'],
+    find: ['powershell', 'Start-Service WSearch'],
+    rule: ['gpupdate /force'],
+  };
+  it.each(FAULTS.map((f) => [f.id, f] as const))('%s is broken, and can be repaired', (id, f) => {
+    let m = startFault(id);
+    expect(f.fixed(m)).toBe(false);
+    const lines = FIXES[id]!;
+    lines.forEach((l, i) => {
+      m = run(m, l).machine;
+      if (i < lines.length - 1) expect(f.fixed(m), l).toBe(false);
+    });
+    expect(f.fixed(m)).toBe(true);
+    // The last hint gives it away on purpose, so it has to be right.
+    expect(f.hints.at(-1)).toContain(lines.at(-1)!.replace('net start spooler', 'net start spooler'));
+  });
+  it('knows what a restart can do, and what not', () => {
+    const helped = FAULTS.filter((f) => f.fixed(run(startFault(f.id), 'shutdown /r /t 0').machine)).map((f) => f.id);
+    expect(helped).toEqual(['spooler', 'address', 'oldname', 'hot']);
   });
 });

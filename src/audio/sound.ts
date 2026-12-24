@@ -185,6 +185,12 @@ class Sound {
     this.tone(f * 2, this.now, 0.055, { type: 'triangle', gain: 0.11, to: f * 1.8 });
   }
 
+  /** Step n of a scale that only knows one direction. */
+  note(n: number) {
+    const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+    this.tone(523.25 * 2 ** (scale[Math.max(0, Math.min(n, scale.length - 1))]! / 12), this.now, 0.13, { type: 'triangle', gain: 0.15 });
+  }
+
   /* ------------------------------------------------------------- music */
 
   /** Hold music, more or less. It gets faster as the queue gets longer. */

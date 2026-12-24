@@ -5,7 +5,9 @@ import { Stage } from './Stage';
 import { Tabs } from './Tabs';
 import { useBack } from './back';
 import { coach } from './coach';
+import { Build } from './screens/Build';
 import { Cards } from './screens/Cards';
+import { Console } from './screens/Console';
 import { Contract } from './screens/Contract';
 import { Glossary } from './screens/Glossary';
 import { Home } from './screens/Home';
@@ -13,6 +15,7 @@ import { Interview } from './screens/Interview';
 import { Lab } from './screens/Lab';
 import { Course, Learn } from './screens/Learn';
 import { Lesson } from './screens/Lesson';
+import { Play } from './screens/Play';
 import { Queue } from './screens/Queue';
 import { Review } from './screens/Review';
 import { Runbook } from './screens/Runbook';
@@ -55,6 +58,9 @@ export function Game() {
         {screen === 'cards' && <Cards />}
         {screen === 'glossary' && <Glossary />}
         {screen === 'lab' && <Lab />}
+        {screen === 'console' && <Console key={param} />}
+        {screen === 'build' && <Build />}
+        {screen === 'game' && <Play key={param} />}
         {screen === 'you' && <You />}
         {screen === 'shift' && shift && (active ? <Workspace shift={shift} ticket={active} /> : <Queue shift={shift} />)}
         {screen === 'review' && app.summary && <Review summary={app.summary} />}

@@ -51,6 +51,8 @@ export function listDir(m: Machine, typed: string, opt: { all?: boolean; bare?: 
     const names = Object.keys(d.items).filter((k) => glob(pattern).test(k));
     if (names.length || !opt.deep) {
       if (!opt.bare) out.push(` Directory of ${show(at)}`, '');
+      // Narrow, because phones are. Only very big files get more room.
+      const big = names.some((k) => sizeOf(d.items[k]!) > 999_999_999 && d.items[k]!.kind === 'file');
       let files = 0;
       let size = 0;
       for (const k of names) {
@@ -59,15 +61,15 @@ export function listDir(m: Machine, typed: string, opt: { all?: boolean; bare?: 
           files++;
           size += x.size;
         }
-        out.push(opt.bare ? (opt.deep ? show([...at, k]) : k) : `${x.date}  ${x.kind === 'dir' ? '  <DIR>        ' : n(x.size).padStart(14)}  ${k}`);
+        out.push(opt.bare ? (opt.deep ? show([...at, k]) : k) : `${x.date} ${(x.kind === 'dir' ? '<DIR>' : n(x.size)).padStart(big ? 16 : 11)} ${k}`);
       }
       total += size;
-      if (!opt.bare) out.push(`${String(files).padStart(8)} File(s) ${n(size).padStart(13)} bytes`, '');
+      if (!opt.bare) out.push(`${String(files).padStart(6)} File(s) ${n(size).padStart(12)} bytes`, '');
     }
     if (opt.deep) for (const [k, x] of Object.entries(d.items)) if (x.kind === 'dir' && !x.secret) one(x, [...at, k]);
   };
   one(node, spelled(m, path));
-  if (!opt.bare) out.push(opt.deep ? `  Total: ${n(total)} bytes` : `         ${n(m.free)} bytes free`);
+  if (!opt.bare) out.push(opt.deep ? `  Total: ${n(total)} bytes` : `       ${n(m.free)} bytes free`);
   return out.length ? out : ['File Not Found'];
 }
 
@@ -641,7 +643,10 @@ export function classic(m: Machine, line: string, input: string[] | null): strin
       m.cache = {};
       m.cwd = ['Users', m.user];
       m.ps = false;
-      for (const s of ['Spooler', 'Dhcp', 'Dnscache', 'Tracker'] as const) if (!m.services[s]!.running) setService(m, s, true);
+      // What a restart really does: programs that hang are gone, services come back, and the PC asks for an address again.
+      m.procs = m.procs.filter((x) => !x.hangs);
+      for (const s of ['Spooler', 'Dhcp', 'Dnscache', 'Tracker', 'W32Time'] as const) if (!m.services[s]!.running) setService(m, s, true);
+      if (m.nic.apipa) ipconfig(m, 'renew');
       return ['The PC restarts. It is back after a minute.'];
     case 'powercfg':
       return ['Battery life report saved to file path C:\\Users\\you\\battery-report.html.'];

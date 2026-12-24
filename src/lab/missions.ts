@@ -33,7 +33,7 @@ export const MISSIONS: Mission[] = [
     id: 'walk',
     title: 'Look around',
     level: 1,
-    story: 'Your first time in here. Nothing can break, and if it does, I press a button. Mags hid a note for you somewhere in your documents.',
+    story: 'Your first time in here. Nothing can break, and if it does, one button puts it all back. Mags hid a note for you somewhere in your documents.',
     goals: [
       { text: 'List what is in the folder you are in', done: typed(/^(dir|ls|get-childitem)\b/i), hint: 'dir' },
       { text: 'Go into Documents', done: (m, t) => m.cwd.map((x) => x.toLowerCase()).includes('documents') || t.some((x) => /^cd\s+.*documents/i.test(x)), hint: 'cd Documents' },

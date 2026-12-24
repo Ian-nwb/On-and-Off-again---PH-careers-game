@@ -48,12 +48,14 @@ function peopleOf(s: Shift | null): Partial<Record<PersonId, PersonView>> {
 
 const CLASS: Screen[] = ['course', 'lesson', 'test', 'cards', 'glossary', 'runbook', 'interview'];
 const DEN: Screen[] = ['you', 'stickers', 'ready', 'shop'];
+const LAB: Screen[] = ['lab', 'console', 'build', 'game'];
 
 function viewOf(a: AppState): View {
   if (a.screen === 'title') return { kind: a.power === 'on' ? 'hello' : 'title' };
   if (a.screen === 'learn' || a.screen === 'course') return { kind: 'class', frame: 'hub' };
   if (CLASS.includes(a.screen)) return { kind: 'class', frame: 'lesson' };
   if (DEN.includes(a.screen)) return { kind: 'den', close: a.screen === 'shop' };
+  if (LAB.includes(a.screen)) return { kind: 'pc' };
   if (a.screen === 'review' || a.screen === 'contract') return { kind: 'review' };
   if (a.screen !== 'shift') return { kind: 'home' };
   const t = activeTicket(a.shift);
@@ -94,6 +96,7 @@ export function Stage() {
           },
           pickPort: (port) => set({ bench: { ...getState().bench, port } }),
           pickCable: (cable) => set({ bench: { cable, port: null } }),
+          pickPc: (hit) => stage.onPc?.(hit),
           sky: (hex, dark) => {
             root.style.setProperty('--sky', hex);
             root.dataset.sky = dark ? 'dark' : 'light';
@@ -112,7 +115,7 @@ export function Stage() {
       fit();
       if (getState().screen === 'title') world.freeze(true);
       world.start();
-      const visibility = () => (document.hidden ? world.stop() : world.start());
+      const visibility = () => (document.hidden || ['console', 'game'].includes(getState().screen) ? world.stop() : world.start());
       window.addEventListener('resize', fit);
       document.addEventListener('visibilitychange', visibility);
       cleanup = () => {
@@ -140,6 +143,9 @@ export function Stage() {
     const floor = down ? PEOPLE[ticketById(down.id).who].floor : null;
     world.setOutage(down && floor && floor !== 'remote' ? { floor, storm: down.world.flags.storm === true } : null);
     world.setPresents(RANKS.indexOf(rankAt(careerPoints(app.progress))));
+    // These two fill the whole screen, so there is nothing to draw behind them.
+    if (app.screen === 'console' || app.screen === 'game') world.stop();
+    else if (!document.hidden) world.start();
     const t = activeTicket(s);
     world.setBench(t?.world.bench ?? null);
     world.highlightCable(app.bench.cable);
