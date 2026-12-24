@@ -10,15 +10,21 @@ import { setBars } from './bars';
 import { coach } from './coach';
 import { plan } from './remind';
 import { Build } from './screens/Build';
+import { CareerLab } from './screens/CareerLab';
+import { Careers } from './screens/Careers';
 import { Cards } from './screens/Cards';
+import { Cheats } from './screens/Cheats';
 import { Console } from './screens/Console';
 import { Contract } from './screens/Contract';
+import { DayEnd } from './screens/DayEnd';
 import { Glossary } from './screens/Glossary';
 import { Home } from './screens/Home';
 import { Interview } from './screens/Interview';
+import { JobScreen } from './screens/Job';
 import { Lab } from './screens/Lab';
 import { Course, Learn } from './screens/Learn';
 import { Lesson } from './screens/Lesson';
+import { Offer } from './screens/Offer';
 import { Play } from './screens/Play';
 import { Queue } from './screens/Queue';
 import { Ready } from './screens/Ready';
@@ -26,8 +32,11 @@ import { Review } from './screens/Review';
 import { Runbook } from './screens/Runbook';
 import { Shop } from './screens/Shop';
 import { Stickers } from './screens/Stickers';
+import { Tesda } from './screens/Tesda';
 import { Test } from './screens/Test';
+import { TimeCard } from './screens/TimeCard';
 import { Title } from './screens/Title';
+import { Work } from './screens/Work';
 import { Workspace } from './screens/Workspace';
 import { You } from './screens/You';
 import { Backup } from './sheets/Backup';
@@ -61,10 +70,10 @@ export function Game() {
   const about = sheet && 'id' in sheet ? shift?.tickets.find((t) => t.id === sheet.id) : null;
   const tip = sheet?.kind === 'ticket' ? coach(app) : null;
   const tabs = WITH_TABS.includes(screen);
-  const clock = shift?.clock;
+  const clock = shift?.clock ?? app.day?.run.clock;
   useEffect(() => {
-    const full = screen === 'console' || (screen === 'game' && param !== 'crimp' && param !== 'words');
-    const night = ['home', 'shift', 'you'].includes(screen) && document.documentElement.dataset.sky === 'dark';
+    const full = screen === 'console' || (screen === 'game' && param !== 'crimp' && param !== 'words' && !param?.includes(':'));
+    const night = ['home', 'shift', 'you', 'work', 'careers'].includes(screen) && document.documentElement.dataset.sky === 'dark';
     setBars(full || night, full || tabs);
   }, [screen, param, tabs, clock]);
 
@@ -73,14 +82,15 @@ export function Game() {
       <Stage />
       <div className={`ui${sheet?.kind === 'slip' ? ' gone' : ''}`} inert={!!sheet}>
         {screen === 'title' && <Title />}
-        {screen === 'home' && <Home />}
+        {screen === 'careers' && <Careers />}
+        {screen === 'home' && (app.pack ? <TimeCard /> : <Home />)}
         {screen === 'learn' && <Learn />}
         {screen === 'course' && <Course />}
         {screen === 'lesson' && <Lesson key={param} />}
         {screen === 'test' && <Test key={param} />}
         {screen === 'cards' && <Cards />}
         {screen === 'glossary' && <Glossary />}
-        {screen === 'lab' && <Lab />}
+        {screen === 'lab' && (app.pack ? <CareerLab /> : <Lab />)}
         {screen === 'console' && <Console key={param} />}
         {screen === 'build' && <Build />}
         {screen === 'game' && <Play key={param} />}
@@ -92,6 +102,12 @@ export function Game() {
         {screen === 'review' && app.summary && <Review summary={app.summary} />}
         {screen === 'contract' && <Contract />}
         {screen === 'runbook' && <Runbook />}
+        {screen === 'tesda' && <Tesda />}
+        {screen === 'cheats' && <Cheats />}
+        {screen === 'work' && <Work />}
+        {screen === 'job' && <JobScreen />}
+        {screen === 'dayend' && app.dayEnd && <DayEnd sum={app.dayEnd} />}
+        {screen === 'offer' && <Offer />}
         {screen === 'interview' && <Interview />}
       </div>
       {tabs && <Tabs />}

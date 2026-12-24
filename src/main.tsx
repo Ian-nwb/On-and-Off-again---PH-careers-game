@@ -4,6 +4,7 @@ import { Game } from './ui/Game';
 import { steadyTaps } from './ui/press';
 import './ui/styles.css';
 import './ui/school.css';
+import './ui/work.css';
 
 steadyTaps();
 createRoot(document.getElementById('root')!).render(

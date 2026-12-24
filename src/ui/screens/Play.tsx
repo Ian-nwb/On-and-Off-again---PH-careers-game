@@ -1,9 +1,10 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { sound } from '../../audio/sound';
 import { go, useApp } from '../../game/store';
 import { PORTS, RUSH, dealPair } from '../../games/data';
 import { GAMES } from '../../games';
-import { GLOSSARY } from '../../school/words';
+import type { Deck } from '../../careers/types';
+import { glossary } from '../../school/words';
 import { Icon } from '../icons';
 import { ALL_PLUGS, Plug, plugName } from '../school/Plug';
 import { Crimp } from '../games/Crimp';
@@ -37,10 +38,43 @@ function useDeck<T>(all: readonly T[]) {
 }
 
 /** Words whose explanation does not give them away. */
-const WORDS = GLOSSARY.filter((w) => w.word.length < 22 && w.meaning.length < 150 && !w.meaning.toLowerCase().includes(w.word.toLowerCase().replace(/s$/, '').split(/[ (]/)[0]!));
+const wordsOf = () => glossary().filter((w) => w.word.length < 22 && w.meaning.length < 150 && !w.meaning.toLowerCase().includes(w.word.toLowerCase().replace(/s$/, '').split(/[ (]/)[0]!));
 
 export function Play() {
+  const { param, pack } = useApp();
+  const deck = pack && param?.startsWith(`${pack.id}:`) ? pack.decks.find((d) => `${pack.id}:${d.id}` === param) : undefined;
+  if (deck) return <DeckGame id={param!} deck={deck} />;
+  return <House />;
+}
+
+/** One minute with the cards of a career. */
+function DeckGame({ id, deck }: { id: string; deck: Deck }) {
+  const card = useDeck(deck.cards);
+  const pool = useMemo(() => deck.cards.map((c) => c.right), [deck]);
+  const deal = (): Card => {
+    const c = card();
+    const show = <p className={`meaning${deck.mono ? ' mono' : ''}`}>{c.show}</p>;
+    if (deck.fixed) return { title: c.show, show, options: deck.fixed, right: deck.fixed.indexOf(c.right), why: c.why };
+    return { title: c.show, show, ...options(c.right, c.others ?? pool, c.others ? c.others.length + 1 : 4), why: c.why };
+  };
+  return (
+    <main className="play g-deck">
+      <header className="page-top">
+        <button type="button" className="round" aria-label="Back to the lab" onClick={() => (sound.key(), go('lab'))}>
+          <Icon name="close" />
+        </button>
+        <h1>{deck.name}</h1>
+      </header>
+      <div className="play-room">
+        <Sprint id={id} ask={deck.ask} deal={deal} fixed={!!deck.fixed} wide={!deck.fixed} />
+      </div>
+    </main>
+  );
+}
+
+function House() {
   const { param } = useApp();
+  const WORDS = useMemo(wordsOf, []);
   const info = GAMES.find((g) => g.id === param);
   const port = useDeck(PORTS);
   const word = useDeck(WORDS);

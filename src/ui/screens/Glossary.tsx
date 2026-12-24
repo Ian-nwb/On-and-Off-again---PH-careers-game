@@ -1,20 +1,19 @@
 import { useMemo, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { go } from '../../game/store';
-import { GLOSSARY } from '../../school/words';
+import { glossary } from '../../school/words';
 import { Icon } from '../icons';
-
-const WORDS = GLOSSARY;
 
 /** Every word from every lesson, for the moment somebody says one in a meeting. */
 export function Glossary() {
   const [find, setFind] = useState('');
+  const WORDS = glossary();
   const list = useMemo(() => {
     const f = find.trim().toLowerCase();
     if (!f) return WORDS;
     const starts = WORDS.filter((w) => w.word.toLowerCase().startsWith(f));
     return [...starts, ...WORDS.filter((w) => !starts.includes(w) && (w.word.toLowerCase().includes(f) || w.meaning.toLowerCase().includes(f)))];
-  }, [find]);
+  }, [find, WORDS]);
   return (
     <main className="page">
       <header className="page-top">

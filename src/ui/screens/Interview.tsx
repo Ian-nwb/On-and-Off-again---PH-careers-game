@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { getState, go, setProgress, useApp } from '../../game/store';
-import { QUESTIONS, STAR, STORIES, TOPICS, type Topic, storyDone } from '../../school/interview';
+import { STAR, STORIES, type Topic, questionsOf, storyDone, topicsOf } from '../../school/interview';
 import { Key } from '../bits';
 import { useInnerBack } from '../back';
 import { Icon } from '../icons';
@@ -11,7 +11,8 @@ type Tab = 'cards' | 'stories';
 
 /** Say it out loud, turn the card, be honest. And write down your own stories. */
 export function Interview() {
-  const { progress, param } = useApp();
+  const { progress, param, pack } = useApp();
+  const QUESTIONS = questionsOf(pack);
   const [tab, setTab] = useState<Tab>(param === 'stories' ? 'stories' : 'cards');
   const known = QUESTIONS.filter((c) => progress.interview[c.id] === 'got').length;
   const written = STORIES.filter((s) => storyDone(progress.stories[s.id])).length;
@@ -38,7 +39,7 @@ export function Interview() {
 }
 
 function Cards() {
-  const { progress } = useApp();
+  const { progress, pack } = useApp();
   const [topic, setTopic] = useState<Topic | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [at, setAt] = useState(0);
@@ -47,9 +48,10 @@ function Cards() {
   const deck = useMemo(() => {
     const seen = getState().progress.interview;
     const weight = (id: string) => ({ again: 0, got: 2 })[seen[id] as 'again' | 'got'] ?? 1;
-    return QUESTIONS.filter((c) => !topic || c.topic === topic).sort((a, b) => weight(a.id) - weight(b.id));
+    return questionsOf(pack)
+      .filter((c) => !topic || c.topic === topic).sort((a, b) => weight(a.id) - weight(b.id));
     // The order stays the same until you choose another topic.
-  }, [topic]);
+  }, [topic, pack]);
   const c = deck[at % deck.length]!;
 
   const turn = (to: () => void) => {
@@ -73,7 +75,7 @@ function Cards() {
   return (
     <div className="page-body interview">
       <div className="topic-row">
-        {[{ id: null, name: 'All' }, ...TOPICS].map((t) => (
+        {[{ id: null, name: 'All' }, ...topicsOf(pack).filter((t) => questionsOf(pack).some((c) => c.topic === t.id))].map((t) => (
           <button key={t.name} type="button" aria-pressed={topic === t.id} onClick={() => (sound.key(), setTopic(t.id), setAt(0), setFlipped(false))}>
             {t.name}
           </button>

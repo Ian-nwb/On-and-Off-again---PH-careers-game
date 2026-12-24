@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { type Score, readiness, resumeLines, scores, verdict } from '../../game/ready';
 import { go, toast, useApp } from '../../game/store';
-import { COURSES } from '../../school';
+import { careerMeta } from '../../careers';
+import { offerDue } from '../../game/ladder';
+import { school } from '../../school';
+import { examId } from '../../school/exams';
 import { STORIES, storyDone } from '../../school/interview';
 import { Key } from '../bits';
 import { copyText } from '../copy';
@@ -45,7 +48,7 @@ function Row({ score, open, onOpen }: { score: Score; open: boolean; onOpen: () 
           </ul>
           {area.courses.map((id) => (
             <Key key={id} look="soft" wide icon="kb" onClick={() => (sound.key(), go('course', id))}>
-              {COURSES.find((c) => c.id === id)!.title}
+              {school().courses.find((c) => c.id === id)?.title}
             </Key>
           ))}
           <Key look="soft" wide icon="bench" onClick={() => (sound.key(), go(area.go.screen, area.go.param ?? null))}>
@@ -59,22 +62,33 @@ function Row({ score, open, onOpen }: { score: Score; open: boolean; onOpen: () 
 
 /** What a job ad would say about you today. */
 export function Ready() {
-  const { progress } = useApp();
+  const { progress, pack } = useApp();
   const [open, setOpen] = useState<string | null>(null);
-  const list = useMemo(() => scores(progress), [progress]);
+  const list = useMemo(() => scores(progress, pack), [progress, pack]);
   const percent = readiness(list);
-  const words = verdict(percent);
-  const lines = resumeLines(progress);
+  const words = verdict(percent, !pack);
+  const lines = resumeLines(progress, pack);
   const got = Object.values(progress.interview).filter((x) => x === 'got').length;
   const stories = STORIES.filter((s) => storyDone(progress.stories[s.id])).length;
   const causes = Object.values(progress.tickets).filter((t) => t.stars >= 3).length;
-  const before: { ok: boolean; text: string; tap: () => void }[] = [
-    { ok: causes >= 20, text: `Solve 20 different causes (${Math.min(20, causes)})`, tap: () => go('home') },
-    { ok: progress.builds.alone > 0, text: 'Build a PC from memory', tap: () => go('build', 'alone') },
-    { ok: !!progress.tests.final?.passed, text: 'Pass the full exam', tap: () => go('test', 'final') },
+  const good = pack ? pack.practice.flatMap((s) => s.jobs).filter((j) => (progress.jobs[j.id]?.stars ?? 0) >= 4).length : 0;
+  const talk = [
     { ok: got >= 25, text: `Know 25 interview answers (${Math.min(25, got)})`, tap: () => go('interview') },
     { ok: stories >= 4, text: `Write 4 stories of your own (${Math.min(4, stories)})`, tap: () => go('interview', 'stories') },
   ];
+  const before: { ok: boolean; text: string; tap: () => void }[] = pack
+    ? [
+        { ok: good >= 12, text: `Do 12 exercises with four stars (${Math.min(12, good)})`, tap: () => go('lab') },
+        { ok: !!progress.signed[pack.id] || offerDue(progress, pack.id), text: `Finish the trial week at ${careerMeta(pack.id).firm}`, tap: () => go('home') },
+        { ok: !!progress.tests[examId('final')]?.passed, text: 'Pass the full exam', tap: () => go('test', examId('final')) },
+        ...talk,
+      ]
+    : [
+    { ok: causes >= 20, text: `Solve 20 different causes (${Math.min(20, causes)})`, tap: () => go('home') },
+    { ok: progress.builds.alone > 0, text: 'Build a PC from memory', tap: () => go('build', 'alone') },
+    { ok: !!progress.tests.final?.passed, text: 'Pass the full exam', tap: () => go('test', 'final') },
+        ...talk,
+      ];
   const copy = async () => {
     sound.key();
     if (await copyText(lines.map((l) => `- ${l}`).join('\n'))) toast('Copied', 'Paste it into your resume, and make it sound like you.', 'good');
@@ -133,10 +147,10 @@ export function Ready() {
               </Key>
             </>
           ) : (
-            <p>After ten lessons, ten tickets or eight missions, sentences appear here that you can put into your resume.</p>
+            <p>{pack ? 'After ten lessons or fifteen jobs, sentences appear here that you can put into your resume.' : 'After ten lessons, ten tickets or eight missions, sentences appear here that you can put into your resume.'}</p>
           )}
         </section>
-        <p className="quiet">This number counts what you did in here. No game can promise you a job, but everything in it is what the ads ask for. Add something real as soon as you can: an old PC to take apart, a home lab, a neighbour with a printer.</p>
+        <p className="quiet">This number counts what you did in here. No game can promise you a job, but everything in it is what the ads ask for. {pack?.real ?? 'Add something real as soon as you can: an old PC to take apart, a home lab, a neighbour with a printer.'}</p>
       </div>
     </main>
   );

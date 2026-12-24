@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
+import { careerMeta } from '../careers';
+import { speakerOf } from '../careers/cast';
+import { isCareer } from '../careers/meta';
 import { RANKS, careerPoints, rankAt } from '../game/career';
 import { PEOPLE } from '../game/content/people';
 import { ticketById } from '../game/content/tickets';
 import type { PersonId, Shift, Ticket } from '../game/engine/types';
 import { stage } from '../game/stage';
 import { type AppState, type Screen, activeTicket, flip, getState, isOpen, openTicket, set, useApp } from '../game/store';
+import type { CenterId } from '../world/center';
 import type { FaceId } from '../world/people';
 import type { PersonView, View } from '../world/world';
 import { insets } from './bars';
@@ -47,7 +51,7 @@ function peopleOf(s: Shift | null): Partial<Record<PersonId, PersonView>> {
   return out;
 }
 
-const CLASS: Screen[] = ['course', 'lesson', 'test', 'cards', 'glossary', 'runbook', 'interview'];
+const CLASS: Screen[] = ['course', 'lesson', 'test', 'cards', 'glossary', 'runbook', 'interview', 'cheats', 'tesda'];
 const DEN: Screen[] = ['you', 'stickers', 'ready', 'shop'];
 const LAB: Screen[] = ['lab', 'console', 'build', 'game'];
 
@@ -56,6 +60,18 @@ function viewOf(a: AppState): View {
   if (a.screen === 'learn' || a.screen === 'course') return { kind: 'class', frame: 'hub' };
   if (CLASS.includes(a.screen)) return { kind: 'class', frame: 'lesson' };
   if (DEN.includes(a.screen)) return { kind: 'den', close: a.screen === 'shop' };
+  if (a.screen === 'careers') {
+    const id = a.param && isCareer(a.param) ? a.param : a.progress.career;
+    return id === 'support' ? { kind: 'home' } : { kind: 'floor', id: id as CenterId, frame: 'pick' };
+  }
+  if (a.screen === 'job' && a.onCall) return { kind: 'guest', frame: 'small' };
+  if (a.progress.career !== 'support') {
+    const id = a.progress.career as CenterId;
+    if (a.screen === 'dayend' || a.screen === 'offer') return { kind: 'floor', id, frame: 'review' };
+    if (a.screen === 'work') return { kind: 'floor', id, frame: a.splash ? 'splash' : 'work' };
+    if (a.screen === 'job') return { kind: 'floor', id, frame: 'work' };
+    if (a.screen === 'home' || a.screen === 'lab') return { kind: 'floor', id, frame: 'home' };
+  }
   if (LAB.includes(a.screen)) return { kind: 'pc' };
   if (a.screen === 'review' || a.screen === 'contract') return { kind: 'review' };
   if (a.screen !== 'shift') return { kind: 'home' };
@@ -71,6 +87,9 @@ function viewOf(a: AppState): View {
   if (a.screen === 'shift' && a.sheet?.kind === 'slip') return { kind: 'person', id: ticketById(a.sheet.id).who, frame: 'slip' };
   return a.intro ? { kind: 'tower', high: true } : { kind: 'tower' };
 }
+
+/** Some screens cover everything, so there is nothing to draw behind them. */
+const covered = (a: AppState) => a.screen === 'console' || a.screen === 'game' || (a.screen === 'job' && !a.onCall && window.innerWidth < WIDE);
 
 /** The 3D canvas, plus the glue that keeps it in step with the game state. */
 export function Stage() {
@@ -118,7 +137,7 @@ export function Stage() {
       fit();
       if (getState().screen === 'title') world.freeze(true);
       world.start();
-      const visibility = () => (document.hidden || ['console', 'game'].includes(getState().screen) ? world.stop() : world.start());
+      const visibility = () => (document.hidden || covered(getState()) ? world.stop() : world.start());
       window.addEventListener('resize', fit);
       // Android says a moment later how much of the screen is behind the clock.
       const later = new ResizeObserver(fit);
@@ -151,12 +170,14 @@ export function Stage() {
     world.setOutage(down && floor && floor !== 'remote' ? { floor, storm: down.world.flags.storm === true } : null);
     world.setPresents(RANKS.indexOf(rankAt(careerPoints(app.progress))));
     world.setDecor(app.progress.placed);
-    // These two fill the whole screen, so there is nothing to draw behind them.
-    if (app.screen === 'console' || app.screen === 'game') world.stop();
+    if (covered(app)) world.stop();
     else if (!document.hidden) world.start();
     const t = activeTicket(s);
     world.setBench(t?.world.bench ?? null);
     world.highlightCable(app.bench.cable);
+    const { career } = app.progress;
+    world.classroom.setTeacher(career === 'support' ? 'mags' : careerMeta(career).mentor, career === 'support' ? undefined : speakerOf(careerMeta(career).mentor).look);
+    if (app.day) world.setClock(app.day.run.clock % 1440, 1.4);
     const view = viewOf(app);
     const key = JSON.stringify(view);
     if (key !== lastView.current) {

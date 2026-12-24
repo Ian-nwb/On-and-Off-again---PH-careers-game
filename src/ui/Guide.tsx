@@ -4,6 +4,11 @@ import { sound } from '../audio/sound';
 import { type AppState, GUIDE, TOUR, activeTicket, endTour, go, haptic, set, startTour, tourCall, useApp } from '../game/store';
 import { insets } from './bars';
 import { Key } from './bits';
+import { careerMeta } from '../careers';
+import { speakerOf } from '../careers/cast';
+import { school } from '../school';
+import { examId } from '../school/exams';
+import { MentorFace } from './Face';
 import { MagsFace } from './Mags';
 
 interface Stop {
@@ -48,17 +53,18 @@ function stopsFor(app: AppState): Stop[] {
     go(screen);
     set({ guide });
   };
+  const down = app.progress.career === 'support';
   switch (app.guide) {
     case GUIDE.call:
       return app.shift?.shift === TOUR ? duringCall(app) : [];
     case GUIDE.desk:
-      return [{ on: 'tab-home', say: 'That was your first ticket, and it was a good one. This is your desk. A shift is a few tickets like that, and every week they get trickier.', next: to(GUIDE.learn, 'learn') }];
+      return [{ on: 'tab-home', say: down ? 'That was your first ticket, and it was a good one. This is your desk. A shift is a few tickets like that, and every week they get trickier.' : 'This is your desk. You clock in, a few jobs land in front of you, and you do them. Every week they get a bit trickier. The key above the time card takes you to other careers.', next: to(GUIDE.learn, 'learn') }];
     case GUIDE.learn:
       return [{ on: 'tab-learn', say: 'In here I teach you everything, from "What is a computer?" to the job interview. Five minutes a day are enough.', next: to(GUIDE.lab, 'lab') }];
     case GUIDE.lab:
-      return [{ on: 'tab-lab', say: 'The lab. A PC that you may break as often as you like, one that you build yourself, and the breakroom with quick games.', next: to(GUIDE.you, 'you') }];
+      return [{ on: 'tab-lab', say: down ? 'The lab. A PC that you may break as often as you like, one that you build yourself, and the breakroom with quick games.' : 'The lab. The same work as on a real day, but without a clock, and with somebody who helps. The breakroom is in there too, with quick games.', next: to(GUIDE.you, 'you') }];
     case GUIDE.you:
-      return [{ on: 'tab-you', say: 'And this is you. How close you are to a real job, your stickers, and what you did to my basement.', next: to(GUIDE.choice, 'home') }];
+      return [{ on: 'tab-you', say: down ? 'And this is you. How close you are to a real job, your stickers, and what you did to my basement.' : 'And this is you. How close you are to a real job, your certificates and your stickers.', next: to(GUIDE.choice, 'home') }];
     default:
       return [];
   }
@@ -75,6 +81,7 @@ const PAD = 7;
 /** Mags shows you around: one thing is lit, everything else has to wait. */
 export function Guide() {
   const app = useApp();
+  if (app.welcome && app.screen !== 'careers') return <Welcome />;
   if (app.guide === null) return null;
   if (app.guide === GUIDE.hello) return <Hello />;
   if (app.guide === GUIDE.choice) return <Choice />;
@@ -149,7 +156,7 @@ function Light() {
   const wall = (style: React.CSSProperties) => <i className="guide-wall" style={style} onClick={nudge} />;
 
   return (
-    <div className={`guide${stop.loose ? ' loose' : ''}`} role="dialog" aria-label="Mags shows you around">
+    <div className={`guide${stop.loose ? ' loose' : ''}`} role="dialog" aria-label="A short tour">
       {box && !stop.loose && (
         <>
           <div className="guide-hole" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />
@@ -161,7 +168,7 @@ function Light() {
         </>
       )}
       <div ref={bubble} className="guide-bubble" style={{ top: Math.max(clock + 12, Math.min(vh - buttons - tall - 12, top)) }}>
-        <MagsFace size={44} />
+        <MentorFace size={44} />
         <div>
           <p>{stop.say}</p>
           <div className="guide-row">
@@ -188,7 +195,7 @@ function Card({ children }: { children: React.ReactNode }) {
     return () => void t.revert();
   }, []);
   return (
-    <div className="guide" role="dialog" aria-label="Mags">
+    <div className="guide" role="dialog" aria-label="Welcome">
       <i className="guide-wall dim" style={{ inset: 0 }} />
       <div ref={ref} className="guide-card">
         {children}
@@ -219,29 +226,69 @@ function Hello() {
   );
 }
 
-/** The last question: where do you stand? */
-function Choice() {
+/** Three ways in: from the first lesson, with a test, or straight into work. */
+function Ways({ then }: { then: () => void }) {
+  const { progress } = useApp();
   const pick = (where: () => void) => () => {
     sound.punch();
-    endTour(true);
+    then();
     where();
   };
+  const next = school().lessons.find((l) => !progress.lessons[l.id]) ?? school().lessons[0]!;
+  const zero = next === school().lessons[0];
+  return (
+    <div className="stack">
+      <Key look="go" wide icon="kb" onClick={pick(() => go('lesson', next.id))}>
+        {zero ? 'From zero, with lesson one' : `With the lesson "${next.title}"`}
+      </Key>
+      <Key wide icon="shield" onClick={pick(() => go('test', examId('place')))}>
+        I know a few things. Test me
+      </Key>
+      <Key wide icon="play" onClick={pick(() => go('home'))}>
+        Straight to Monday
+      </Key>
+    </div>
+  );
+}
+
+/** Your first minute on a new floor. */
+function Welcome() {
+  const { progress, pack } = useApp();
+  const mentor = speakerOf(careerMeta(progress.career).mentor);
+  if (!pack) return null;
+  const close = () => set({ welcome: null });
   return (
     <Card>
-      <MagsFace size={76} />
+      <MentorFace size={76} />
+      <h2>Hi, I'm {mentor.first}</h2>
+      {pack.hello.map((t) => (
+        <p key={t}>{t}</p>
+      ))}
+      {progress.toured ? (
+        <Ways then={close} />
+      ) : (
+        <>
+          <Key look="go" wide onClick={() => (sound.punch(), set({ welcome: null, guide: GUIDE.desk, screen: 'home' }))}>
+            Show me around
+          </Key>
+          <button type="button" className="text-link" onClick={() => (sound.key(), close(), endTour(false))}>
+            I will find my way
+          </button>
+        </>
+      )}
+    </Card>
+  );
+}
+
+/** The last question: where do you stand? */
+function Choice() {
+  const { progress } = useApp();
+  return (
+    <Card>
+      <MentorFace size={76} />
       <h2>So, where do we begin?</h2>
-      <p>Be honest. Nobody is listening except me, and I once called the help desk because my monitor was off.</p>
-      <div className="stack">
-        <Key look="go" wide icon="kb" onClick={pick(() => go('lesson', 'zero-what'))}>
-          From zero, with lesson one
-        </Key>
-        <Key wide icon="shield" onClick={pick(() => go('test', 'place'))}>
-          I know a few things. Test me
-        </Key>
-        <Key wide icon="phone" onClick={pick(() => go('home'))}>
-          Straight to Monday
-        </Key>
-      </div>
+      <p>{progress.career === 'support' ? 'Be honest. Nobody is listening except me, and I once called the help desk because my monitor was off.' : 'Be honest. Everybody up here started with lesson one, including the ones who say they did not.'}</p>
+      <Ways then={() => endTour(true)} />
       <button type="button" className="text-link" onClick={() => (sound.key(), startTour())}>
         Once more from the start, please
       </button>

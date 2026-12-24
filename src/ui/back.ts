@@ -25,7 +25,12 @@ export function stepBack(): boolean {
     else set({ sheet: { kind: 'menu' } });
     return true;
   }
-  if (screen === 'home' || screen === 'title' || screen === 'boot') return false;
+  if (screen === 'work') {
+    set({ sheet: { kind: 'menu' } });
+    return true;
+  }
+  const { toured, begun } = getState().progress;
+  if (screen === 'home' || screen === 'title' || screen === 'boot' || (screen === 'careers' && !toured && !Object.keys(begun).length)) return false;
   if ((HUBS as string[]).includes(screen)) go('home');
   else goBack();
   return true;

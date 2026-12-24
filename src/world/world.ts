@@ -24,8 +24,11 @@ import {
 } from 'three';
 import type { Bench, FloorId, PersonId } from '../game/engine/types';
 import { BenchScene } from './bench';
+import { Center, type CenterId, LEVEL } from './center';
 import { Classroom } from './classroom';
+import type { Look } from '../careers/cast';
 import { Decor } from './decor';
+import { Guest } from './guest';
 import { COUNTER, type Building, FLOOR_H, FLOOR_Y, HALF_D, HALF_W, SEATS, type Seat, buildBuilding } from './building';
 import { INK, NIGHT, PAPER, PRIORITY_COLORS, RED, WIRE, isDark, mixSky, skyAt } from './palette';
 import { type CastId, Character, type FaceId } from './people';
@@ -61,7 +64,13 @@ export type View =
   /** The table with the PC. */
   | { kind: 'pc' }
   /** The basement, with everything you put there. */
-  | { kind: 'den'; close?: boolean };
+  | { kind: 'den'; close?: boolean }
+  /** One floor of the Halo-Halo Center. */
+  | { kind: 'floor'; id: CenterId; frame: 'home' | 'pick' | 'splash' | 'work' | 'review' }
+  /** Somebody at a desk there. */
+  | { kind: 'crew'; id: string; floor: CenterId; frame: 'full' | 'small' | 'slip' }
+  /** A customer, wherever they are. */
+  | { kind: 'guest'; frame: 'full' | 'small' | 'slip' };
 
 export interface WorldEvents {
   pickPerson(id: PersonId): void;
@@ -133,6 +142,10 @@ export class World {
   private readonly bench: BenchScene;
   readonly classroom = new Classroom();
   readonly pc = new PcScene();
+  readonly center = new Center();
+  readonly guest = new Guest();
+  /** Everything that stands around the first tower, and disappears with it. */
+  private readonly freight: Object3D[] = [];
   private readonly decor: Decor;
   readonly power: PowerSwitch;
   private readonly sun = new DirectionalLight('#ffffff', 2);
@@ -189,7 +202,7 @@ export class World {
     this.scene.add(this.decor.group);
     this.bench = new BenchScene();
     this.scene.add(this.bench.group);
-    this.scene.add(this.classroom.group, this.pc.group);
+    this.scene.add(this.classroom.group, this.pc.group, this.center.group, this.guest.group);
     this.power = new PowerSwitch();
     this.rig.camera.add(this.power.group);
     this.scene.add(this.rig.camera);
@@ -212,6 +225,7 @@ export class World {
     floor.position.y = -3.16;
     floor.receiveShadow = true;
     this.scene.add(floor);
+    this.freight.push(floor, this.building.group, this.decor.group);
 
     this.disc = new Mesh(new CircleGeometry(5.4, 56), new MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: 0.9 }));
     this.scene.add(this.disc);
@@ -236,6 +250,7 @@ export class World {
     this.pulses.frustumCulled = false;
     for (let i = 0; i < this.pulses.count; i++) this.pulses.setColorAt(i, new Color('#ffffff'));
     this.scene.add(this.pulses);
+    this.freight.push(this.pulses);
 
     this.applySky();
     this.frameView(0);
@@ -275,6 +290,7 @@ export class World {
         const mesh = new Mesh(new PlaneGeometry(w, h), material);
         mesh.position.set(px, py, z);
         this.scene.add(mesh);
+        this.freight.push(mesh);
       };
       bar(0.055, y1 - y0, x, (y0 + y1) / 2);
       bar(2.75 - x, 0.055, (2.75 + x) / 2, y0);
@@ -329,6 +345,12 @@ export class World {
     this.bench.group.visible = view.kind === 'bench';
     this.classroom.group.visible = view.kind === 'class';
     this.pc.group.visible = view.kind === 'pc';
+    this.guest.group.visible = view.kind === 'guest';
+    const uptown = view.kind === 'floor' || view.kind === 'crew';
+    if (uptown) this.center.focus(view.kind === 'floor' ? view.id : view.floor, this.center.group.visible && !this.calm ? Math.max(0.5, seconds) : 0);
+    this.center.group.visible = uptown;
+    for (const o of this.freight) o.visible = !uptown;
+    for (const v of this.visitors.values()) if (uptown) v.group.visible = false;
     // The floating rooms only throw shadows when you are in them, not across the lawn.
     const away = view.kind === 'person' && SEATS[view.id as keyof typeof SEATS]?.floor === 'remote';
     for (const o of this.building.pods) o.traverse((m) => void (m.castShadow = away));
@@ -405,15 +427,37 @@ export class World {
 
   /** What Mags does in the training room. */
   teach(what: 'hop' | 'shake' | number) {
-    const { mags } = this.classroom;
-    if (typeof what === 'number') return what > 0 ? mags.talk(what) : mags.hush();
-    mags.setFace(what === 'hop' ? 4 : 5);
-    gsap.delayedCall(1.6, () => mags.setFace(3));
-    if (!this.calm) mags[what]();
+    const { teacher } = this.classroom;
+    if (typeof what === 'number') return what > 0 ? teacher.talk(what) : teacher.hush();
+    teacher.setFace(what === 'hop' ? 4 : 5);
+    gsap.delayedCall(1.6, () => teacher.setFace(3));
+    if (!this.calm) teacher[what]();
+  }
+
+  /** Who sits across from you: a stranger at home, or somebody at the counter. */
+  setGuest(id: string, look: Look, desk = false) {
+    this.guest.set(id, look, desk);
+  }
+  private get partner(): Character | undefined {
+    return this.view.kind === 'crew' ? this.center.actor(this.view.id) : (this.guest.actor ?? undefined);
+  }
+  /** From furious to delighted, from 0 to 100. */
+  moodGuest(mood: number) {
+    this.partner?.setFace(mood < 22 ? 0 : mood < 42 ? 1 : mood < 62 ? 2 : mood < 82 ? 3 : 4);
+  }
+  talkGuest(seconds: number) {
+    this.partner?.talk(seconds);
+  }
+  reactGuest(how: 'good' | 'fine' | 'bad') {
+    const p = this.partner;
+    if (!p) return;
+    p.setFace(how === 'good' ? 4 : how === 'fine' ? 2 : 1);
+    if (!this.calm && how !== 'fine') p[how === 'good' ? 'hop' : 'shake']();
   }
 
   cheer() {
     if (this.calm) return;
+    if (this.center.group.visible) return this.center.cheer();
     let i = 0;
     for (const c of this.building.cast.values()) gsap.delayedCall(i++ * 0.045, () => c.hop());
   }
@@ -605,6 +649,20 @@ export class World {
     else if (v.kind === 'class') shot = this.classroom.shot(v.frame);
     else if (v.kind === 'pc') shot = this.pc.shot();
     else if (v.kind === 'den') shot = { x: 0, y: FLOOR_Y.b1 + 1.18, z: 0, az: -0.34, el: 0.11, h: 2.5, w: 5.7, cy: 0.185, ch: 0.21 };
+    else if (v.kind === 'floor') {
+      const mid = LEVEL + 1.16;
+      shot = {
+        home: wide ? { x: 0, y: mid, z: 0, az: -0.45, el: 0.12, h: 6.4, w: 10.4, cy: 0.5, ch: 0.8 } : { x: 0, y: mid + 0.1, z: 0, az: -0.42, el: 0.12, h: 2.7, w: 9.5, cy: 0.2, ch: 0.215 },
+        pick: wide ? { x: 0, y: mid, z: 0, az: -0.45, el: 0.12, h: 6.4, w: 10.4, cy: 0.5, ch: 0.8 } : { x: 0, y: mid, z: 0, az: -0.45, el: 0.11, h: 5.6, w: 9.4, cy: 0.245, ch: 0.4 },
+        splash: { x: 0, y: mid + 0.4, z: 0, az: -0.5, el: 0.13, h: 10, w: 10.4, cy: wide ? 0.5 : 0.4, ch: wide ? 0.9 : 0.6 },
+        work: wide ? { x: 0, y: mid, z: 0, az: -0.45, el: 0.12, h: 6.4, w: 10.4, cy: 0.5, ch: 0.8 } : { x: 0, y: mid + 0.15, z: 0, az: -0.42, el: 0.12, h: 3.4, w: 8.8, cy: 0.43, ch: 0.3 },
+        review: { x: 0, y: mid + 0.3, z: 0, az: -0.55, el: 0.2, h: 5, w: 9, cy: wide ? 0.5 : 0.14, ch: wide ? 0.8 : 0.26 },
+      }[v.frame];
+    } else if (v.kind === 'crew') {
+      const p = this.center.whereIs(v.id);
+      const area = wide ? { cy: 0.46, ch: 0.55 } : { full: { cy: 0.17, ch: 0.25 }, small: { cy: 0.12, ch: 0.155 }, slip: { cy: 0.115, ch: 0.2 } }[v.frame];
+      shot = { x: p.x + 0.12, y: p.y + 1.18, z: p.z + 0.15, az: -0.3, el: 0.1, h: 1.55, w: 2.05, ...area };
+    } else if (v.kind === 'guest') shot = this.guest.shot(v.frame, wide);
     else if (v.kind === 'bench') shot = { ...this.bench.shot(), ...(wide ? { cy: 0.5, ch: 0.8 } : {}) };
     else {
       const seat = v.kind === 'line' ? SEATS.you : (SEATS[v.id as keyof typeof SEATS] ?? SEATS.fe);
@@ -623,6 +681,7 @@ export class World {
     this.fill.intensity = s.fill;
     this.fill.color.set('#ffffff').lerp(this.tint.set(s.sky), 0.35);
     for (const f of Object.values(this.building.floors)) f.glow.value.set('#fff2de').multiplyScalar(s.lamps * f.power * 0.42);
+    this.center.light(s.lamps);
     // 07:30 is far left, 18:30 far right.
     const k = Math.max(0, Math.min(1, (this.minutes - 450) / 660));
     const arc = Math.sin(k * Math.PI);
@@ -661,6 +720,8 @@ export class World {
     this.power.update(t);
     this.bench.update(t);
     this.classroom.update(t, clock);
+    this.center.update(t, clock);
+    this.guest.update(t, clock);
     this.pc.update(t);
     this.decor.update(t);
     // The basement is wider than a phone, so the view strolls through it.

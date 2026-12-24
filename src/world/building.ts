@@ -23,7 +23,7 @@ export const HALF_D = 2.3;
 
 export const FLOOR_Y: Record<FloorId, number> = { b1: -2.6, f1: 0, f2: 2.6, f3: 5.2, f4: 7.8, f5: 10.4, remote: 0 };
 
-interface Theme {
+export interface Theme {
   wall: string;
   side: string;
   carpet: string;
@@ -111,7 +111,7 @@ export function label(text: string, w: number, h: number, options: { bg?: string
 }
 
 /** Pale window layout; tinted per screen through the instance colour. */
-const screenTexture = () =>
+export const screenTexture = () =>
   canvasTexture(128, 80, (c) => {
     c.fillStyle = '#ffffff';
     c.fillRect(0, 0, 128, 80);
@@ -126,13 +126,13 @@ const screenTexture = () =>
 
 const SCREEN_TURN = -1.04;
 
-class Room {
+export class Room {
   readonly kit = new Kit();
-  readonly screens: { at: Vector3; turn: number; owner: CastId | null }[] = [];
+  readonly screens: { at: Vector3; turn: number; owner: string | null }[] = [];
 
   constructor(readonly theme: Theme) {}
 
-  desk(s: Seat, owner: CastId | null, options: { wide?: boolean; second?: boolean; clutter?: number } = {}) {
+  desk(s: Pick<Seat, 'pos' | 'turn'>, owner: string | null, options: { wide?: boolean; second?: boolean; clutter?: number } = {}) {
     const { kit, theme } = this;
     const w = options.wide ? 1.75 : 1.5;
     kit.at(s.pos.x, s.pos.y, s.pos.z, s.turn);
@@ -155,7 +155,7 @@ class Room {
     kit.at(0, 0, 0);
   }
 
-  private monitor(s: Seat, x: number, z: number, owner: CastId | null, lift = 0) {
+  private monitor(s: Pick<Seat, 'pos' | 'turn'>, x: number, z: number, owner: string | null, lift = 0) {
     const { kit } = this;
     kit.at(s.pos.x, s.pos.y, s.pos.z, s.turn);
     kit.cyl(0.13, 0.15, 0.03, x, 0.77, z + 0.1, INK).cyl(0.03, 0.03, 0.2 + lift, x, 0.86 + lift / 2, z + 0.1, INK);
@@ -486,7 +486,7 @@ export function buildBuilding(): Building {
     dummy.updateMatrix();
     screens.setMatrixAt(i, dummy.matrix);
     screens.setColorAt(i, new Color('#ffffff'));
-    if (s.owner) screenOf.set(s.owner, i);
+    if (s.owner) screenOf.set(s.owner as CastId, i);
   });
   screens.computeBoundingSphere();
   group.add(screens);

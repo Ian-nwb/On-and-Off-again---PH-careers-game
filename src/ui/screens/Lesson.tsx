@@ -3,10 +3,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { stage } from '../../game/stage';
 import { type Answer, finishLesson, go, haptic, startDrill, useApp } from '../../game/store';
+import { jobById } from '../../careers';
+import { practise } from '../../game/work';
 import { type Step, cardId, courseOf, isQuestion, lessonById, nextLesson } from '../../school';
 import { Coins, Key } from '../bits';
+import { MentorFace } from '../Face';
 import { Icon, Star } from '../icons';
-import { MagsFace } from '../Mags';
 import { Ask } from '../school/Ask';
 import { Flow } from '../school/Flow';
 import { Parts, Read, Talking, Words } from '../school/Steps';
@@ -47,7 +49,7 @@ export function Tray({ right, why, solution, onNext, last }: { right: boolean; w
   return (
     <div ref={ref} className={`tray ${right ? 'yes' : 'no'}`} role="status">
       <div className="tray-text">
-        <MagsFace size={38} />
+        <MentorFace size={38} />
         <div>
           <b>{word}</b>
           {solution && <p className="solution">{solution}</p>}
@@ -61,7 +63,7 @@ export function Tray({ right, why, solution, onNext, last }: { right: boolean; w
   );
 }
 
-/** Mags at the board, one thing at a time, and nothing you got wrong is dropped. */
+/** Somebody at the board, one thing at a time, and nothing you got wrong is dropped. */
 export function Lesson() {
   const { param, progress } = useApp();
   const lesson = lessonById(param);
@@ -153,7 +155,12 @@ export function Lesson() {
               </section>
             )}
             <div className="stack">
-              {lesson.then?.drill && (
+              {lesson.then?.job && jobById(lesson.then.job) && (
+                <Key wide icon="play" onClick={() => practise(lesson.then!.job!, 'lesson')}>
+                  Try it: {jobById(lesson.then.job)!.title}
+                </Key>
+              )}
+              {lesson.then?.drill && progress.career === 'support' && (
                 <Key wide icon="phone" onClick={() => startDrill(lesson.then!.drill!)}>
                   Try it on a real ticket
                 </Key>

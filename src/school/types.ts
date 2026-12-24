@@ -1,5 +1,3 @@
-import type { PersonId } from '../game/engine/types';
-
 /** Little drawings for diagrams. See ui/school/Thing.tsx. */
 export type ThingId =
   | 'pc'
@@ -87,7 +85,7 @@ export type Step =
   | { t: 'words'; title: string; words: [string, string][] }
   | { t: 'flow'; title: string; scene: Scene }
   | { t: 'parts'; title: string; text: string; parts: { text: string; name: string; about: string }[] }
-  | { t: 'talk'; title: string; who: PersonId; about: string; turns: Turn[]; end: string };
+  | { t: 'talk'; title: string; /** Somebody from the company, or any name. */ who: string; about: string; turns: Turn[]; end: string };
 
 export interface Lesson {
   id: string;
@@ -95,9 +93,8 @@ export interface Lesson {
   /** Finishes the sentence "After this you can". */
   goal: string;
   steps: Step[];
-  /** What to do with it right away. */
   /** `build` is "guided", "alone" or "case:" and the name of a broken PC. */
-  then?: { drill?: string; mission?: string; game?: string; build?: string };
+  then?: { drill?: string; mission?: string; game?: string; build?: string; job?: string };
   /** A question you may get in an interview, and what a good answer covers. */
   ask?: { q: string; hits: string[] };
 }
@@ -147,7 +144,7 @@ export const flow = (title: string, things: [id: string, thing: ThingId, label: 
     }),
   },
 });
-export const talk = (title: string, who: PersonId, about: string, turns: Turn[], end: string): Step => ({ t: 'talk', title, who, about, turns, end });
+export const talk = (title: string, who: string, about: string, turns: Turn[], end: string): Step => ({ t: 'talk', title, who, about, turns, end });
 
 /** The first option is the right one. The screen shuffles them. */
 export const pick = (q: string, right: [string, string], wrong: [string, string][], show?: Show): Step => ({

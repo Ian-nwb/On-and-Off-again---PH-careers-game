@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { sound } from '../../audio/sound';
 import type { Settings } from '../../game/progress';
-import { abandonShift, applySettings, getState, pauseToHome, set, setProgress, startTour, useApp } from '../../game/store';
+import { abandonShift, applySettings, getState, go, pauseToHome, set, setProgress, startTour, useApp } from '../../game/store';
+import { dropWork, pauseWork } from '../../game/work';
 import { Key, SheetFrame } from '../bits';
 import { TIMES, askFirst, canRemind, plan } from '../remind';
 
@@ -17,6 +18,7 @@ export function Menu() {
   const [sure, setSure] = useState(false);
   const [refused, setRefused] = useState(false);
   const { settings } = app.progress;
+  const busy = !!app.shift || !!app.day;
   const close = () => (sound.key(), set({ sheet: null }));
   const change = (patch: Partial<Settings>) => {
     sound.key();
@@ -32,23 +34,23 @@ export function Menu() {
   };
 
   return (
-    <SheetFrame title={app.shift ? 'Coffee break' : 'Settings'} onClose={close} tall={!app.shift}>
-      <h2>{app.shift ? 'Coffee break' : 'Settings'}</h2>
-      {app.shift && (
+    <SheetFrame title={busy ? 'Coffee break' : 'Settings'} onClose={close} tall={!busy}>
+      <h2>{busy ? 'Coffee break' : 'Settings'}</h2>
+      {busy && (
         <div className="stack">
           <Key look="go" wide onClick={close}>
             Back to work
           </Key>
-          <Key wide onClick={() => (sound.key(), pauseToHome())}>
+          <Key wide onClick={() => (sound.key(), app.day ? pauseWork() : pauseToHome())}>
             Save and go to the time card
           </Key>
           {sure ? (
-            <Key look="warn" wide onClick={() => (sound.key(), abandonShift())}>
-              Yes, throw this shift away
+            <Key look="warn" wide onClick={() => (sound.key(), app.day ? dropWork() : abandonShift())}>
+              Yes, throw this {app.day ? 'day' : 'shift'} away
             </Key>
           ) : (
             <Key wide onClick={() => (sound.key(), setSure(true))}>
-              Give up this shift
+              Give up this {app.day ? 'day' : 'shift'}
             </Key>
           )}
         </div>
@@ -75,7 +77,7 @@ export function Menu() {
           </button>
         ))}
       </div>
-      {!app.shift && canRemind() && (
+      {!busy && canRemind() && (
         <div className="sizes times" role="radiogroup" aria-label="Daily reminder">
           <span>
             Remind me
@@ -88,8 +90,11 @@ export function Menu() {
           ))}
         </div>
       )}
-      {!app.shift && (
+      {!busy && (
         <div className="stack">
+          <Key wide icon="floors" onClick={() => (sound.key(), go('careers'))}>
+            Another career
+          </Key>
           <Key wide icon="play" onClick={() => (sound.key(), startTour())}>
             Play the tutorial again
           </Key>

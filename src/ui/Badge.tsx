@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
-import type { Rank } from '../game/career';
 import { sound } from '../audio/sound';
+import { careerMeta } from '../careers/meta';
 import { useApp } from '../game/store';
 import { Wires } from './bits';
 
@@ -16,7 +16,7 @@ export function Signature({ value }: { value: string }) {
 }
 
 /** The staff badge, on a lanyard made of the eight wires. It swings when it is new. */
-export function Badge({ rank, fresh }: { rank: Rank; fresh?: boolean }) {
+export function Badge({ title, at, fresh }: { title: string; at: number; fresh?: boolean }) {
   const { progress } = useApp();
   const root = useRef<HTMLDivElement>(null);
 
@@ -29,7 +29,7 @@ export function Badge({ rank, fresh }: { rank: Rank; fresh?: boolean }) {
         .fromTo('.badge-hang', { rotate: -13 }, { rotate: 0, duration: 2.4, ease: 'elastic.out(1.1, 0.28)' }, 0.1);
     }, root);
     return () => scope.revert();
-  }, [fresh, rank.id]);
+  }, [fresh, title]);
 
   return (
     <div ref={root} className="badge">
@@ -39,10 +39,10 @@ export function Badge({ rank, fresh }: { rank: Rank; fresh?: boolean }) {
         </div>
         <div className="badge-card">
           <span className="badge-slot" aria-hidden="true" />
-          <small>Mostly Freight, IT</small>
-          <b>{rank.title}</b>
+          <small>{progress.career === 'support' ? 'Mostly Freight, IT' : careerMeta(progress.career).firm}</small>
+          <b>{title}</b>
           <span className="badge-foot">
-            <span className="mono">No. {rank.at === 0 ? '0016' : String(1000 + Math.floor(rank.at / 250)).padStart(4, '0')}</span>
+            <span className="mono">No. {at === 0 ? '0016' : String(1000 + Math.floor(at / 250)).padStart(4, '0')}</span>
             <Signature value={progress.signature} />
           </span>
         </div>

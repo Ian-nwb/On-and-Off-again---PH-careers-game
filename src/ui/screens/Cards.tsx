@@ -3,7 +3,7 @@ import { sound } from '../../audio/sound';
 import { dueCards } from '../../game/cards';
 import { stage } from '../../game/stage';
 import { type Answer, finishCards, go, haptic, useApp } from '../../game/store';
-import { type Card, LESSONS, cardById } from '../../school';
+import { type Card, cardById, school } from '../../school';
 import { Coins, Key } from '../bits';
 import { Icon } from '../icons';
 import { Ask } from '../school/Ask';
@@ -51,7 +51,7 @@ export function Cards() {
               <>
                 <h2>No cards yet</h2>
                 <p>Every question you meet in a lesson becomes a card. Finish one lesson and come back.</p>
-                <Key look="go" wide onClick={() => (sound.key(), go('lesson', LESSONS[0]!.id))}>
+                <Key look="go" wide onClick={() => (sound.key(), go('lesson', school().lessons[0]!.id))}>
                   Open the first lesson
                 </Key>
               </>

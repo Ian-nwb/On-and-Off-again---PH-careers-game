@@ -3,9 +3,11 @@ import type { Deck } from './cards';
 import { type DayLog, logDay } from './days';
 import type { GradeId, ShiftSummary } from './engine/score';
 import type { Action, SkillId } from './engine/types';
+import type { DayRun } from '../work/day';
 
 const KEY = 'off-and-on:progress';
 const SHIFT_KEY = 'off-and-on:shift';
+const DAY_KEY = 'off-and-on:day';
 
 export interface Settings {
   sound: boolean;
@@ -47,6 +49,16 @@ export interface Progress {
   planned: number;
   /** Your STAR stories, in your own words. They stay on this phone. */
   stories: Record<string, { s: string; t: string; a: string; r: string }>;
+  /** The job you are learning right now. */
+  career: string;
+  /** Careers you have looked into, and since when. */
+  begun: Record<string, number>;
+  /** Contracts you signed, by career. */
+  signed: Record<string, number>;
+  /** Best run of every work day in the other careers, like "books:1:0". */
+  work: Record<string, { points: number; percent: number; grade: GradeId }>;
+  /** Jobs and practice in the other careers, by id. */
+  jobs: Record<string, { stars: number; times: number }>;
   settings: Settings;
 }
 
@@ -73,6 +85,11 @@ export const blank = (): Progress => ({
   days: {},
   planned: 0,
   stories: {},
+  career: 'support',
+  begun: {},
+  signed: {},
+  work: {},
+  jobs: {},
   settings: { sound: true, music: true, haptics: true, light: false, text: 'm', remind: '' },
 });
 
@@ -113,7 +130,10 @@ export function mend(saved: unknown): Progress {
       if (typeof value === 'object' && !Array.isArray(value)) out[key] = { ...fallback, ...value };
     } else if (typeof value === typeof fallback && (typeof value !== 'number' || Number.isFinite(value))) out[key] = value;
   }
-  return out as unknown as Progress;
+  const p = out as unknown as Progress;
+  // Until version 3 there was only one contract, and the signature was the proof.
+  if (p.signature && !from.signed) p.signed = { support: 1 };
+  return p;
 }
 
 export const loadProgress = (): Progress => mend(read(KEY));
@@ -126,6 +146,10 @@ export interface SavedShift {
 }
 export const loadShift = () => read<SavedShift>(SHIFT_KEY);
 export const saveShift = (s: SavedShift | null) => write(SHIFT_KEY, s);
+
+/** A work day in one of the other careers that was left in the middle. */
+export const loadDay = () => read<DayRun>(DAY_KEY);
+export const saveDay = (d: DayRun | null) => write(DAY_KEY, d);
 
 /** A shift that ended on the news never replaces one that did not. */
 const beats = (sum: ShiftSummary, best: Progress['best'][string] | undefined) => {

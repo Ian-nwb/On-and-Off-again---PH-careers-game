@@ -1,17 +1,20 @@
 import { useMemo } from 'react';
 import { sound } from '../../audio/sound';
-import { careerPoints, nextRank, rankAt } from '../../game/career';
+import { careerMeta } from '../../careers';
+import { RANKS, careerPoints } from '../../game/career';
 import { SHOP } from '../../game/content/shop';
 import { streak } from '../../game/days';
-import { nextStep, readiness, scores, verdict } from '../../game/ready';
+import { nextRankIn, pointsIn, rankIn } from '../../game/ladder';
+import { nextStep, prefixOf, readiness, scores, verdict } from '../../game/ready';
 import { STICKERS } from '../../game/stickers';
 import { go, set, useApp } from '../../game/store';
 import { MISSIONS } from '../../lab/missions';
-import { COURSES, LESSONS } from '../../school';
+import { school } from '../../school';
 import { Key } from '../bits';
 import { Icon } from '../icons';
 import { Lid } from '../Sticker';
 import { Purse } from '../Tabs';
+import { CareerKey } from './TimeCard';
 
 const n = (x: number) => x.toLocaleString('en-US');
 
@@ -32,23 +35,35 @@ export function Dial({ percent, size = 96 }: { percent: number; size?: number })
 
 /** Who you are, what you can do, and what you have collected on the way. */
 export function You() {
-  const { progress } = useApp();
-  const points = careerPoints(progress);
-  const rank = rankAt(points);
-  const next = nextRank(points);
-  const list = useMemo(() => scores(progress), [progress]);
+  const { progress, pack } = useApp();
+  const here = school();
+  const meta = careerMeta(progress.career);
+  const ranks = pack?.ranks ?? RANKS;
+  const points = pack ? pointsIn(progress, pack.id) : careerPoints(progress);
+  const rank = rankIn(ranks, points);
+  const next = nextRankIn(ranks, points);
+  const list = useMemo(() => scores(progress, pack), [progress, pack]);
   const percent = readiness(list);
   const step = nextStep(progress, list);
   const got = Object.keys(progress.stickers).length;
-  const papers = COURSES.filter((c) => progress.tests[c.id]?.passed);
+  const papers = here.courses.filter((c) => progress.tests[c.id]?.passed);
   const open = SHOP.filter((i) => !progress.owned.includes(i.id));
   const afford = open.filter((i) => i.price <= progress.coins).length;
   const solved = Object.values(progress.tickets).reduce((s, t) => s + t.times, 0);
+  const jobs = pack ? Object.entries(progress.jobs).filter(([id]) => id.startsWith(`${prefixOf(pack)}-`)).reduce((s, [, j]) => s + j.times, 0) : 0;
+  const drills = pack ? pack.practice.flatMap((s) => s.jobs) : [];
   const known = Object.values(progress.cards).filter((c) => c.box >= 3).length;
   const facts: [number | string, string][] = [
-    [LESSONS.filter((l) => progress.lessons[l.id]).length, 'lessons'],
-    [solved, 'tickets'],
-    [MISSIONS.filter((m) => progress.missions[m.id]).length, 'missions'],
+    [here.lessons.filter((l) => progress.lessons[l.id]).length, 'lessons'],
+    ...(pack
+      ? ([
+          [jobs, 'jobs done'],
+          [drills.filter((j) => progress.jobs[j.id]).length, 'exercises'],
+        ] as [number, string][])
+      : ([
+          [solved, 'tickets'],
+          [MISSIONS.filter((m) => progress.missions[m.id]).length, 'missions'],
+        ] as [number, string][])),
     [known, 'cards that stick'],
     [streak(progress.days), 'days in a row'],
     [Object.keys(progress.days).length, 'days in total'],
@@ -63,7 +78,7 @@ export function You() {
       <div className="hub-paper">
         <button type="button" className="rank-card" onClick={() => (sound.key(), set({ sheet: { kind: 'badge' } }))}>
           <span>
-            <small>Mostly Freight, IT</small>
+            <small>{pack ? meta.firm : 'Mostly Freight, IT'}</small>
             <b>{rank.title}</b>
             <i className="bar" aria-hidden="true">
               <i style={{ transform: `scaleX(${next ? (points - rank.at) / (next.at - rank.at) : 1})` }} />
@@ -74,12 +89,16 @@ export function You() {
         </button>
 
         <section>
+          <CareerKey />
+        </section>
+
+        <section>
           <h2>Ready for the job?</h2>
           <button type="button" className="ready-card" onClick={() => (sound.key(), go('ready'))}>
             <Dial percent={percent} />
             <span>
-              <b>{verdict(percent).title}</b>
-              <small>Eight things that job ads ask for. See how far you are.</small>
+              <b>{verdict(percent, !pack).title}</b>
+              <small>What job ads for this career ask for. See how far you are.</small>
             </span>
           </button>
           <div className="stack">

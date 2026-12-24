@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { sound } from '../../audio/sound';
+import { speakerOf } from '../../careers/cast';
 import { PEOPLE } from '../../game/content/people';
 import { haptic } from '../../game/store';
 import type { Step } from '../../school/types';
 import { Key } from '../bits';
 import { Icon } from '../icons';
-import { MagsFace } from '../Mags';
+import { MentorFace } from '../Face';
 import { Showcase } from './Showcase';
 
 type Of<T extends Step['t']> = Extract<Step, { t: T }>;
@@ -27,7 +28,7 @@ export function Read({ step, onDone }: { step: Of<'read'>; onDone: () => void })
       )}
       {step.tip && (
         <div className="tip-line">
-          <MagsFace size={34} />
+          <MentorFace size={34} />
           <p>{step.tip}</p>
         </div>
       )}
@@ -108,9 +109,12 @@ export function Parts({ step, onDone }: { step: Of<'parts'>; onDone: () => void 
 
 const MOODS = ['Furious', 'Annoyed', 'Fine', 'Happy', 'Delighted'];
 
+/** The people from the shipping company have files of their own, everybody else has a name. */
+const personOf = (who: string): { first: string; voice: number } => (who in PEOPLE ? PEOPLE[who as keyof typeof PEOPLE] : speakerOf(who));
+
 /** A phone call you can win or lose. */
 export function Talking({ step, onDone }: { step: Of<'talk'>; onDone: (good: boolean) => void }) {
-  const person = PEOPLE[step.who];
+  const person = personOf(step.who);
   const [turn, setTurn] = useState(0);
   const [mood, setMood] = useState(45);
   const [log, setLog] = useState<{ who: 'they' | 'you' | 'why'; text: string; good?: boolean }[]>([{ who: 'they', text: step.turns[0]!.they }]);

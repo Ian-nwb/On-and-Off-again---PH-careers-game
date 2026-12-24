@@ -11,6 +11,7 @@ import {
   SphereGeometry,
   type Texture,
 } from 'three';
+import type { Look } from '../careers/cast';
 import type { PersonId } from '../game/engine/types';
 import { Kit } from './kit';
 import { INK, RED } from './palette';
@@ -18,17 +19,6 @@ import { INK, RED } from './palette';
 export type CastId = PersonId | 'mags' | 'you';
 /** 0 furious, 1 annoyed, 2 neutral, 3 pleased, 4 delighted, 5 worried, 6 blink, 7 shocked */
 export type FaceId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
-type Hair = 'bob' | 'short' | 'bun' | 'long' | 'curly' | 'bald' | 'spiky' | 'tail' | 'cap' | 'side';
-type Extra = 'glasses' | 'headset' | 'tie' | 'beard' | 'scarf' | 'pearls' | 'lanyard';
-
-interface Look {
-  skin: string;
-  hair: string;
-  style: Hair;
-  top: string;
-  extra?: Extra[];
-}
 
 const LOOKS: Record<CastId, Look> = {
   victoria: { skin: '#f3cdb0', hair: '#2b2238', style: 'bob', top: '#7b5cff', extra: ['pearls'] },
@@ -357,11 +347,11 @@ export class Character {
   calling = false;
 
   constructor(
-    readonly id: CastId,
+    readonly id: string,
     material: MeshLambertMaterial,
     readonly standing = false,
+    look: Look = LOOKS[id as CastId],
   ) {
-    const look = LOOKS[id];
     this.phase = [...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) * 0.37;
     this.blinkAt = 1 + (this.phase % 4);
     this.body = buildBody(look, standing).bake(material);
@@ -376,6 +366,15 @@ export class Character {
     this.headGroup.position.y = HEAD_Y;
     this.group.add(this.body, this.arms, this.headGroup);
     this.show(2, false);
+  }
+
+  /** For guests who leave: gives the memory of the phone back. */
+  dispose() {
+    this.group.traverse((o) => {
+      if (o instanceof ThreeMesh) o.geometry.dispose();
+    });
+    this.map.dispose();
+    this.group.removeFromParent();
   }
 
   get headHeight() {

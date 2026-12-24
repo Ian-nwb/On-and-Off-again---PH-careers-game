@@ -66,7 +66,7 @@ export function Review({ summary }: { summary: ShiftSummary }) {
         {pay > 0 && <Coins n={pay} plus />}
         {promoted && (
           <section className="promoted" aria-label="Promotion">
-            <Badge rank={promoted} fresh />
+            <Badge title={promoted.title} at={promoted.at} fresh />
             <div>
               <h3>New badge: {promoted.title}</h3>
               <p>{promoted.line}</p>

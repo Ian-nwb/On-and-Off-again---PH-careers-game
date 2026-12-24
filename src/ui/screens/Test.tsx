@@ -2,61 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { stage } from '../../game/stage';
 import { type Answer, finishTest, go, useApp } from '../../game/store';
-import { CARDS, COURSES, type Card, courseById } from '../../school';
+import { courseById, school } from '../../school';
+import { isPlacement, paperOf } from '../../school/exams';
 import { Coins, Key } from '../bits';
 import { Icon } from '../icons';
 import { Ask } from '../school/Ask';
 import { Cable } from './Lesson';
-
-const mix = <T,>(items: readonly T[]) =>
-  items
-    .map((x) => [Math.random(), x] as const)
-    .sort((a, b) => a[0] - b[0])
-    .map((x) => x[1]);
-
-interface Paper {
-  title: string;
-  line: string;
-  minutes: number;
-  pass: number;
-  cards: Card[];
-}
-
-/** Pairs and sorting tell you on the way whether you are right, so they are no use in an exam. */
-const EXAM = CARDS.filter((c) => c.question.t !== 'match' && c.question.t !== 'sort');
-
-/** Everything up to job ready. The deep dives are extra, so no exam asks for them. */
-const CORE = COURSES.filter((c) => c.stage < 5);
-const CORE_CARDS = EXAM.filter((x) => CORE.some((c) => c.id === x.course));
-
-/** The same number from every course, topped up at random. */
-function spread(count: number): Card[] {
-  const each = Math.floor(count / CORE.length);
-  const first = CORE.flatMap((c) => mix(EXAM.filter((x) => x.course === c.id)).slice(0, each));
-  const rest = mix(CORE_CARDS.filter((x) => !first.includes(x))).slice(0, count - first.length);
-  return mix([...first, ...rest]);
-}
-
-export function paperOf(id: string): Paper | null {
-  if (id === 'final') return { title: 'Full mock exam', line: '60 questions from everywhere, 60 minutes, no feedback until the end. 75% passes.', minutes: 60, pass: 75, cards: spread(60) };
-  if (id === 'mock') return { title: 'Short mock exam', line: '20 questions from everywhere, 15 minutes. 75% passes.', minutes: 15, pass: 75, cards: spread(20) };
-  if (id === 'place')
-    return {
-      title: 'Find your level',
-      line: 'One question per course, from easy to hard. Guess nothing: if you do not know, pick anything and move on.',
-      minutes: 0,
-      pass: 101,
-      cards: CORE.map((c) => mix(EXAM.filter((x) => x.course === c.id && x.question.t === 'pick'))[0]).filter((c): c is Card => !!c),
-    };
-  const course = courseById(id);
-  return course ? { title: `${course.title}, the test`, line: 'Ten questions, no feedback until the end. 80% passes.', minutes: 0, pass: 80, cards: mix(EXAM.filter((x) => x.course === id)).slice(0, 10) } : null;
-}
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export function Test() {
   const { param } = useApp();
   const id = param ?? '';
+  const place = isPlacement(id);
+  const { courses } = school();
   const [round, setRound] = useState(0);
   // A new round draws new questions.
   const paper = useMemo(() => paperOf(id), [id, round]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -78,7 +37,7 @@ export function Test() {
     setAnswers(full);
     setResult(r);
     sound.stamp();
-    stage.world?.teach(r.passed || id === 'place' ? 'hop' : 'shake');
+    stage.world?.teach(r.passed || place ? 'hop' : 'shake');
   };
 
   const latest = useRef({ answers, finish });
@@ -104,8 +63,8 @@ export function Test() {
 
   if (result) {
     const wrong = paper.cards.filter((_, i) => !answers[i]?.right);
-    const level = id === 'place' ? COURSES.find((c) => wrong.some((w) => w.course === c.id)) : null;
-    const topics = COURSES.map((c) => {
+    const level = place ? courses.find((c) => wrong.some((w) => w.course === c.id)) : null;
+    const topics = courses.map((c) => {
       const mine = paper.cards.map((x, i) => ({ x, ok: !!answers[i]?.right })).filter(({ x }) => x.course === c.id);
       return { c, got: mine.filter((m) => m.ok).length, of: mine.length };
     }).filter((t) => t.of > 0);
@@ -114,7 +73,7 @@ export function Test() {
         <div className="player-room" aria-hidden="true" />
         <div ref={sheet} className="player-sheet">
           <div className="finish">
-            {id === 'place' ? (
+            {place ? (
               <>
                 <h2>{level ? `Start with ${level.title}` : 'You know this already'}</h2>
                 <p>{level ? 'Everything before it is still open, and a quick look never hurts.' : 'Take the full mock exam and see if it holds.'}</p>
@@ -127,7 +86,7 @@ export function Test() {
               </>
             )}
             <Coins n={result.coins} plus />
-            {topics.length > 1 && id !== 'place' && (
+            {topics.length > 1 && !place && (
               <ul className="topics">
                 {topics.map(({ c, got, of }) => (
                   <li key={c.id}>
@@ -142,7 +101,7 @@ export function Test() {
                 ))}
               </ul>
             )}
-            {wrong.length > 0 && id !== 'place' && (
+            {wrong.length > 0 && !place && (
               <section className="missed">
                 <h3>What you missed</h3>
                 <ul>
@@ -164,7 +123,7 @@ export function Test() {
                   Open {level.title}
                 </Key>
               )}
-              {id !== 'place' && (
+              {!place && (
                 <Key
                   look={result.passed ? 'plain' : 'go'}
                   wide

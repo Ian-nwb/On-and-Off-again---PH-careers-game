@@ -11,9 +11,14 @@ import type { Action, Shift, Ticket } from './engine/types';
 import { type Rank, careerPoints, currentWeek, rankAt } from './career';
 import { type CardState, answerCard } from './cards';
 import { type Activity, PLAN_REWARD, logDay, planDone, today } from './days';
-import { type Progress, blank, loadProgress, loadShift, record, saveProgress, saveShift } from './progress';
+import { type Progress, blank, loadDay, loadProgress, loadShift, record, saveProgress, saveShift } from './progress';
 import { stage } from './stage';
 import { newStickers } from './stickers';
+import { openPack, pack } from '../careers';
+import type { CareerRank, Pack } from '../careers/types';
+import { type DayPlan, type DayRun, type DaySummary } from '../work/day';
+import { weekIn } from './ladder';
+import type { OpenJob } from './work';
 
 /** The four places on the bar at the bottom. */
 export type Hub = 'home' | 'learn' | 'lab' | 'you';
@@ -36,10 +41,17 @@ export type Screen =
   | 'game'
   | 'stickers'
   | 'shop'
-  | 'ready';
+  | 'ready'
+  | 'careers'
+  | 'work'
+  | 'job'
+  | 'dayend'
+  | 'offer'
+  | 'tesda'
+  | 'cheats';
 export const HUBS: Hub[] = ['home', 'learn', 'lab', 'you'];
 /** Where "back" leads. Anything not listed goes back to the desk. */
-const PARENT: Partial<Record<Screen, Hub>> = { course: 'learn', lesson: 'learn', test: 'learn', cards: 'learn', glossary: 'learn', runbook: 'learn', interview: 'learn', console: 'lab', build: 'lab', game: 'lab', stickers: 'you', shop: 'you', ready: 'you' };
+const PARENT: Partial<Record<Screen, Hub>> = { course: 'learn', lesson: 'learn', test: 'learn', cards: 'learn', glossary: 'learn', runbook: 'learn', interview: 'learn', console: 'lab', build: 'lab', game: 'lab', stickers: 'you', shop: 'you', ready: 'you', tesda: 'learn', cheats: 'learn', job: 'lab' };
 export type Tool = 'talk' | 'directory' | 'terminal' | 'remote' | 'status' | 'kb' | 'mail' | 'bench';
 export type Sheet = null | { kind: 'ticket'; id: string } | { kind: 'wrap' } | { kind: 'slip'; id: string } | { kind: 'log' } | { kind: 'menu' } | { kind: 'badge' } | { kind: 'backup' } | { kind: 'paper'; id: string };
 
@@ -80,6 +92,19 @@ export interface AppState {
   paused: { shift: string; actions: Action[] } | null;
   intro: { title: string; line: string; twist?: { name: string; line: string } } | null;
   bench: { cable: string | null; port: string | null };
+  /** The other careers: their content, the day that is running, and the job on the desk. */
+  pack: Pack | null;
+  day: { plan: DayPlan; run: DayRun } | null;
+  job: OpenJob | null;
+  dayEnd: DaySummary | null;
+  risen: CareerRank | null;
+  pausedDay: DayRun | null;
+  /** The big title before a day begins. */
+  splash: boolean;
+  /** A career you just walked into for the first time. */
+  welcome: string | null;
+  /** Somebody is on the phone, so there is a window to them. */
+  onCall: boolean;
   /** Bumped whenever the world should look at the state again. */
   tick: number;
 }
@@ -103,6 +128,15 @@ const initial: AppState = {
   paused: null,
   intro: null,
   bench: { cable: null, port: null },
+  pack: null,
+  day: null,
+  job: null,
+  dayEnd: null,
+  risen: null,
+  pausedDay: null,
+  splash: false,
+  welcome: null,
+  onCall: false,
   tick: 0,
 };
 
@@ -161,9 +195,13 @@ export function applySettings() {
 /** Puts a backup in place of what is here. */
 export function restore(progress: Progress) {
   saveShift(null);
-  set({ progress, shift: null, actions: [], paused: null, sheet: null, screen: 'home', power: 'on', week: currentWeek(progress) });
   saveProgress(progress);
+  set({ progress, shift: null, actions: [], paused: null, sheet: null, screen: 'boot', power: 'on', week: currentWeek(progress), day: null, job: null, pausedDay: null, welcome: null });
   applySettings();
+  void openPack(progress.career).then((career) => {
+    if (career !== progress.career) setProgress({ career });
+    set({ pack: pack(), screen: 'home', week: career === 'support' ? currentWeek(progress) : weekIn(progress, career), tick: state.tick + 1 });
+  });
 }
 
 /** One easy call, just to learn where things are. It is not a real shift: nothing is saved, nothing is scored. */
@@ -172,8 +210,9 @@ export const TOUR = 'practice:black-screen';
 /** Steps of the tour. In between, the first call has its own order. */
 export const GUIDE = { hello: 0, call: 1, desk: 2, learn: 3, lab: 4, you: 5, choice: 6 } as const;
 
+/** The first call only exists in the basement. Upstairs the tour begins at the desk. */
 export function startTour() {
-  set({ sheet: null, screen: 'home', param: null, guide: GUIDE.hello });
+  set({ sheet: null, screen: 'home', param: null, guide: state.progress.career === 'support' ? GUIDE.hello : GUIDE.desk });
 }
 export function tourCall() {
   startShift(TOUR, '', '');
@@ -189,21 +228,32 @@ export function endTour(done: boolean) {
 
 /* ---------------------------------------------------------------- start */
 
+/** Switched on, but never chose a floor. */
+const undecided = (p: Progress) => !p.toured && !Object.keys(p.begun).length && !Object.keys(p.best).length;
+
 export function init() {
   const progress = loadProgress();
+  // The other careers live in files of their own, so the desk waits for the right one.
+  const elsewhere = progress.seenIntro && progress.career !== 'support';
   const saved = loadShift();
   const usable = saved && saved.v === ENGINE_VERSION && shiftById(saved.shift) && saved.actions.length > 0 && saved.actions.length <= MAX_ACTIONS;
   set({
     progress,
     paused: usable ? { shift: saved.shift, actions: saved.actions } : null,
     week: currentWeek(progress),
-    screen: progress.seenIntro ? 'home' : 'title',
+    screen: elsewhere ? 'boot' : !progress.seenIntro ? 'title' : undecided(progress) ? 'careers' : 'home',
     power: progress.seenIntro ? 'on' : 'hung',
     // Also for people who come back from version 1: half the building is new.
-    guide: progress.seenIntro && !progress.toured ? GUIDE.hello : null,
+    guide: progress.seenIntro && !progress.toured && !elsewhere && !undecided(progress) ? GUIDE.hello : null,
   });
   if (saved && !usable) saveShift(null);
   applySettings();
+  if (!elsewhere) return;
+  void openPack(progress.career).then((career) => {
+    const day = loadDay();
+    if (career !== progress.career) setProgress({ career });
+    set({ pack: pack(), screen: 'home', week: career === 'support' ? currentWeek(progress) : weekIn(progress, career), pausedDay: day?.id.startsWith(`${career}:`) ? day : null, tick: state.tick + 1 });
+  });
 }
 
 export async function flip() {
@@ -286,7 +336,7 @@ export function finishTest(id: string, answers: Answer[], pass = PASS): { percen
   earn('lesson', coins, {
     tests: { ...p.tests, [id]: { best: Math.max(percent, old?.best ?? 0), passed: passed || !!old?.passed, times: (old?.times ?? 0) + 1, day: today() } },
     // The placement test asks about things nobody has explained yet, so those do not become cards.
-    cards: id === 'place' ? p.cards : withCards(answers),
+    cards: id.endsWith('place') ? p.cards : withCards(answers),
   });
   return { percent, passed, coins };
 }

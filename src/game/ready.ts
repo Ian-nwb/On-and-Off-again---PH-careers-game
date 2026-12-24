@@ -1,11 +1,13 @@
+import { PREFIX } from '../careers/meta';
+import type { Pack, PackArea } from '../careers/types';
 import { FAMILIES } from './content/generated';
 import { TICKETS } from './content/tickets';
 import type { SkillId } from './engine/types';
 import { BROKEN } from '../lab/build';
 import { FAULTS } from '../lab/faults';
 import { MISSIONS } from '../lab/missions';
-import { COURSES, LESSONS, cardId, isQuestion, nextLesson } from '../school';
-import { STORIES, storyDone } from '../school/interview';
+import { type Card, type Course, type School, SUPPORT_SCHOOL, nextLesson, school } from '../school';
+import { STORIES, questionsOf, storyDone } from '../school/interview';
 import { grip } from './cards';
 import type { Progress } from './progress';
 import type { Screen } from './store';
@@ -26,7 +28,14 @@ export interface Area {
   /** Hands-on work, from 0 to 1. */
   practice: (p: Progress) => number;
   /** Where to practise. */
-  go: { screen: Screen; param?: string; text: string };
+  go: Way;
+  /** Two ways to the same goal: only the better one of the courses counts. */
+  either?: boolean;
+}
+export interface Way {
+  screen: Screen;
+  param?: string;
+  text: string;
 }
 
 export const AREAS: Area[] = [
@@ -40,7 +49,35 @@ export const AREAS: Area[] = [
   { id: 'job', name: 'Getting the job', ad: 'What happens before all of that', courses: ['ops', 'hired'], practice: (p) => 0.5 * part(Object.values(p.interview).filter((x) => x === 'got').length, 30) + 0.5 * part(STORIES.filter((s) => storyDone(p.stories[s.id])).length, 4), go: { screen: 'interview', text: 'Interview practice' } },
 ];
 
-const cardsOf = new Map(COURSES.map((c) => [c.id, c.lessons.flatMap((l) => l.steps.filter(isQuestion).map(cardId))]));
+/* ------------------------------------------------------ the upper floors */
+
+/** Exercises and work days: a good one counts fully, a try counts a little. */
+function practised(p: Progress, a: PackArea): number {
+  const jobs = a.jobs.map((id) => p.jobs[id]).map((j) => (!j ? 0 : j.stars >= 4 ? 1 : j.stars === 3 ? 0.75 : 0.3));
+  const hands = jobs.length ? jobs.reduce<number>((s, x) => s + x, 0) / jobs.length : 0;
+  if (!a.game) return hands;
+  const speed = game(p, a.game[0], a.game[1]);
+  return jobs.length ? hands * 0.75 + speed * 0.25 : speed;
+}
+const talked = (p: Progress, pack: Pack) => {
+  const known = questionsOf(pack).filter((q) => p.interview[q.id] === 'got').length;
+  return 0.5 * part(known, 25) + 0.5 * part(STORIES.filter((s) => storyDone(p.stories[s.id])).length, 4);
+};
+const ways = new Map<string, Area[]>();
+export function areasOf(pack: Pack | null): Area[] {
+  if (!pack) return AREAS;
+  const have = ways.get(pack.id);
+  if (have) return have;
+  const list = pack.areas.map(
+    (a): Area => ({
+      ...a,
+      practice: a.id === 'job' ? (p) => talked(p, pack) : (p) => practised(p, a),
+      go: a.id === 'job' ? { screen: 'interview', text: 'Interview practice' } : { screen: 'lab', text: 'Exercises in the lab' },
+    }),
+  );
+  ways.set(pack.id, list);
+  return list;
+}
 
 export interface Score {
   area: Area;
@@ -51,24 +88,38 @@ export interface Score {
   total: number;
 }
 /** Reading counts for less than half. Doing, remembering and being tested make up the rest. */
-export function scoreOf(p: Progress, area: Area): Score {
-  const list = LESSONS.filter((l) => area.courses.some((c) => COURSES.find((x) => x.id === c)!.lessons.includes(l)));
-  const lessons = part(list.filter((l) => p.lessons[l.id]).length, list.length);
-  const test = area.courses.reduce((s, c) => s + (p.tests[c]?.passed ? 1 : 0), 0) / area.courses.length;
-  const cards = grip(p.cards, area.courses.flatMap((c) => cardsOf.get(c) ?? []));
+export function scoreOf(p: Progress, area: Area, s: School = SUPPORT_SCHOOL): Score {
+  const done = (c: Course) => c.lessons.filter((l) => p.lessons[l.id]).length;
+  let courses = area.courses.flatMap((id) => s.courses.find((c) => c.id === id) ?? []);
+  if (area.either) courses = [...courses].sort((a, b) => done(b) / b.lessons.length - done(a) / a.lessons.length).slice(0, 1);
+  const lessons = part(courses.reduce((n, c) => n + done(c), 0), courses.reduce((n, c) => n + c.lessons.length, 0) || 1);
+  const test = courses.reduce((n, c) => n + (p.tests[c.id]?.passed ? 1 : 0), 0) / Math.max(1, courses.length);
+  const cards = grip(p.cards, courses.flatMap((c) => cardsOf(s, c)));
   const practice = area.practice(p);
   return { area, lessons, test, cards, practice, total: 0.4 * lessons + 0.15 * test + 0.2 * cards + 0.25 * practice };
 }
-export const scores = (p: Progress): Score[] => AREAS.map((a) => scoreOf(p, a));
+const hands = new WeakMap<Course, string[]>();
+function cardsOf(s: School, c: Course): string[] {
+  const have = hands.get(c);
+  if (have) return have;
+  const list = s.cards.filter((x: Card) => x.course === c.id).map((x) => x.id);
+  hands.set(c, list);
+  return list;
+}
+/** Without a pack this is the help desk in the basement, whatever is open upstairs. */
+export const scores = (p: Progress, pack: Pack | null = null): Score[] => areasOf(pack).map((a) => scoreOf(p, a, pack ? school() : SUPPORT_SCHOOL));
+/** Every id of a career begins with the same short word. */
+export const prefixOf = (pack: Pack) => PREFIX[pack.id];
+
 export const readiness = (list: Score[]) => Math.round((list.reduce((s, x) => s + x.total, 0) / list.length) * 100);
 
-export function verdict(percent: number): { title: string; line: string } {
+export function verdict(percent: number, support = true): { title: string; line: string } {
   if (percent >= 85) return { title: 'They should call you', line: 'You know more than many people who already do this. Send the applications, and keep the cards warm.' };
   if (percent >= 70) return { title: 'Ready to apply', line: 'Really. Nobody meets every line of a job ad. Apply now, and learn the rest while you wait for answers.' };
   if (percent >= 50) return { title: 'You would survive a week', line: 'The basics sit. Start writing your resume now, because that takes longer than you think.' };
-  if (percent >= 30) return { title: 'You can follow the conversation', line: 'You understand what they talk about. Now do more with your hands: tickets, missions, broken PCs.' };
+  if (percent >= 30) return { title: 'You can follow the conversation', line: support ? 'You understand what they talk about. Now do more with your hands: tickets, missions, broken PCs.' : 'You understand what they talk about. Now do more with your hands: exercises in the lab, and whole work days.' };
   if (percent >= 10) return { title: 'On your way', line: 'A bit every day beats a lot on Sunday. The streak is there to remind you.' };
-  return { title: 'Everybody starts here', line: 'Even Mags. She once called the help desk because her monitor was off.' };
+  return { title: 'Everybody starts here', line: support ? 'Even Mags. She once called the help desk because her monitor was off.' : 'Everybody upstairs did. Most of them only admit it after lunch.' };
 }
 
 /** The one thing that helps most right now. */
@@ -76,7 +127,7 @@ export function nextStep(p: Progress, list: Score[]): { text: string; screen: Sc
   const next = nextLesson(p.lessons);
   if (next && readiness(list) < 8) return { text: next.title, screen: 'lesson', param: next.id };
   const { area, lessons, practice } = [...list].sort((a, b) => a.total - b.total)[0]!;
-  const courses = area.courses.map((id) => COURSES.find((c) => c.id === id)!);
+  const courses = area.courses.flatMap((id) => school().courses.find((c) => c.id === id) ?? []);
   const lesson = courses.flatMap((c) => c.lessons).find((l) => !p.lessons[l.id]);
   if (lesson && lessons <= practice + 0.35) return { text: lesson.title, screen: 'lesson', param: lesson.id };
   if (practice < 0.8) return { text: area.go.text, screen: area.go.screen, param: area.go.param ?? null };
@@ -85,8 +136,10 @@ export function nextStep(p: Progress, list: Score[]): { text: string; screen: Sc
 }
 
 /** Honest lines for a resume. Only what really happened, and always with the word that says where. */
-export function resumeLines(p: Progress): string[] {
+export function resumeLines(p: Progress, pack: Pack | null = null): string[] {
+  if (pack) return pack.resume(p, Object.entries(p.jobs).filter(([id]) => id.startsWith(`${prefixOf(pack)}-`)).reduce((n, [, j]) => n + j.times, 0));
   const out: string[] = [];
+  const { lessons: LESSONS, courses: COURSES } = SUPPORT_SCHOOL;
   const lessons = LESSONS.filter((l) => p.lessons[l.id]).length;
   const passed = COURSES.filter((c) => p.tests[c.id]?.passed);
   if (lessons >= 10) out.push(`Self-taught IT support fundamentals: ${lessons} structured lessons on Windows, networking, accounts, hardware and security${passed.length ? `, with ${passed.length} course ${passed.length === 1 ? 'test' : 'tests'} passed` : ''}`);

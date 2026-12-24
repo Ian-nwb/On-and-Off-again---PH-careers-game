@@ -38,18 +38,18 @@ export const nextRank = (points: number): Rank | null => RANKS.find((r) => r.at 
 /** The week you are in: the first one whose Friday is still ahead of you. */
 export function currentWeek(p: Progress): number {
   let week = 1;
-  while (cleared(p, weekId(week, 'fri')) && (week > 1 || p.signature)) week++;
+  while (cleared(p, weekId(week, 'fri')) && (week > 1 || p.signed.support)) week++;
   return week;
 }
 
 /** Friday of week 1 is behind you and Nina is waiting with a pen. */
-export const contractDue = (p: Progress) => cleared(p, 'fri') && !p.signature;
+export const contractDue = (p: Progress) => cleared(p, 'fri') && !p.signed.support;
 
 export function dayOpen(p: Progress, week: number, index: number): boolean {
   const id = weekId(week, DAYS[index]!.id);
   if (p.best[id]) return true;
   if (index > 0) return cleared(p, weekId(week, DAYS[index - 1]!.id));
-  return week === 1 || (cleared(p, weekId(week - 1, 'fri')) && !!p.signature);
+  return week === 1 || (cleared(p, weekId(week - 1, 'fri')) && !!p.signed.support);
 }
 
 /** What comes after a finished shift. */

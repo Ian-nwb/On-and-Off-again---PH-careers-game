@@ -1,6 +1,7 @@
 import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { type Glow, Kit, roomMaterial } from './kit';
 import { INK, PAPER, RED, WIRE } from './palette';
+import type { Look } from '../careers/cast';
 import { Character } from './people';
 import type { Shot } from './rig';
 
@@ -10,7 +11,9 @@ const HOME = new Vector3(-60, 0, 0);
 /** The training room: Mags, a whiteboard, and a chair for you. */
 export class Classroom {
   readonly group = new Group();
-  readonly mags: Character;
+  /** Mags in the basement, somebody else on every other floor. */
+  teacher!: Character;
+  private readonly material;
   private readonly glow: Glow = { value: new Color('#fff2de').multiplyScalar(0.36) };
   private readonly canvas = document.createElement('canvas');
   private readonly texture: CanvasTexture;
@@ -19,7 +22,8 @@ export class Classroom {
   constructor() {
     this.group.position.copy(HOME);
     this.group.visible = false;
-    const material = roomMaterial(this.glow);
+    this.material = roomMaterial(this.glow);
+    const material = this.material;
     const k = new Kit();
     k.box(16, 0.2, 6, 0, -0.1, 1.4, '#3e8f86', { r: 0 }).box(16, 12, 0.14, 0, 6, -1.4, '#9be3d0', { r: 0 });
     k.box(16, 0.16, 0.06, 0, 0.09, -1.31, PAPER, { r: 0 });
@@ -49,12 +53,18 @@ export class Classroom {
     board.position.set(-0.82, 1.76, -1.25);
     this.group.add(board);
 
-    this.mags = new Character('mags', material, true);
-    this.mags.group.position.set(1.28, 0, -0.55);
-    this.mags.group.rotation.y = -0.22;
-    this.mags.setFace(3);
-    this.group.add(this.mags.group);
+    this.setTeacher('mags');
     this.write('Hello', '');
+  }
+
+  setTeacher(id: string, look?: Look) {
+    if (this.teacher?.id === id) return;
+    this.teacher?.dispose();
+    this.teacher = new Character(id, this.material, true, look);
+    this.teacher.group.position.set(1.28, 0, -0.55);
+    this.teacher.group.rotation.y = -0.22;
+    this.teacher.setFace(3);
+    this.group.add(this.teacher.group);
   }
 
   shot(frame: 'hub' | 'lesson'): Shot {
@@ -103,6 +113,6 @@ export class Classroom {
   }
 
   update(t: number, now: number) {
-    if (this.group.visible) this.mags.update(t, now);
+    if (this.group.visible) this.teacher.update(t, now);
   }
 }

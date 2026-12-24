@@ -8,6 +8,7 @@ import { sound } from '../../audio/sound';
 import { Wires } from '../bits';
 import { Icon } from '../icons';
 import { Purse } from '../Tabs';
+import { CareerKey } from './TimeCard';
 
 /** The time card: pick a day, punch in. */
 export function Home() {
@@ -49,6 +50,7 @@ export function Home() {
         </h1>
         <Purse />
       </header>
+      <CareerKey news={!Object.keys(progress.begun).length} />
 
       <div ref={card} className="timecard">
         <Wires />

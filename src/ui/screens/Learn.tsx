@@ -4,7 +4,8 @@ import { dueCards } from '../../game/cards';
 import { PLAN, PLAN_REWARD, today } from '../../game/days';
 import { stage } from '../../game/stage';
 import { go, useApp } from '../../game/store';
-import { CARDS, COURSES, type Course as CourseType, LESSONS, STAGES, cardById, courseById, courseOf, minutesOf, nextLesson } from '../../school';
+import { type Course as CourseType, cardById, courseById, courseOf, minutesOf, nextLesson, school } from '../../school';
+import { examId } from '../../school/exams';
 import { Coins, Key, Stars } from '../bits';
 import { Icon } from '../icons';
 import { Thing } from '../school/Thing';
@@ -37,16 +38,18 @@ function Row({ course }: { course: CourseType }) {
 /** From zero to job ready, in one long list. */
 export function Learn() {
   const { progress } = useApp();
+  const here = school();
+  const support = here.id === 'support';
   const next = nextLesson(progress.lessons);
-  const done = LESSONS.filter((l) => progress.lessons[l.id]).length;
+  const done = here.lessons.filter((l) => progress.lessons[l.id]).length;
   const due = dueCards(progress.cards, (id) => !!cardById(id)).length;
   const log = progress.days[today()] ?? {};
   const listDone = PLAN.every((p) => log[p.what]);
   const doing = { lesson: () => (next ? go('lesson', next.id) : go('cards')), cards: () => go('cards'), shift: () => go('home') };
 
   useEffect(() => {
-    stage.world?.classroom.write(done ? (next?.title ?? 'You know it all') : 'From zero to job ready', done ? `${done} of ${LESSONS.length} lessons` : `${LESSONS.length} lessons`);
-  }, [done, next]);
+    stage.world?.classroom.write(done ? (next?.title ?? 'You know it all') : 'From zero to job ready', done ? `${done} of ${here.lessons.length} lessons` : `${here.lessons.length} lessons`);
+  }, [done, next, here]);
 
   return (
     <main className="hub learn">
@@ -70,8 +73,8 @@ export function Learn() {
         ) : (
           <p className="lead">You finished every lesson. The cards keep it that way.</p>
         )}
-        {done === 0 && !progress.tests.place && (
-          <button type="button" className="text-link" onClick={() => (sound.key(), go('test', 'place'))}>
+        {done === 0 && !progress.tests[examId('place')] && (
+          <button type="button" className="text-link" onClick={() => (sound.key(), go('test', examId('place')))}>
             I know a few things already. Find my level
           </button>
         )}
@@ -96,14 +99,14 @@ export function Learn() {
           </ul>
         </section>
 
-        {STAGES.map((s, i) => (
+        {here.stages.map((s, i) => (
           <section key={s.name} className="stage-list">
             <h2>
               <span className="mono">{i}</span> {s.name}
             </h2>
             <p className="quiet">{s.line}</p>
             <ul className="courses">
-              {COURSES.filter((c) => c.stage === i).map((c) => (
+              {here.courses.filter((c) => c.stage === i).map((c) => (
                 <Row key={c.id} course={c} />
               ))}
             </ul>
@@ -113,10 +116,10 @@ export function Learn() {
         <section className="stage-list">
           <h2>Exams</h2>
           <div className="row even">
-            <Key icon="clock" onClick={() => (sound.key(), go('test', 'mock'))}>
+            <Key icon="clock" onClick={() => (sound.key(), go('test', examId('mock')))}>
               Short, 20 questions
             </Key>
-            <Key icon="shield" onClick={() => (sound.key(), go('test', 'final'))}>
+            <Key icon="shield" onClick={() => (sound.key(), go('test', examId('final')))}>
               Full, 60 questions
             </Key>
           </div>
@@ -124,9 +127,20 @@ export function Learn() {
         <section className="stage-list">
           <h2>Look things up</h2>
           <div className="stack">
-            <Key look="soft" wide icon="kb" onClick={() => (sound.key(), go('runbook'))}>
-              Runbook: fixes, cases and skills
-            </Key>
+            {support ? (
+              <>
+                <Key look="soft" wide icon="kb" onClick={() => (sound.key(), go('runbook'))}>
+                  Runbook: fixes, cases and skills
+                </Key>
+                <Key look="soft" wide icon="shield" onClick={() => (sound.key(), go('tesda'))}>
+                  The TESDA list
+                </Key>
+              </>
+            ) : (
+              <Key look="soft" wide icon="kb" onClick={() => (sound.key(), go('cheats'))}>
+                Cheat sheets
+              </Key>
+            )}
             <Key look="soft" wide icon="search" onClick={() => (sound.key(), go('glossary'))}>
               Word list
             </Key>
@@ -135,7 +149,7 @@ export function Learn() {
             </Key>
           </div>
         </section>
-        <p className="quiet center">{CARDS.length} questions in here. No, you do not have to know them today.</p>
+        <p className="quiet center">{here.cards.length} questions in here. No, you do not have to know them today.</p>
       </div>
     </main>
   );
@@ -146,7 +160,7 @@ export function Course() {
   const { param, progress } = useApp();
   const course = courseById(param);
   useEffect(() => {
-    if (course) stage.world?.classroom.write(course.title, STAGES[course.stage]!.name);
+    if (course) stage.world?.classroom.write(course.title, school().stages[course.stage]?.name ?? '');
   }, [course]);
   if (!course) return null;
   const done = course.lessons.filter((l) => progress.lessons[l.id]).length;
