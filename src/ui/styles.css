@@ -495,7 +495,9 @@ h3 {
 }
 .title-foot {
   margin-top: auto;
-  padding: 0 1.3rem calc(var(--safe-b) + 1.6rem);
+  padding: 2.4rem 1.3rem calc(var(--safe-b) + 1.6rem);
+  /* On short phones the tower reaches down to here. */
+  background: linear-gradient(transparent, var(--sky) 2.6rem);
   display: grid;
   gap: 0.9rem;
   opacity: 0;

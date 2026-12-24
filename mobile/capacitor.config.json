@@ -6,7 +6,9 @@
   "zoomEnabled": false,
   "plugins": {
     "SystemBars": {
-      "insetsHandling": "css"
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "LIGHT"
     }
   }
 }

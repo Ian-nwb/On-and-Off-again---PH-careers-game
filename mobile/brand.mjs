@@ -52,8 +52,11 @@ await patch(`${main}/res/values/styles.xml`, [
         <item name="windowSplashScreenAnimatedIcon">@drawable/switch_icon</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`,
   ],
+  // Older phones show the window behind the status bar. White would look like a mistake.
+  ['<item name="android:background">@null</item>', '<item name="android:background">@null</item>\n        <item name="android:windowBackground">@color/morning</item>'],
 ]);
 await patch(`${main}/res/values/ic_launcher_background.xml`, [['#FFFFFF', '#1b1e3c']]);
+await writeFile(`${main}/res/values/colors.xml`, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="morning">#ffd9c4</color>\n</resources>\n');
 
 // The rocker switch from src/app/icon.svg, centred in the safe zone of an adaptive icon.
 const shapes = (dark, red, white) => `
