@@ -108,7 +108,15 @@ async function touch(x, y, ms = 0) {
   if (ms) adb('shell', 'input', 'swipe', ...at, ...at, String(ms));
   else adb('shell', 'input', 'tap', ...at);
 }
-async function tap(text, scope = 'button, [role=button], a') {
+/** Like a person: if nothing happened, look again and tap once more. Says so, because it should not be necessary. */
+async function tap(text, scope) {
+  for (let go = 1; go <= 3; go++) {
+    if (await tapOnce(text, scope)) return;
+    console.log(`     tap ${go} on "${text}" went nowhere: ${await run(() => window.seen.join(' ') || 'no touch arrived')}`);
+  }
+  throw new Error(`"${text}" does not react`);
+}
+async function tapOnce(text, scope = 'button, [role=button], a') {
   const at = await until(
     `find "${text}"`,
     async (text, scope) => {
@@ -116,18 +124,33 @@ async function tap(text, scope = 'button, [role=button], a') {
       const el = all.find((e) => (e.getAttribute('aria-label') ?? e.textContent).trim() === text) ?? all.find((e) => (e.getAttribute('aria-label') ?? '').startsWith(text) || e.textContent.trim().startsWith(text)) ?? all.find((e) => e.textContent.includes(text));
       if (!el) return null;
       el.scrollIntoView({ block: 'center' });
-      // Nobody hits a button that is still flying in.
+      // Nobody hits a button that is still flying in. Frames count here, because this phone is slow.
       const before = el.getBoundingClientRect();
-      await new Promise((r) => setTimeout(r, 150));
+      for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
+      await new Promise((r) => setTimeout(r, 200));
       const r = el.getBoundingClientRect();
       if (Math.hypot(r.x - before.x, r.y - before.y) > 1) return null;
+      window.seen = [];
+      window.reacted = false;
+      if (!window.watching) {
+        window.watching = true;
+        const name = (t) => (t.closest?.('button, a, [role]') ?? t).className?.toString().split(' ')[0] || t.nodeName;
+        for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'contextmenu', 'click']) addEventListener(k, (e) => window.seen.push(`${k}@${Math.round(e.clientX)},${Math.round(e.clientY)}:${name(e.target)}`), true);
+      }
+      for (const k of ['click', 'pointerdown']) el.addEventListener(k, () => (window.reacted ||= k === 'click' || !(el instanceof HTMLElement)), { capture: true, once: true });
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     },
     text,
     scope,
   );
   await touch(at.x, at.y);
-  await wait(700);
+  let ok = false;
+  for (let i = 0; i < 10 && !ok; i++) {
+    await wait(300);
+    ok = await run(() => window.reacted);
+  }
+  await wait(500);
+  return ok;
 }
 /** A button that belongs to Android and not to the page. */
 async function press(id) {

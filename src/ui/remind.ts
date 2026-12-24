@@ -31,6 +31,8 @@ const at = (time: string, days: number) => {
 export async function plan(p: Progress) {
   if (!canRemind()) return;
   try {
+    // You are here now, so nobody has to call you any more.
+    await LocalNotifications.removeAllDeliveredNotifications();
     const old = await LocalNotifications.getPending();
     if (old.notifications.length) await LocalNotifications.cancel({ notifications: old.notifications.map(({ id }) => ({ id })) });
     const time = p.settings.remind;

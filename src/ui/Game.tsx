@@ -50,7 +50,12 @@ export function Game() {
   const { shift, sheet, screen, param, progress } = app;
   // Learned something today? Then the reminder for today is off, and the next ones are planned.
   const here = !!progress.days[today()];
-  useEffect(() => void plan(getState().progress), [here]);
+  useEffect(() => {
+    const wake = () => void (document.hidden || plan(getState().progress));
+    wake();
+    document.addEventListener('visibilitychange', wake);
+    return () => document.removeEventListener('visibilitychange', wake);
+  }, [here]);
 
   const active = activeTicket(shift);
   const about = sheet && 'id' in sheet ? shift?.tickets.find((t) => t.id === sheet.id) : null;
