@@ -15,7 +15,7 @@ export function scoreWrite(job: WriteJob, picks: number[]): Outcome {
   job.slots.forEach((s, i) => {
     const o = s.options[picks[i] ?? -1];
     sum += o?.[1] ?? 0;
-    (o && o[1] >= 0.95 ? good : bad).push(`${s.ask}: ${o?.[2] ?? 'left out'}`);
+    (o && o[1] >= 0.95 ? good : bad).push(`${s.ask}${s.ask.endsWith('?') ? '' : ':'} ${o?.[2] ?? 'left out'}`);
   });
   return { score: pct(sum / job.slots.length), good, bad };
 }

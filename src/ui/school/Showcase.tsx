@@ -64,6 +64,25 @@ export function Showcase({ show }: { show: Show }) {
         </ul>
       );
     }
+    case 'tacc':
+      return (
+        <figure className="s-tacc">
+          <figcaption>{show.name}</figcaption>
+          {(['dr', 'cr'] as const).map((side) => (
+            <section key={side}>
+              <h4>{side === 'dr' ? 'Debit' : 'Credit'}</h4>
+              <dl>
+                {show[side].map(([what, sum]) => (
+                  <div key={what}>
+                    <dt>{what}</dt>
+                    <dd>{sum}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </figure>
+      );
     case 'dialog':
       return (
         <div className="s-dialog">

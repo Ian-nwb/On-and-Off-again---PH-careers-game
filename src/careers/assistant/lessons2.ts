@@ -135,7 +135,7 @@ export const vaadmin: Course = {
           ['Station House, it is the cheapest', 'With parking it is not.'],
           ['The Elm, it is the closest', 'And where does the van sleep?'],
           ['All three are nice', 'Then why did he ask you?'],
-        ]),
+        ], table(['Hotel', 'Night', 'Parking'], ['Bluebird Inn', '$109', 'free, fits a van'], ['Station House', '$95', '$20 a day'], ['The Elm', '$140', 'none'])),
         read('Is it true?', ['Look at the date of the page. Look who wrote it, and what they sell. A test of ten drills on the website of a drill maker is an ad.', 'For numbers that matter: two sources that did not copy from each other.']),
         sort('Trust it, or check again?', { 'Good source': ['The price on the page of the hotel itself', 'The rules on the website of the embassy'], 'Check again': ['A comment from 2019', 'A blog with "best of" links that all go to one shop'] }, 'And if a robot gave you the answer, it goes into the right column until you have seen it yourself.'),
         spot('Which line should not go to the client like that?', ['Bluebird Inn, 109 dollars, checked today at 10:00', 'Free cancellation until the day before', 'Somebody on the internet said that it is noisy', 'I would take this one: cheapest with parking'], 2, 'Who, when, and is it still like that? Find out, or leave it out.'),

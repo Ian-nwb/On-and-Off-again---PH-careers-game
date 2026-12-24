@@ -10,6 +10,7 @@ export type { Pack } from './types';
 const PACKS: Partial<Record<CareerId, () => Promise<{ pack: Pack }>>> = {
   callcenter: () => import('./callcenter'),
   assistant: () => import('./assistant'),
+  books: () => import('./books'),
 };
 
 const loaded = new Map<CareerId, { pack: Pack; school: School }>();

@@ -954,6 +954,52 @@
 .s-bars li:nth-child(4n) i {
   background: var(--brown);
 }
+.s-tacc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  padding: 0.7rem 0.4rem 0.9rem;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.s-tacc figcaption {
+  grid-column: 1 / -1;
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid var(--ink);
+  font: 400 1.125rem/1.1 var(--display);
+  text-align: center;
+}
+.s-tacc section {
+  padding: 0.45rem 0.6rem 0;
+}
+.s-tacc section + section {
+  border-left: 3px solid var(--ink);
+}
+.s-tacc h4 {
+  color: var(--ink-2);
+  font-size: 0.8438rem;
+  font-weight: 600;
+}
+.s-tacc section + section h4 {
+  text-align: right;
+}
+.s-tacc dl {
+  margin: 0;
+}
+.s-tacc dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  padding: 0.22rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.s-tacc dd {
+  margin: 0 0 0 auto;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
 .s-dialog {
   border-radius: 10px;
   background: var(--paper);

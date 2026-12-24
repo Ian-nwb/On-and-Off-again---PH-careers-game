@@ -54,6 +54,7 @@ export type Show =
   | { k: 'table'; head: string[]; rows: string[][] }
   | { k: 'stack'; layers: [string, string][] }
   | { k: 'bars'; unit?: string; bars: [string, number, string][] }
+  | { k: 'tacc'; name: string; dr: [string, string][]; cr: [string, string][] }
   | { k: 'dialog'; title: string; text: string; buttons: string[] }
   | { k: 'note'; title: string; lines: [string, string][] }
   | { k: 'chat'; lines: [string, string][] }
@@ -173,6 +174,8 @@ export const term = (...lines: string[]): Show => ({ k: 'term', lines });
 export const table = (head: string[], ...rows: string[][]): Show => ({ k: 'table', head, rows });
 export const stack = (...layers: [string, string][]): Show => ({ k: 'stack', layers });
 export const bars = (...list: [string, number, string][]): Show => ({ k: 'bars', bars: list });
+/** An account the way bookkeepers draw it: a big T, left and right. */
+export const tacc = (name: string, dr: [string, string][], cr: [string, string][]): Show => ({ k: 'tacc', name, dr, cr });
 export const dialog = (title: string, text: string, ...buttons: string[]): Show => ({ k: 'dialog', title, text, buttons });
 export const note = (title: string, lines: Record<string, string>): Show => ({ k: 'note', title, lines: Object.entries(lines) });
 export const chat = (...lines: [string, string][]): Show => ({ k: 'chat', lines });
