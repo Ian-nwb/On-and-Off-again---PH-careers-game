@@ -85,7 +85,7 @@ npm run site         # http://localhost:5173
 npm run site:build   # makes site/dist
 ```
 
-To put it online, import this repository at [vercel.com/new](https://vercel.com/new) and press **Deploy**. `vercel.json` already says what to build. After that, `/apk` behind your address is a short link straight to the file.
+To put it online, import this repository at [vercel.com/new](https://vercel.com/new), name the project `off-and-on-again` (Vercel takes neither capital letters nor three dashes in a row), and press **Deploy**. `vercel.json` already says what to build. After that, `/apk` behind your address is a short link straight to the file.
 
 ## How it works
 
