@@ -11,9 +11,9 @@ const PLACES = ['Malabon', 'Pasig', 'Cebu', 'Davao', 'Iloilo', 'Baguio', 'Laguna
 
 const router = (r: Rng, level: Level): SetupJob => {
   const place = r.pick(PLACES);
-  const user = `freight-${place.toLowerCase()}@koneksyon`;
+  const user = `halohalo-${place.toLowerCase()}@koneksyon`;
   const pass = `${r.pick(['Tilapia', 'Kamote', 'Bangus', 'Calamansi', 'Pandesal', 'Jeepney'])}-${digits(r, 2)}-${r.pick(['Rain', 'Moon', 'Rice', 'Stone', 'Wind'])}`;
-  const ssid = `Freight-${place}`;
+  const ssid = `HaloHalo-${place}`;
   const from = r.pick([50, 100, 120]);
   const to = from + r.pick([50, 79, 99]);
   const printer = r.int(5, 40);
@@ -132,7 +132,7 @@ const heat = (r: Rng, level: Level): LogsJob => {
     why: { fine: 'Below 80 at full load, no throttling. It is ready', fan: 'The plug of the fan was not on the board. Happens to everybody, once', dust: 'Three years of dust in the cooler. Power off, compressed air, outside', paste: 'Between chip and cooler the paste is missing or dry' }[kind],
   });
   const old = kind === 'dust' || (kind === 'fine' && r.next() < 0.4);
-  const pc = `MF-DT-0${r.int(100, 399)}`;
+  const pc = `HH-DT-0${r.int(100, 399)}`;
   return {
     kind: 'logs',
     id: 'it-f',
@@ -155,7 +155,7 @@ const list = (r: Rng, level: Level): EncodeJob => {
   const used = new Set<string>();
   const records = Array.from({ length: 1 + level }, () => {
     let tag = '';
-    do tag = `${r.pick(['MF-DT', 'MF-LT'])}-0${r.int(100, 499)}`;
+    do tag = `${r.pick(['HH-DT', 'HH-LT'])}-0${r.int(100, 499)}`;
     while (used.has(tag));
     used.add(tag);
     const serial = Array.from({ length: 7 }, (_, i) => (i % 3 === 1 ? r.pick('BCDFGHJKLMNPQRTVWXZ'.split('')) : String(r.int(2, 9)))).join('');

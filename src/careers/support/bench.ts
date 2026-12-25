@@ -79,7 +79,7 @@ export const install: SetupJob = {
   learn: 'set-windows',
   rig: 'setup',
   start: { d0: 'efi,msr,win,rec' },
-  paper: { look: 'note', head: 'Order 307', rows: [['For', 'Cora, Finance'], ['Windows', '11, has to join the domain'], ['Name', 'MF-DT-0307'], ['Old data', 'none, checked']] },
+  paper: { look: 'note', head: 'Order 307', rows: [['For', 'Cora, Finance'], ['Windows', '11, has to join the domain'], ['Name', 'HH-DT-0307'], ['Old data', 'none, checked']] },
   goals: [
     { text: 'Language, time and currency: Philippines', hint: 'The first list on the first page.', done: (v) => v.lang === 'ph' },
     { text: 'It has to join the domain. Choose the edition that can do that', hint: 'Home cannot do it. Pro can.', done: (v) => v.edition === 'pro' },
@@ -87,11 +87,11 @@ export const install: SetupJob = {
     { text: 'Delete all old partitions of disk 0', hint: 'Tap one, then "Delete". Four times.', done: (v) => v.kind === 'custom' && v.d0 === '' },
     { text: 'Install Windows into the empty space', hint: 'Tap the unallocated space, then "Next".', done: (v) => !!v.installed },
     { text: 'Restart it so that the setup does not begin again', hint: 'What is still in the PC?', done: (v) => !!v.installed && !v.stickIn },
-    { text: 'Country, and the name from the order', hint: 'MF-DT-0307, exactly like that.', done: (v) => v.region === 'ph' && v.pcname === 'MF-DT-0307' },
+    { text: 'Country, and the name from the order', hint: 'HH-DT-0307, exactly like that.', done: (v) => v.region === 'ph' && v.pcname === 'HH-DT-0307' },
     { text: 'It belongs to the company', hint: 'Set up for work or school.', done: (v) => v.account === 'work' },
     { text: 'No advertising ID, no optional data. Then on to the desktop', hint: 'Two of the three switches go off.', done: (v) => !!v.ready && !v.ads && !v.diag },
   ],
-  solution: ['set:lang=ph', 'do:next', 'set:edition=pro', 'do:next', 'set:terms=true', 'do:next', 'do:custom', 'set:row=efi', 'do:del', 'set:row=msr', 'do:del', 'set:row=win', 'do:del', 'set:row=rec', 'do:del', 'set:row=free', 'do:next', 'do:pull', 'set:region=ph', 'do:next', 'set:pcname=MF-DT-0307', 'do:next', 'do:work', 'set:diag=false', 'set:ads=false', 'do:next'],
+  solution: ['set:lang=ph', 'do:next', 'set:edition=pro', 'do:next', 'set:terms=true', 'do:next', 'do:custom', 'set:row=efi', 'do:del', 'set:row=msr', 'do:del', 'set:row=win', 'do:del', 'set:row=rec', 'do:del', 'set:row=free', 'do:next', 'do:pull', 'set:region=ph', 'do:next', 'set:pcname=HH-DT-0307', 'do:next', 'do:work', 'set:diag=false', 'set:ads=false', 'do:next'],
   after: 'That was one. For four hundred there is a system that does it by itself. But you have to have done it by hand once, otherwise you do not know what it is doing.',
 };
 
@@ -226,7 +226,7 @@ export const bag: CasesJob = {
   after: 'And a sandwich. The sandwich always stands on the list, it is only never on the paper.',
 };
 
-const PROVIDER: Values = { ispuser: 'freight-malabon@koneksyon', isppass: 'Tilapia-77-Rain' };
+const PROVIDER: Values = { ispuser: 'halohalo-malabon@koneksyon', isppass: 'Tilapia-77-Rain' };
 export const router: SetupJob = {
   kind: 'setup',
   id: 'it-router',
@@ -237,21 +237,21 @@ export const router: SetupJob = {
   learn: 'net-router',
   rig: 'router',
   start: PROVIDER,
-  paper: { look: 'letter', head: 'Letter from the provider', rows: [['Connection', 'PPPoE'], ['User name', 'freight-malabon@koneksyon'], ['Password', 'Tilapia-77-Rain']], foot: 'Sticker on the router: admin, admin' },
+  paper: { look: 'letter', head: 'Letter from the provider', rows: [['Connection', 'PPPoE'], ['User name', 'halohalo-malabon@koneksyon'], ['Password', 'Tilapia-77-Rain']], foot: 'Sticker on the router: admin, admin' },
   goals: [
     { text: 'Sign in to the router', hint: 'User name and password stand on the sticker: admin, admin.', done: (v) => !!v.in },
     { text: 'Connect it with the data from the letter', hint: 'Page "Internet": PPPoE, user name, password, save.', done: (v) => !!v.online },
-    { text: 'Wi-Fi: name Freight-Malabon, WPA2 and WPA3, a password with at least 14 characters', hint: 'Page "Wi-Fi". Then save.', done: (v) => v.ssid === 'Freight-Malabon' && (v.wpa === 'mix' || v.wpa === 'wpa3') && goodSecret(v.wifipw, 14) },
+    { text: 'Wi-Fi: name HaloHalo-Malabon, WPA2 and WPA3, a password with at least 14 characters', hint: 'Page "Wi-Fi". Then save.', done: (v) => v.ssid === 'HaloHalo-Malabon' && (v.wpa === 'mix' || v.wpa === 'wpa3') && goodSecret(v.wifipw, 14) },
     { text: 'Switch off WPS', hint: 'Page "Wi-Fi", right at the bottom. Eight digits can be guessed.', done: (v) => !v.wps },
     { text: 'A new password for the router itself, at least 12 characters', hint: 'Page "Administration".', done: (v) => goodSecret(v.adminpw) },
     { text: 'Nobody may open this page from the internet', hint: 'Page "Administration", the switch.', done: (v) => !v.remote },
     { text: 'New firmware', hint: 'Page "Administration": look for a new firmware.', done: (v) => v.fw === '1.2.0' },
   ],
-  solution: ['set:user=admin', 'set:pass=admin', 'do:login', 'page:wan', 'set:wan=ppp', 'set:pppuser=freight-malabon@koneksyon', 'set:ppppass=Tilapia-77-Rain', 'do:save', 'page:wifi', 'set:ssid=Freight-Malabon', 'set:wpa=mix', 'set:wifipw=Bangus-sa-Umaga-9', 'set:wps=false', 'do:save', 'page:admin', 'set:newpw=Nobody-Guesses-This-7', 'set:remote=false', 'do:save', 'do:update'],
+  solution: ['set:user=admin', 'set:pass=admin', 'do:login', 'page:wan', 'set:wan=ppp', 'set:pppuser=halohalo-malabon@koneksyon', 'set:ppppass=Tilapia-77-Rain', 'do:save', 'page:wifi', 'set:ssid=HaloHalo-Malabon', 'set:wpa=mix', 'set:wifipw=Bangus-sa-Umaga-9', 'set:wps=false', 'do:save', 'page:admin', 'set:newpw=Nobody-Guesses-This-7', 'set:remote=false', 'do:save', 'do:update'],
   after: 'Now write the new password down. Not on the router. In the password manager. The number of times I have typed "admin, admin" somewhere, and it worked ...',
 };
 
-const READY: Values = { in: true, wan: 'ppp', pppuser: 'freight-malabon@koneksyon', ppppass: 'Tilapia-77-Rain', online: true, ssid: 'Freight-Malabon', wpa: 'mix', wifipw: 'Bangus-sa-Umaga-9', wps: false, adminpw: 'Nobody-Guesses-This-7', remote: false, fw: '1.2.0' };
+const READY: Values = { in: true, wan: 'ppp', pppuser: 'halohalo-malabon@koneksyon', ppppass: 'Tilapia-77-Rain', online: true, ssid: 'HaloHalo-Malabon', wpa: 'mix', wifipw: 'Bangus-sa-Umaga-9', wps: false, adminpw: 'Nobody-Guesses-This-7', remote: false, fw: '1.2.0' };
 export const guests: SetupJob = {
   kind: 'setup',
   id: 'it-guests',
@@ -263,12 +263,12 @@ export const guests: SetupJob = {
   rig: 'router',
   start: { ...PROVIDER, ...READY },
   goals: [
-    { text: 'A guest Wi-Fi called Freight-Guests, with a password of its own', hint: 'Page "Guests". The password needs at least 8 characters. Then save.', done: (v) => !!v.guest && v.gssid === 'Freight-Guests' && String(v.gpw).length >= 8 && v.gpw !== v.wifipw },
+    { text: 'A guest Wi-Fi called HaloHalo-Guests, with a password of its own', hint: 'Page "Guests". The password needs at least 8 characters. Then save.', done: (v) => !!v.guest && v.gssid === 'HaloHalo-Guests' && String(v.gpw).length >= 8 && v.gpw !== v.wifipw },
     { text: 'Guests only get the internet, nothing else', hint: 'Page "Guests", the second switch.', done: (v) => !!v.giso },
     { text: 'Hand out addresses only from 192.168.1.100 to 192.168.1.199', hint: 'Page "Home network": from, to.', done: (v) => v.from === '192.168.1.100' && v.to === '192.168.1.199' },
     { text: 'The printer always gets 192.168.1.20', hint: 'Page "Home network". 20 lies outside of the area, that is right.', done: (v) => !!v.res && v.resip === '192.168.1.20' },
   ],
-  solution: ['page:guest', 'set:guest=true', 'set:gssid=Freight-Guests', 'set:gpw=halohalo-2026', 'set:giso=true', 'do:save', 'page:lan', 'set:from=192.168.1.100', 'set:to=192.168.1.199', 'set:resip=192.168.1.20', 'do:save'],
+  solution: ['page:guest', 'set:guest=true', 'set:gssid=HaloHalo-Guests', 'set:gpw=halohalo-2026', 'set:giso=true', 'do:save', 'page:lan', 'set:from=192.168.1.100', 'set:to=192.168.1.199', 'set:resip=192.168.1.20', 'do:save'],
   after: 'No more anime. The drivers are happy. One of them has asked if there is a printer.',
 };
 
@@ -282,15 +282,15 @@ export const point: SetupJob = {
   learn: 'net-ap',
   rig: 'router',
   start: { ...PROVIDER },
-  paper: { look: 'note', head: 'Downstairs', rows: [['Address', '192.168.1.1'], ['Wi-Fi', 'Freight-Malabon'], ['Security', 'WPA2 and WPA3'], ['Password', 'Bangus-sa-Umaga-9'], ['Channel', '1'], ['Addresses', '.100 to .199']] },
+  paper: { look: 'note', head: 'Downstairs', rows: [['Address', '192.168.1.1'], ['Wi-Fi', 'HaloHalo-Malabon'], ['Security', 'WPA2 and WPA3'], ['Password', 'Bangus-sa-Umaga-9'], ['Channel', '1'], ['Addresses', '.100 to .199']] },
   goals: [
     { text: 'Sign in to the second box', hint: 'It has never been set up: admin, admin.', done: (v) => !!v.in },
     { text: 'It should not be a router any more, only an access point', hint: 'Page "Status", the list at the bottom. Then save.', done: (v) => v.mode === 'ap' },
     { text: 'It must not hand out addresses, and it gets 192.168.1.2 itself', hint: 'Page "Home network". Two boxes with .1 is one too many.', done: (v) => !v.dhcp && v.lanip === '192.168.1.2' },
-    { text: 'The same Wi-Fi as downstairs: name, security, password', hint: 'The note. Exactly the same, then the phones change over by themselves.', done: (v) => v.ssid === 'Freight-Malabon' && v.wpa === 'mix' && v.wifipw === 'Bangus-sa-Umaga-9' },
+    { text: 'The same Wi-Fi as downstairs: name, security, password', hint: 'The note. Exactly the same, then the phones change over by themselves.', done: (v) => v.ssid === 'HaloHalo-Malabon' && v.wpa === 'mix' && v.wifipw === 'Bangus-sa-Umaga-9' },
     { text: 'But on another channel that does not touch channel 1', hint: 'In the 2.4 GHz band only 1, 6 and 11 leave each other alone.', done: (v) => v.chan === '6' || v.chan === '11' },
   ],
-  solution: ['set:user=admin', 'set:pass=admin', 'do:login', 'set:mode=ap', 'do:save', 'page:lan', 'set:dhcp=false', 'set:lanip=192.168.1.2', 'do:save', 'page:wifi', 'set:ssid=Freight-Malabon', 'set:wpa=mix', 'set:wifipw=Bangus-sa-Umaga-9', 'set:chan=6', 'do:save'],
+  solution: ['set:user=admin', 'set:pass=admin', 'do:login', 'set:mode=ap', 'do:save', 'page:lan', 'set:dhcp=false', 'set:lanip=192.168.1.2', 'do:save', 'page:wifi', 'set:ssid=HaloHalo-Malabon', 'set:wpa=mix', 'set:wifipw=Bangus-sa-Umaga-9', 'set:chan=6', 'do:save'],
   after: 'Works upstairs and downstairs. I will not plug anything in by myself any more. This week.',
 };
 
@@ -481,7 +481,7 @@ export const report: WriteJob = {
   minutes: 6,
   learn: 'care-report',
   medium: 'report',
-  to: 'Service report, MF-DT-0307',
+  to: 'Service report, HH-DT-0307',
   slots: [
     { ask: 'What was the order?', options: [['New installation for Cora Dizon, Finance. The old Windows did not start any more, no old data on it.', 1, 'Who, why, and what was checked before.'], ['PC repaired.', 0.2, 'Which one, for whom, and what was wrong?'], ['Cora wanted a new PC.', 0.1, 'Everybody wants a new PC.']] },
     { ask: 'What did you do?', options: [['Windows 11 Pro installed from scratch, 4 drivers, all updates until 14 March, joined the domain, Office and printer 3F-Finance set up.', 1, 'With versions and a date. That can be repeated.'], ['Everything installed.', 0.2, '"Everything" is something else for everybody.'], ['Windows, some drivers and so on.', 0.1, 'And so on?']] },
@@ -508,9 +508,9 @@ export const sheet: EncodeJob = {
     { id: 'state', label: 'Result', type: 'pick', options: ['Good', 'Repair', 'Replace'] },
   ],
   records: [
-    { paper: { look: 'form', head: 'Check, Malabon, gate', hand: ['MF-DT-0288', 'S/N 7KQ20B3', '8 GB RAM', 'SSD 91 %', 'clean, runs well -> good'] }, is: { tag: 'MF-DT-0288', serial: '7KQ20B3', ram: '8', disk: '91', state: 'Good' } },
-    { paper: { look: 'form', head: 'Check, Malabon, office', hand: ['MF-DT-0291', 'S/N 7KQ21(coffee stain)', '16 GB RAM', 'SSD 64 %', 'fan is loud, needs a new one -> repair'] }, is: { tag: 'MF-DT-0291', serial: '?', ram: '16', disk: '64', state: 'Repair' } },
-    { paper: { look: 'form', head: 'Check, Malabon, storage room', hand: ['MF-DT-0144', 'S/N 2BX90A8', '4 GB RAM', 'SSD 7 %', 'from 2015, almost dead -> replace'] }, is: { tag: 'MF-DT-0144', serial: '2BX90A8', ram: '4', disk: '7', state: 'Replace' } },
+    { paper: { look: 'form', head: 'Check, Malabon, gate', hand: ['HH-DT-0288', 'S/N 7KQ20B3', '8 GB RAM', 'SSD 91 %', 'clean, runs well -> good'] }, is: { tag: 'HH-DT-0288', serial: '7KQ20B3', ram: '8', disk: '91', state: 'Good' } },
+    { paper: { look: 'form', head: 'Check, Malabon, office', hand: ['HH-DT-0291', 'S/N 7KQ21(coffee stain)', '16 GB RAM', 'SSD 64 %', 'fan is loud, needs a new one -> repair'] }, is: { tag: 'HH-DT-0291', serial: '?', ram: '16', disk: '64', state: 'Repair' } },
+    { paper: { look: 'form', head: 'Check, Malabon, storage room', hand: ['HH-DT-0144', 'S/N 2BX90A8', '4 GB RAM', 'SSD 7 %', 'from 2015, almost dead -> replace'] }, is: { tag: 'HH-DT-0144', serial: '2BX90A8', ram: '4', disk: '7', state: 'Replace' } },
   ],
   rules: ['Exactly as it stands there, with all hyphens', 'Cannot be read? Flag it. Lito will look again'],
   after: 'The coffee was his. He admits it.',

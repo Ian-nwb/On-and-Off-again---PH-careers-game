@@ -19,7 +19,7 @@ const CLIENTS: Client[] = [
   { name: 'Suki Stores', domain: 'suki.example', short: 'SUKI', net: 12 },
   { name: 'Baon', domain: 'baon.example', short: 'BAON', net: 6 },
   { name: 'Tabo and Timba', domain: 'timba.example', short: 'TIMBA', net: 31 },
-  { name: 'Resibo and Daughters', domain: 'resibo.example', short: 'RES', net: 3 },
+  { name: 'Our second floor', domain: 'halohalo.example', short: 'BOOKS', net: 3 },
   { name: 'San Roque School', domain: 'sanroque.example', short: 'SCH', net: 20 },
   { name: 'Bukid Fresh Eggs', domain: 'bukideggs.example', short: 'EGGS', net: 9 },
 ];
@@ -150,7 +150,7 @@ const edr = (r: Rng, level: Level): AlertJob => {
       source: 'EDR, command line in the background',
       rows: [['device', pcName], ['user', 'SYSTEM'], ['time', clock(t)], ['parent', 'services.exe > update-agent.exe'], ['child', tool[0]]],
       clues: [
-        { name: 'Planned changes', key: true, show: note(`Change ${change}`, { What: tool[1], When: `today, ${clock(t - 20)} to ${clock(t + 100)}`, Who: 'Marge, Koneksyon Networks' }) },
+        { name: 'Planned changes', key: true, show: note(`Change ${change}`, { What: tool[1], When: `today, ${clock(t - 20)} to ${clock(t + 100)}`, Who: 'Marge, 8th floor, networks' }) },
         { name: 'Where else did it run?', key: true, show: table(['Device', 'Time'], [pcName, clock(t)], [`${c.short}-PC-61`, clock(t + 1)], [`${c.short}-PC-62`, clock(t + 1)], ['38 others', 'the same']) },
         { name: 'Does it connect to the outside?', show: table(['To', 'What'], ['the own update server', 'yes'], ['the internet', 'no']) },
       ],
@@ -246,7 +246,7 @@ const mails = (r: Rng, level: Level): InboxJob => {
     ['Webinar World', 'hello@webinar-world.example', 'Last seats: become a leader in 3 days!', 'Hi! Your future begins now. Register for our free webinar.', 'Spam', 'Nobody is trying to break in. They only want your attention.'],
     ['Golden Luck', 'win@golden-luck.example', 'You could be a winner', 'Play now and get 100 free spins!!!', 'Spam', 'Advertising for gambling. Into the bin.'],
     [boss.name, `${boss.first.toLowerCase()}@${c.domain}`, 'Minutes from yesterday', 'Hi all, here are the minutes. The next meeting is on Thursday at 10, room 2.', 'Fine', 'The own domain, expected, no hurry, no link.'],
-    ['Marge, Koneksyon Networks', 'marge@koneksyon.example', 'Tuesday, 21:00: short break', 'On Tuesday evening the internet will be gone for ten minutes. You do not have to do anything. Questions: 555 0100.', 'Fine', 'Announced, wants nothing from you, and there is a number that you know.'],
+    ['Marge, Halo-Halo Networks', 'marge@halohalo.example', 'Tuesday, 21:00: short break', 'On Tuesday evening the internet will be gone for ten minutes. You do not have to do anything. Questions: 555 0100.', 'Fine', 'Announced, wants nothing from you, and there is a number that you know.'],
     [p.name, `${p.first.toLowerCase()}@${c.domain}`, 'Cake in the kitchen', 'It is my birthday! First come, first served.', 'Fine', 'The most genuine mail of the day. Run.'],
     ['Suki Stores', 'orders@suki.example', `Your order ${n}`, 'Thank you for your order. It will arrive on Friday between 9 and 12. You can find the invoice in your customer account.', 'Fine', 'No link to log in, no attachment. If you are not sure: open the account yourself.'],
     ['Bank', 'info@bdp-bank.example', 'Your monthly statement is ready', 'Your statement for March is in the app. We never send links to log in.', 'Fine', 'It wants nothing. And it even says what a real bank never does.'],
@@ -417,7 +417,7 @@ const patches = (r: Rng, level: Level): InboxJob => {
 
 /* ----------------------------------------------------- lookalikes */
 
-const REAL = ['klinikamabuti', 'suki', 'bantay', 'koneksyon', 'baonlunch', 'resibo', 'timbatrading', 'bukideggs', 'bilisparcel', 'lantern', 'sanroque', 'microsoft'];
+const REAL = ['klinikamabuti', 'suki', 'halohalo', 'mabuhayprint', 'baonlunch', 'isladive', 'timbatrading', 'bukideggs', 'bilisparcel', 'lantern', 'sanroque', 'microsoft'];
 const lookalike = (r: Rng, level: Level): HuntJob => {
   const n = 5 + level;
   const base = some(r, REAL, n);

@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../../audio/sound';
 import { speakerOf } from '../../careers/cast';
-import { careerMeta } from '../../careers/meta';
+import { COMPANY, careerMeta } from '../../careers/meta';
 import { stage } from '../../game/stage';
 import { haptic, useApp } from '../../game/store';
 import { type Call as State, type CallAct, judge, newCall, openings, talk } from '../../work/call';
@@ -17,7 +17,7 @@ const spoken = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2
 /** Somebody is on the line. Everything you say has a price or a prize. */
 export function Call({ job, onDone, calm }: ProgramProps<'call'>) {
   const { progress } = useApp();
-  const firm = careerMeta(progress.career).id === 'callcenter' ? 'Lantern Internet' : careerMeta(progress.career).firm;
+  const firm = careerMeta(progress.career).phone ?? COMPANY;
   const [c, setC] = useState<State>(() => newCall(job));
   const [tab, setTab] = useState<Tab>('ask');
   const [code, setCode] = useState('');

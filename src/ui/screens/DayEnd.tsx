@@ -48,7 +48,7 @@ export function DayEnd({ sum }: { sum: DaySummary }) {
     <main ref={root} className="review">
       <div className="review-paper">
         <p>
-          {careerMeta(progress.career).firm}, {dayName(sum.id)}
+          {careerMeta(progress.career).dept}, {dayName(sum.id)}
         </p>
         <h2 className={`grade ${sum.grade}`}>{grade.label}</h2>
         <p>{LINES[sum.grade]}</p>

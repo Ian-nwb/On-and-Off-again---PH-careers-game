@@ -39,7 +39,7 @@ describe('the breakroom', () => {
     expect(bad.length).toBeGreaterThanOrEqual(10);
     expect(good.length).toBeGreaterThanOrEqual(10);
     // Good mails only come from places that make sense, and never link anywhere else.
-    for (const m of good) expect(m.link?.[1] ?? 'mostlyfreight.example', m.subject).toMatch(/(^|\.)mostlyfreight\.example/);
+    for (const m of good) expect(m.link?.[1] ?? 'halohalo.example', m.subject).toMatch(/(^|\.)halohalo\.example/);
     for (const m of MAILS) expect(m.address, m.subject).toMatch(/\.example$/);
   });
   it('knows its subnets', () => {
@@ -91,7 +91,7 @@ describe('you', () => {
     expect(resumeLines(blank())).toEqual([]);
     const p = all();
     for (const s of scores(p)) expect(s.total, s.area.id).toBeCloseTo(1);
-    expect(verdict(readiness(scores(p))).title).toBe('They should call you');
+    expect(verdict(readiness(scores(p)), null).title).toBe('They should call you');
     expect(resumeLines(p)).toHaveLength(6);
     expect(resumeLines(p).join(' ')).toContain('simulat');
   });

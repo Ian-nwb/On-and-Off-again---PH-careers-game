@@ -62,7 +62,7 @@ export const tools: Course = {
         read('A good name has three parts', 'Date, what it is, who it is about. The date goes first and backwards, because then the computer sorts it for you.', {
           show: table(['Bad', 'Good'], ['invoice.pdf', '2026-03-05_Invoice_Berto-Hardware.pdf'], ['final FINAL 2.docx', '2026-03-04_Offer_Suki-Stores_v2.docx'], ['IMG_4471.jpg', '2026-02-28_Receipt_Meralco.jpg']),
         }),
-        type('You scan an invoice from Koneksyon, dated 9 July 2026. How does the name begin? Type only the date part.', ['2026-07-09', '20260709'], 'Year, month, day. Then July comes after June in every list, without anybody sorting it.', { prompt: 'File:', hint: 'Year first, then month and day with two digits each' }),
+        type('You scan an invoice from Lantern Internet, dated 9 July 2026. How does the name begin? Type only the date part.', ['2026-07-09', '20260709'], 'Year, month, day. Then July comes after June in every list, without anybody sorting it.', { prompt: 'File:', hint: 'Year first, then month and day with two digits each' }),
         pick('Why do you write 2026-07-09 and not 9-7-2026 in a file name?', ['Because the names sort themselves by date', 'And nobody has to guess whether 9-7 is in July or in September.'], [
           ['Because Windows does not allow the other one', 'It does. It just helps nobody.'],
           ['Because it is shorter', 'Same length.'],

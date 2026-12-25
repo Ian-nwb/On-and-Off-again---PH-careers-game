@@ -128,7 +128,7 @@ export const secact: Course = {
         read('For whom?', ['A report has two readers. One of them has three minutes and signs the money. The other one has to repair it and needs every detail. So: one page for the first one, and the rest behind it.']),
         read('Page one', '', { show: note('Incident at Klinika Mabuti, 10 to 12 March', { 'In short': 'Somebody read the mailbox of the reception for two days', Damage: '214 patients: names and appointments. No outage', Reason: 'Password typed into a fake page, no second factor', Done: 'Thrown out, everybody informed', 'What has to change': '1. Second factor for all, this week. 2. Training, in April' }) }),
         order('The parts of a report', ['Summary: one page, no technical words', 'Timeline', 'How did he get in, and why was that possible?', 'What was affected', 'What was done', 'What we recommend, with priority and name'], 'Most people only read the first and the last part. So put your love into them.'),
-        pick('Which recommendation will be carried out?', ['Second factor for all 34 accounts, by 20 March, Marge from Koneksyon does it, 2 hours', 'What, until when, who, how much. Now it is only a yes.'], [
+        pick('Which recommendation will be carried out?', ['Second factor for all 34 accounts, by 20 March, Marge from the eighth floor does it, 2 hours', 'What, until when, who, how much. Now it is only a yes.'], [
           ['Improve security', 'With pleasure. How?'],
           ['Employees should be more careful', 'They are careful. It happens anyway.'],
           ['Consider evaluating an MFA solution', 'Three verbs, and nothing happens.'],
@@ -191,7 +191,7 @@ export const sechard: Course = {
         read('The best second factor', ['A code by text message is better than nothing. An app is better. The best is a security key or a passkey: it checks for itself if the page is genuine. On a fake page it simply stays silent. You cannot talk it into anything.']),
         order('Logins, from weak to strong', ['Password only', 'Password and text message', 'Password and app with a number to type in', 'Passkey or security key'], 'If a customer only does one thing this year: away from the first line.'),
         type('Everybody only gets the rights that they need for their work. What is it called? Least ____', ['privilege', 'privileges', 'least privilege'], 'You will hear these two words in every interview.', { prompt: 'Least', hint: 'Another word for a special right' }),
-        spot('The list of the administrators of the clinic. Which entry do you ask about first?', ['marge (Koneksyon Networks)', 'dr.salonga (head)', 'joey.temp (created 2023, last login yesterday, 2:14)', 'backup-svc (only on the backup server)'], 2, 'Temporary since 2023, and active last night. Joey has been working in Dubai for a year.'),
+        spot('The list of the administrators of the clinic. Which entry do you ask about first?', ['marge (network team)', 'dr.salonga (head)', 'joey.temp (created 2023, last login yesterday, 2:14)', 'backup-svc (only on the backup server)'], 2, 'Temporary since 2023, and active last night. Joey has been working in Dubai for a year.'),
       ],
       then: { job: 'sec-rights' },
       ask: { q: 'What does least privilege mean? Give an example.', hits: ['Only the rights needed for the task', 'Separate admin accounts, rights with an end date', 'A stolen account then does less damage'] },

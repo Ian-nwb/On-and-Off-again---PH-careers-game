@@ -56,7 +56,7 @@ export function questionsOf(pack: Pack | null): Question[] {
   const have = made.get(pack.id);
   if (have) return have;
   const list = [
-    ...always(pack.id).map((x) => ({ ...x, topic: 'you' as Topic })),
+    ...(pack.own?.always ?? always(pack.id)).map((x) => ({ ...x, topic: 'you' as Topic })),
     ...pack.questions,
     ...pack.courses.flatMap((c) => c.lessons.flatMap((l) => (l.ask ? [{ ...l.ask, id: `lesson:${l.id}`, topic: c.id === 'job' ? ('you' as Topic) : ('tech' as Topic) }] : []))),
   ];

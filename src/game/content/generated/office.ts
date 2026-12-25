@@ -433,7 +433,7 @@ export const print: Family = {
     {
       id: 'default',
       setup(w) {
-        setRow(w, 'printers', 'default', { value: 'MF-PRN-05 (fifth floor)', tone: 'warn', actions: [act('gerald', 'Set MF-PRN-03 "Gerald" as default', 1)] });
+        setRow(w, 'printers', 'default', { value: 'HH-PRN-05 (fifth floor)', tone: 'warn', actions: [act('gerald', 'Set HH-PRN-03 "Gerald" as default', 1)] });
       },
       replies: {
         where: { text: 'Now that you say it. Somebody from the fifth floor called me about a recipe.', clue: 'The pages come out on the fifth floor' },
@@ -441,9 +441,9 @@ export const print: Family = {
         panel: { text: '"Ready." He looks innocent, for once.', clue: 'The printer is ready' },
         message: { text: 'No message. It says it printed.', clue: 'The PC thinks the page was printed' },
       },
-      on: { 'app:printers/default/gerald': (c) => gerald(c, 'MF-PRN-03 "Gerald"', 'Default printer set back to Gerald.') },
+      on: { 'app:printers/default/gerald': (c) => gerald(c, 'HH-PRN-03 "Gerald"', 'Default printer set back to Gerald.') },
       fixed: (w) => w.flags.prints === true,
-      note: 'Pages were going to MF-PRN-05 on the fifth floor because the default printer had changed. Set the default back to MF-PRN-03, test page OK, {first} confirmed.',
+      note: 'Pages were going to HH-PRN-05 on the fifth floor because the default printer had changed. Set the default back to HH-PRN-03, test page OK, {first} confirmed.',
       hint: 'The page does come out, just not here. Which printer is the default on that PC?',
       debrief: { title: 'It printed. Somewhere', body: 'Windows can switch the default printer to the last one used. If there is no error and no paper, ask whose printer is getting it. Turn off "Let Windows manage my default printer" and it stays put.' },
       par: 8,
@@ -484,7 +484,7 @@ export const print: Family = {
     {
       id: 'jam',
       setup(w) {
-        setRow(w, 'printers', 'default', { value: 'MF-PRN-03 "Gerald": paper jam, door C', tone: 'bad' });
+        setRow(w, 'printers', 'default', { value: 'HH-PRN-03 "Gerald": paper jam, door C', tone: 'bad' });
       },
       replies: {
         where: { text: 'Nowhere. I looked on two floors.', clue: 'The pages do not come out anywhere' },
@@ -495,11 +495,11 @@ export const print: Family = {
           text: 'It fought back. I won. He is making noises. He is printing!',
           clue: 'The jammed sheet is out',
           mood: 8,
-          do: (c) => gerald(c, 'MF-PRN-03 "Gerald"', 'Printer reports: ready.'),
+          do: (c) => gerald(c, 'HH-PRN-03 "Gerald"', 'Printer reports: ready.'),
         },
       },
       fixed: (w) => w.flags.prints === true,
-      note: 'MF-PRN-03 stopped for everyone with "Paper jam, door C". Talked {first} through opening door C and removing the sheet. Printer ready, waiting jobs came out.',
+      note: 'HH-PRN-03 stopped for everyone with "Paper jam, door C". Talked {first} through opening door C and removing the sheet. Printer ready, waiting jobs came out.',
       hint: 'Nobody can print there, so look at the printer, not the PC. What is on its screen?',
       debrief: { title: 'Read the printer first', body: 'If everyone at one printer is stuck, the PC is not the place to look. Its own screen usually says what it wants. Pull jammed paper slowly in the direction it travels, so it does not tear and jam again.' },
       par: 8,
@@ -507,7 +507,7 @@ export const print: Family = {
     {
       id: 'offline',
       setup(w) {
-        setRow(w, 'printers', 'default', { value: 'MF-PRN-03 "Gerald": Use Printer Offline is on', tone: 'warn', actions: [act('online', 'Turn off Use Printer Offline', 1)] });
+        setRow(w, 'printers', 'default', { value: 'HH-PRN-03 "Gerald": Use Printer Offline is on', tone: 'warn', actions: [act('online', 'Turn off Use Printer Offline', 1)] });
       },
       replies: {
         where: { text: 'Nowhere. I looked on two floors.', clue: 'The pages do not come out anywhere' },
@@ -515,9 +515,9 @@ export const print: Family = {
         panel: { text: '"Ready." He looks innocent, for once.', clue: 'The printer is ready' },
         message: { text: 'The printer looks grey in the list. Greyer than usual.', clue: 'The printer is greyed out on this PC' },
       },
-      on: { 'app:printers/default/online': (c) => gerald(c, 'MF-PRN-03 "Gerald"', 'The printer is online again on this PC. The waiting jobs are printing.') },
+      on: { 'app:printers/default/online': (c) => gerald(c, 'HH-PRN-03 "Gerald"', 'The printer is online again on this PC. The waiting jobs are printing.') },
       fixed: (w) => w.flags.prints === true,
-      note: 'One PC could not print, others could. "Use Printer Offline" was switched on for MF-PRN-03 on that PC. Turned it off, jobs printed, {first} confirmed.',
+      note: 'One PC could not print, others could. "Use Printer Offline" was switched on for HH-PRN-03 on that PC. Turned it off, jobs printed, {first} confirmed.',
       hint: 'Others can print, and the printer is grey on this PC only. Look at how Windows has it set.',
       debrief: { title: 'Offline, but only for you', body: 'Windows can mark a printer as offline on one PC while it happily prints for everybody else. One tick in the queue window, and it is easy to set by accident.' },
       par: 8,

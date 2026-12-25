@@ -203,7 +203,7 @@ export function ipconfig(m: Machine, flag: string): string[] {
     } else Object.assign(nic, { ip: m.lease.ip, mask: '255.255.255.0', gw: m.lease.gw, apipa: false, ...(nic.dhcp ? { dns: [...m.lease.dns] } : {}) });
   }
   const all = flag === 'all';
-  const out = [...head, ...(all ? [field('Host Name', m.host), field('Primary Dns Suffix', 'mostlyfreight.example'), ''] : []), 'Ethernet adapter Ethernet:', ''];
+  const out = [...head, ...(all ? [field('Host Name', m.host), field('Primary Dns Suffix', 'halohalo.example'), ''] : []), 'Ethernet adapter Ethernet:', ''];
   if (!nic.link) return [...out, field('Media State', 'Media disconnected')];
   if (all) out.push(field('Physical Address', nic.mac), field('DHCP Enabled', 'Yes'));
   if (nic.ip) out.push(field(nic.apipa ? 'Autoconfiguration IPv4' : 'IPv4 Address', nic.ip), field('Subnet Mask', nic.mask));
@@ -269,12 +269,12 @@ function nslookup(m: Machine, args: string[]): string[] {
   const via = server ? (lookup(m, server) ?? server) : m.nic.dns[0];
   if (!via) return ['*** No DNS server configured.'];
   const who = Object.entries({ ...COMPANY, ...WORLD }).find(([, ip]) => ip === via)?.[0];
-  const head = [`Server:  ${who ? (inside(via) ? `${who}.mostlyfreight.example` : who) : 'UnKnown'}`, `Address:  ${via}`, ''];
+  const head = [`Server:  ${who ? (inside(via) ? `${who}.halohalo.example` : who) : 'UnKnown'}`, `Address:  ${via}`, ''];
   if (!name) return head;
   if (echo(m, via) === 'failure' || m.silent[via] || m.nic.apipa || (!inside(via) && m.cut !== null)) return ['DNS request timed out.', '    timeout was 2 seconds.', ...head, `*** Request to ${via} timed-out`];
   const ip = askDns(m, name, via);
   if (!ip) return [...head, `*** ${who ?? 'UnKnown'} can't find ${name}: Non-existent domain`];
-  const full = inside(ip) && !name.includes('.') ? `${name}.mostlyfreight.example` : name;
+  const full = inside(ip) && !name.includes('.') ? `${name}.halohalo.example` : name;
   return [...head, ...(inside(ip) ? [] : ['Non-authoritative answer:']), `Name:    ${full}`, `Address:  ${ip}`];
 }
 
@@ -320,7 +320,7 @@ function net(m: Machine, args: string[]): string[] {
     }
     case 'localgroup': {
       if (!what) return ['Aliases for \\\\LAB-PC-01', '', '*Administrators', '*Users', '*Remote Desktop Users'];
-      if (!/^administrators$/i.test(what)) return /^(users|remote desktop users)$/i.test(what) ? ['Members', '', 'MOSTLY\\Domain Users'] : ['The specified local group does not exist.'];
+      if (!/^administrators$/i.test(what)) return /^(users|remote desktop users)$/i.test(what) ? ['Members', '', 'HALOHALO\\Domain Users'] : ['The specified local group does not exist.'];
       const who = plain(rest)[0];
       if (!who) return ['Alias name     Administrators', '', 'Members', '', '-------------------------------', ...m.admins, 'The command completed successfully.'];
       const hit = m.admins.find((a) => a.toLowerCase() === who.toLowerCase() || a.toLowerCase().endsWith(`\\${who.toLowerCase()}`));
@@ -580,13 +580,13 @@ export function classic(m: Machine, line: string, input: string[] | null): strin
     case 'hostname':
       return [m.host];
     case 'whoami':
-      return f.includes('groups') ? ['GROUP INFORMATION', '-----------------', 'Everyone', 'MOSTLY\\Domain Users', 'MOSTLY\\helpdesk'] : [`mostlyfreight\\${m.user}`];
+      return f.includes('groups') ? ['GROUP INFORMATION', '-----------------', 'Everyone', 'HALOHALO\\Domain Users', 'HALOHALO\\helpdesk'] : [`halohalo\\${m.user}`];
     case 'date':
       return ['The current date is: Thu 24/12/2026'];
     case 'time':
       return ['The current time is: 09:12:44'];
     case 'systeminfo':
-      return ['', `Host Name:                 ${m.host}`, 'OS Name:                   Microsoft Windows 11 Enterprise', 'OS Version:                10.0.26300 Build 26300', `System Boot Time:          ${m.restarted ? '24/12/2026, 09:14:02' : '24/12/2026, 07:58:01'}`, 'System Manufacturer:       Mostly Freight Labs', 'Total Physical Memory:     16,192 MB', 'Available Physical Memory: 7,844 MB', 'Domain:                    mostlyfreight.example', 'Logon Server:              \\\\DC01'];
+      return ['', `Host Name:                 ${m.host}`, 'OS Name:                   Microsoft Windows 11 Enterprise', 'OS Version:                10.0.26300 Build 26300', `System Boot Time:          ${m.restarted ? '24/12/2026, 09:14:02' : '24/12/2026, 07:58:01'}`, 'System Manufacturer:       Halo-Halo Labs', 'Total Physical Memory:     16,192 MB', 'Available Physical Memory: 7,844 MB', 'Domain:                    halohalo.example', 'Logon Server:              \\\\DC01'];
     case 'set':
       return [`COMPUTERNAME=${m.host}`, 'LOGONSERVER=\\\\DC01', 'TEMP=C:\\Temp', `USERNAME=${m.user}`, `USERPROFILE=C:\\Users\\${m.user}`, 'windir=C:\\Windows'];
     case 'path':
@@ -634,7 +634,7 @@ export function classic(m: Machine, line: string, input: string[] | null): strin
       m.policies = { have: [...m.policies.have, ...m.policies.waiting], waiting: [] };
       return ['Updating policy...', '', 'Computer Policy update has completed successfully.', 'User Policy update has completed successfully.'];
     case 'gpresult':
-      return f.includes('r') ? ['', `RSOP data for MOSTLY\\${m.user} on ${m.host}`, '', 'Applied Group Policy Objects', '-----------------------------', ...m.policies.have.map((x) => `    ${x}`)] : ['GPRESULT /R shows a summary.'];
+      return f.includes('r') ? ['', `RSOP data for HALOHALO\\${m.user} on ${m.host}`, '', 'Applied Group Policy Objects', '-----------------------------', ...m.policies.have.map((x) => `    ${x}`)] : ['GPRESULT /R shows a summary.'];
     case 'shutdown':
       if (f.includes('a')) return ['Unable to abort the system shutdown because no shutdown was in progress. (1116)'];
       if (!f.includes('r') && !f.includes('s')) return ['Usage: shutdown [/s | /r | /a] [/t seconds]'];

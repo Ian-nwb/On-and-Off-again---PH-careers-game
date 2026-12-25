@@ -284,6 +284,95 @@ export interface NetJob extends JobBase {
   solution: [device: string, ...lines: string[]][];
 }
 
+/* ---------------------------------------------------------- plans and shops */
+
+/** One bar in a timeline. */
+export interface PlanTask {
+  id: string;
+  name: string;
+  /** Columns it takes. */
+  len: number;
+  /** One person or team. Nobody can be in two places. */
+  who?: string;
+  /** What has to be finished before. */
+  needs?: string[];
+  /** Stands there already and cannot be moved. */
+  at?: number;
+  /** Not before this column, and why. */
+  from?: [day: number, why: string];
+  /** Done by the end of this column, and why. */
+  by?: [day: number, why: string];
+}
+/** Who does what, from when to when, and what has to wait for what. */
+export interface PlanJob extends JobBase {
+  kind: 'plan';
+  /** Names of the columns: "Mon 2", "Tue 3". Days on which nobody works are not in there. */
+  days: string[];
+  /** What one column is, if it is not a day. */
+  unit?: [one: string, many: string];
+  /** The last column that is allowed. */
+  deadline: number;
+  tasks: PlanTask[];
+  /** Somebody is not there. */
+  off?: { who: string; day: number; why: string }[];
+  /** What they ask you as soon as the plan holds. The first answer is the best one. */
+  then?: { q: string; options: Choice[] }[];
+}
+
+export interface Card {
+  id: string;
+  text: string;
+  /** Where it hangs in the beginning. */
+  col: string;
+  who?: string;
+  tag?: string;
+  /** What it costs: points, hours, pesos. */
+  size?: number;
+  /** What it is worth, if you have to choose. */
+  worth?: number;
+  /** Is no use without these. */
+  needs?: string[];
+  /** Has to be in there, whatever it costs. */
+  must?: boolean;
+  /** Said at the end, if it hung in the wrong place. */
+  why?: string;
+}
+/** A board with cards. Either every card has one right place, or not everything fits and you have to choose. */
+export interface BoardJob extends JobBase {
+  kind: 'board';
+  cols: { id: string; name: string; max?: number }[];
+  cards: Card[];
+  /** What you know: from the stand-up, from a mail, from the corridor. */
+  heard?: [who: string, text: string][];
+  rules?: string[];
+  /** Where every card belongs. */
+  is?: Record<string, string>;
+  /** Or: put into this column whatever is worth the most, without going over the limit. */
+  fill?: { into: string; limit: number; unit: [one: string, many: string]; worth: string };
+}
+
+/** A stand, a price, and people who come or do not come. */
+export interface ShopJob extends JobBase {
+  kind: 'shop';
+  goods: [one: string, many: string];
+  /** Costs of one piece. */
+  cost: number;
+  /** Has to be paid every day, even if nobody comes. */
+  fixed: number;
+  /** Money in the box when you begin. */
+  cash: number;
+  price: [from: number, to: number, step: number];
+  make: [most: number, step: number];
+  /** So many come on a normal day, at the usual price. */
+  crowd: number;
+  usual: number;
+  /** 1 means: ten percent more expensive, ten percent fewer people. */
+  care: number;
+  days: { name: string; news: string; /** What the news really means, 1 is a normal day. */ rush: number; cost?: number }[];
+  /** Bought once, helps on every day that is left. */
+  extras?: { id: string; name: string; price: number; lift: number; why: string }[];
+}
+
 /** Several things in a row, for Fridays. */
 export interface ChainJob extends JobBase {
   kind: 'chain';
@@ -313,6 +402,9 @@ export type Job =
   | LogsJob
   | NetJob
   | SetupJob
+  | PlanJob
+  | BoardJob
+  | ShopJob
   | ChainJob;
 export type JobKind = Job['kind'];
 export type JobOf<K extends JobKind> = Extract<Job, { kind: K }>;
@@ -353,6 +445,9 @@ export const KIND_NAMES: Record<JobKind, string> = {
   logs: 'Logs',
   net: 'Network',
   setup: 'Settings',
+  plan: 'Timeline',
+  board: 'Board',
+  shop: 'Shop',
   chain: 'The big one',
 };
 /** The same, for jobs that use a program in an unusual way. */

@@ -15,7 +15,7 @@ import { bkdeep, bkwork } from './lessons3';
 export const pack: Pack = {
   id: 'books',
   hello: [
-    'Come in, come in. Sit. Have you eaten? Good. I am Cely, and these are forty years of other people\'s receipts.',
+    'Come in, come in. Sit. Have you eaten? Good. I am Cely. My daughters and I had our own little office. Then the halo-halo lady upstairs needed somebody for her receipts, and here we are, a whole floor. These are forty years of other people\'s receipts.',
     'You will learn to put every peso in its place. It is not hard. It only wants to be done right, and every day. And if somebody brings you a shoebox: smile. That is our bread.',
   ],
   stages: [
@@ -63,7 +63,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'What if' },
   contract: {
     by: 'Celia Resurreccion',
-    role: 'Bookkeeper at Resibo and Daughters. March was closed on the third. That has not happened since 1998.',
+    role: 'Bookkeeper at Halo-Halo. March was closed on the third. That has not happened since 1998.',
     rows: [
       ['Hours', '8 AM to 5 PM, Monday to Friday, and a few long evenings in April'],
       ['Pay', 'On the 15th and the 30th, calculated by yourself, checked by Pia'],

@@ -70,7 +70,7 @@ export const MISSIONS: Mission[] = [
       { text: 'Show the name of this PC', done: typed(/^(hostname|systeminfo|get-computerinfo|set\b)/i), hint: 'hostname' },
       { text: 'Show who you are signed in as', done: typed(/^whoami/i), hint: 'whoami, in one word' },
       { text: 'When was it started? Look at the system information', done: typed(/^systeminfo/i), hint: 'systeminfo, and look for System Boot Time' },
-      { text: 'Which domain is it in?', answer: ['mostlyfreight.example', 'mostlyfreight'], hint: 'It is in the output of systeminfo, in the line Domain.' },
+      { text: 'Which domain is it in?', answer: ['halohalo.example', 'halohalo'], hint: 'It is in the output of systeminfo, in the line Domain.' },
     ],
     after: 'hostname first, always. It takes one second, and it is the difference between restarting the right PC and restarting the one of the CEO.',
   },
@@ -240,7 +240,7 @@ export const MISSIONS: Mission[] = [
     title: 'Too many kings',
     level: 2,
     story: 'Security asks: who is an administrator on this PC? The answer should be: Administrator, the domain admins and the help desk.',
-    setup: (m) => void m.admins.push('MOSTLY\\tpark'),
+    setup: (m) => void m.admins.push('HALOHALO\\tpark'),
     goals: [
       { text: 'List the members of the local administrators', done: typed(/^net\s+localgroup\s+administrators/i), hint: 'net localgroup administrators' },
       { text: 'Who does not belong there?', answer: ['tpark', 'mostly\\tpark', 'theo', 'theo park'], hint: 'One of them is a designer on the fourth floor.' },
@@ -371,7 +371,7 @@ export const MISSIONS: Mission[] = [
       m.ps = true;
       const t = folder(m, 'Temp');
       for (const x of ['install-01.log', 'install-02.log', 'install-03.log']) t.items[x] = file('done\n', 91_220);
-      t.items['licence-key.txt'] = file('MF-4411-GERALD\n');
+      t.items['licence-key.txt'] = file('HH-4411-GERALD\n');
     },
     goals: [
       { text: 'Look at what is in C:\\Temp', done: typed(/^(get-childitem|dir|ls|gci)\s+.*temp/i), hint: 'Get-ChildItem C:\\Temp' },

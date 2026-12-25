@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { sound } from '../../audio/sound';
-import { careerMeta } from '../../careers';
+import { COMPANY, careerMeta } from '../../careers';
 import { stage } from '../../game/stage';
 import { go, haptic, useApp } from '../../game/store';
 import { signOffer, startWork } from '../../game/work';
@@ -36,7 +36,7 @@ export function Offer() {
       <div className="contract-paper">
         <Wires />
         <h1>Contract</h1>
-        <p>between {careerMeta(pack.id).firm} and you.</p>
+        <p>between {COMPANY} and you.</p>
         <dl>
           <dt>Position</dt>
           <dd>{contract.role}</dd>
@@ -49,7 +49,9 @@ export function Offer() {
         </dl>
         <p className="by">
           <span>{contract.by}</span>
-          <small>for {careerMeta(pack.id).firm}</small>
+          <small>
+            for {COMPANY}, {careerMeta(pack.id).dept}
+          </small>
         </p>
         <SignHere signed={signed} stamp="Signed" onSign={sign} onLater={() => (sound.key(), go('home'))} />
         {signed && (

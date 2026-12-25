@@ -82,7 +82,7 @@ export interface Machine {
 
 export const DNS1 = '10.20.0.10';
 export const DNS2 = '10.20.0.11';
-export const DOMAIN = 'mostlyfreight.example';
+export const DOMAIN = 'halohalo.example';
 
 /** What the company's DNS server knows. */
 export const COMPANY: Record<string, string> = { dc01: DNS1, dc02: DNS2, files01: '10.20.0.30', print01: '10.20.0.31', hub: '10.20.0.40', gerald: '10.20.1.50' };
@@ -95,7 +95,7 @@ export const dir = (items: Record<string, Node> = {}, date = `${DAY}  08:01`): D
 
 const appLog = [
   '08:00:02 INFO  tracker started, version 4.2',
-  '08:00:05 INFO  connected to hub.mostlyfreight.example',
+  '08:00:05 INFO  connected to hub.halohalo.example',
   '08:14:31 WARN  slow answer from hub (2100 ms)',
   '08:20:10 INFO  142 parcels synced',
   '08:41:09 ERROR label printer: queue "labels" not found',
@@ -173,7 +173,7 @@ export function newMachine(): Machine {
       fvillanueva: { name: 'Fe Villanueva', title: 'Receptionist', locked: false, enabled: true, groups: ['Domain Users'] },
       gsteel: { name: 'Greg Steel', title: 'Left in June', locked: false, enabled: false, groups: ['Domain Users', 'Sales-RW'] },
     },
-    admins: ['Administrator', 'MOSTLY\\Domain Admins', 'MOSTLY\\helpdesk'],
+    admins: ['Administrator', 'HALOHALO\\Domain Admins', 'HALOHALO\\helpdesk'],
     policies: { have: ['Default Domain Policy', 'Screen lock 10 min', 'Printers 1F'], waiting: [] },
     drives: { S: '\\\\files01\\shared' },
     damage: 'none',

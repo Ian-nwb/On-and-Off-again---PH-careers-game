@@ -88,6 +88,29 @@ export interface PackQuestion extends OnRoad {
   topic: 'you' | 'people' | 'tech' | 'tickets';
 }
 
+/** Other words for the pages about applying, for somebody who does not apply anywhere. */
+export interface OwnWords {
+  /** What stands on the board in the classroom. */
+  path: string;
+  ready: string;
+  readyLine: string;
+  /** From this percentage on. The highest first. */
+  verdicts: [at: number, title: string, line: string][];
+  before: string;
+  answers: string;
+  lines: string;
+  linesNote: string;
+  linesNone: string;
+  copied: string;
+  quiet: string;
+  talk: string;
+  talkGo: string;
+  stories: string;
+  paper: string;
+  /** Instead of the questions that come up in every interview. */
+  always: { id: string; q: string; hits: string[] }[];
+}
+
 /** Everything that makes one career different from the others. */
 export interface Pack {
   id: CareerId;
@@ -117,4 +140,5 @@ export interface Pack {
   resume: (p: Progress, solved: number) => string[];
   /** One sentence about what to do outside of this game. */
   real: string;
+  own?: OwnWords;
 }

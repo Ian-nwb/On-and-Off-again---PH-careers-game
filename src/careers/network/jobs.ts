@@ -58,7 +58,7 @@ const client: CallJob = {
   mood: 44,
   hello: 'The internet is broken! I have eleven people here, and one of them is bleeding!',
   openings: [
-    ['Koneksyon Networks, this is Alex. That sounds stressful, I will help you right now. Is it only your computer, or others as well?', 1, 'Name, one sentence for her, and the first question right away.'],
+    ['Halo-Halo Networks, this is Alex. That sounds stressful, I will help you right now. Is it only your computer, or others as well?', 1, 'Name, one sentence for her, and the first question right away.'],
     ['Have you restarted it?', 0.3, 'Perhaps later. First you want to know what is broken.'],
     ['The internet cannot be broken, it is very big.', 0, 'And the man goes on bleeding.'],
   ],
@@ -456,7 +456,7 @@ const notice: WriteJob = {
     {
       ask: 'The end',
       options: [
-        ['Thank you for your patience. After that, the new wing has WiFi, phones and room for 60 devices. Alex, Koneksyon Networks', 1, 'Why it is worth it, and a name.'],
+        ['Thank you for your patience. After that, the new wing has WiFi, phones and room for 60 devices. Alex, Halo-Halo Networks', 1, 'Why it is worth it, and a name.'],
         ['Best regards, your network operations center', 0.4, 'A center. Is there anybody in it?'],
         ['Do not reply to this mail.', 0.1, 'Friendly people work there, I have heard.'],
       ],
@@ -563,7 +563,7 @@ const voice: CountJob = {
   minutes: 7,
   level: 2,
   learn: 'nw-voice',
-  paper: { look: 'note', head: 'Kumusta, 21:00', rows: [['Line', '50 Mbit/s'], ['Calls at the same time', '400'], ['One call needs', '0.1 Mbit/s'], ['Screens of the agents', '400 x 0.05 Mbit/s'], ['Backup at 21:00', '15 Mbit/s']] },
+  paper: { look: 'note', head: 'Third floor, 21:00', rows: [['Line', '50 Mbit/s'], ['Calls at the same time', '400'], ['One call needs', '0.1 Mbit/s'], ['Screens of the agents', '400 x 0.05 Mbit/s'], ['Backup at 21:00', '15 Mbit/s']] },
   asks: [
     { q: 'How many Mbit/s do the calls need?', is: 40, unit: 'Mbit/s', hint: '400 x 0.1.', why: '400 x 0.1 = 40' },
     { q: 'And the screens?', is: 20, unit: 'Mbit/s', hint: '400 x 0.05.', why: '400 x 0.05 = 20' },

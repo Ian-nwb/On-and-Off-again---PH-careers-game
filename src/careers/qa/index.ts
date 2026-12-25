@@ -23,7 +23,7 @@ export const pack: Pack = {
   id: 'qa',
   hello: [
     'Hello! I am Vangie, I lead the testing here. That sounds big. We are two people and a drawer full of phones.',
-    'Baon sells packed lunches with an app. Nico builds it, Carla decides what it should do. And you will find out what it really does. You will learn to look, to write it down so that it gets repaired, and to build robots that look for you at night.',
+    'Baon is our own app. It sells packed lunches. Nico builds it, Carla decides what it should do. And you will find out what it really does. You will learn to look, to write it down so that it gets repaired, and to build robots that look for you at night.',
   ],
   stages: [
     { name: 'From zero', line: 'Computers and office basics. Skip what you know' },
@@ -72,7 +72,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'What if' },
   contract: {
     by: 'Evangeline Rosario',
-    role: 'QA tester at Baon. Has saved ten thousand lunches, and one ex of Nico.',
+    role: 'QA tester at Halo-Halo. Has saved ten thousand lunches, and one ex of Nico.',
     rows: [
       ['Hours', '9 AM to 6 PM, three days a week from home'],
       ['Duties', 'Press everything, write it down, train robots, and say "not tested" aloud'],

@@ -1,4 +1,5 @@
 import { type Item, type Reply, type Rig, type RigId, type Values, goodSecret, inNet, isIp, last } from './rig';
+import { bnrs, store, tracker } from './rigs2';
 
 const text = (t: string, mood?: 'ok' | 'warn' | 'bad'): Item => ({ t: 'text', text: t, mood });
 const info = (label: string, value: string): Item => ({ t: 'info', label, value });
@@ -229,7 +230,7 @@ const router: Rig = {
     lanip: '192.168.1.1', dhcp: true, from: '192.168.1.2', to: '192.168.1.254', resip: '', res: false,
     remote: true, fw: '1.0.3', dirty: false,
     // What the provider expects.
-    ispuser: 'freight-malabon@koneksyon', isppass: 'Tilapia-77-Rain',
+    ispuser: 'halohalo-malabon@koneksyon', isppass: 'Tilapia-77-Rain',
   },
   pages: (v) =>
     !v.in
@@ -486,4 +487,4 @@ const server: Rig = {
   },
 };
 
-export const RIGS: Record<RigId, Rig> = { bios, stick, setup, devices, router, server };
+export const RIGS: Record<RigId, Rig> = { bios, stick, setup, devices, router, server, tracker, bnrs, store };

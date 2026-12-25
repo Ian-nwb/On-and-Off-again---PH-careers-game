@@ -21,7 +21,7 @@ export const pack: Pack = {
   id: 'data',
   hello: [
     'Hi! Kat, head of data. The head of two people and one database, so far.',
-    'Suki Stores has twelve small supermarkets, from Quiapo to Zamboanga. Every beep at a cash desk lands here. You will learn to ask the numbers a good question, to clean them when they lie, and to explain the answer to Ruben while he is already standing in the door.',
+    'Our biggest client is Suki Stores: twelve small supermarkets, from Quiapo to Zamboanga. Every beep at a cash desk lands on this floor. You will learn to ask the numbers a good question, to clean them when they lie, and to explain the answer to Ruben while he is already standing in the door.',
   ],
   stages: [
     { name: 'From zero', line: 'Computers and office basics. Skip what you know' },
@@ -74,7 +74,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'What if' },
   contract: {
     by: 'Katrina Valdellon',
-    role: 'Junior data analyst at Suki Stores. Has found one sneeze, one double click and one landslide.',
+    role: 'Junior data analyst at Halo-Halo, for Suki Stores. Has found one sneeze, one double click and one landslide.',
     rows: [
       ['Hours', '9 AM to 6 PM, two days a week from home'],
       ['Duties', 'Queries, dashboards, clean data, and saying "it depends" in a friendly way'],

@@ -78,7 +78,7 @@ export function You() {
       <div className="hub-paper">
         <button type="button" className="rank-card" onClick={() => (sound.key(), set({ sheet: { kind: 'badge' } }))}>
           <span>
-            <small>{pack ? meta.firm : 'Mostly Freight, IT'}</small>
+            <small>{meta.dept}</small>
             <b>{rank.title}</b>
             <i className="bar" aria-hidden="true">
               <i style={{ transform: `scaleX(${next ? (points - rank.at) / (next.at - rank.at) : 1})` }} />
@@ -93,12 +93,12 @@ export function You() {
         </section>
 
         <section>
-          <h2>Ready for the job?</h2>
+          <h2>{pack?.own?.ready ?? 'Ready for the job?'}</h2>
           <button type="button" className="ready-card" onClick={() => (sound.key(), go('ready'))}>
             <Dial percent={percent} />
             <span>
-              <b>{verdict(percent, !pack).title}</b>
-              <small>What job ads for this career ask for. See how far you are.</small>
+              <b>{verdict(percent, pack).title}</b>
+              <small>{pack?.own?.readyLine ?? 'What job ads for this career ask for. See how far you are.'}</small>
             </span>
           </button>
           <div className="stack">

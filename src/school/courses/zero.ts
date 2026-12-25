@@ -200,7 +200,7 @@ export const zero: Course = {
         parts('A web address, piece by piece', 'Tap each part. The one that matters most for safety is the third.', [
           ['https://', 'How to talk', 'The s means the connection is encrypted, so nobody on the way can read it. It does not mean the website is honest.'],
           ['www.', 'A name in front', 'The owner can invent any number of these: www, mail, shop.'],
-          ['mostlyfreight.example', 'The domain', 'The part somebody bought. It is right before the first single slash. Only the owner controls it.'],
+          ['halohalo.example', 'The domain', 'The part somebody bought. It is right before the first single slash. Only the owner controls it.'],
           ['/track', 'The page', 'Which page on that website.'],
           ['?parcel=4711', 'Extra information', 'Details for the page, here the parcel number.'],
         ]),
@@ -387,7 +387,7 @@ export const zero: Course = {
           ],
           'The PC took four minutes to restart and is fast again. The technical part was one click. The rest of it was talking, and that is the job.',
         ),
-        read('You finished the first course', ['You know what is in the box, what a file path is, how a page gets to your phone and why a restart works. That is more than most people who call you.', 'Next: the job itself. What a help desk does all day, and what a ticket is.'], { show: term('C:\\>whoami', 'mostlyfreight\\you') }),
+        read('You finished the first course', ['You know what is in the box, what a file path is, how a page gets to your phone and why a restart works. That is more than most people who call you.', 'Next: the job itself. What a help desk does all day, and what a ticket is.'], { show: term('C:\\>whoami', 'halohalo\\you') }),
       ],
       then: { drill: 'slow' },
       ask: { q: 'Why does restarting a computer fix so many problems?', hits: ['It clears memory and stuck processes', 'It finishes updates that are waiting', 'Restart, not Shut down, because of Fast Startup', 'And if it keeps coming back, a restart only hides the cause'] },

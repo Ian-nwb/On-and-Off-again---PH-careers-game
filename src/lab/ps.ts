@@ -139,7 +139,7 @@ function parse(list: string[]): Args {
 }
 
 const fail = (cmd: string, text: string): Stream => ({ lines: [`${cmd} : ${text}`] });
-const NOBODY = (id: string) => `Cannot find an object with identity: '${id}' under: 'DC=mostlyfreight,DC=example'.`;
+const NOBODY = (id: string) => `Cannot find an object with identity: '${id}' under: 'DC=halohalo,DC=example'.`;
 
 /* ------------------------------------------------------------ comparing */
 
@@ -444,7 +444,7 @@ function cmdlet(m: Machine, name: string, a: Args, input: Stream | null, raw: st
       for (const x of list) {
         const id = samOf(m, x);
         if (!id) lines.push(`${what} : ${NOBODY(x)}`);
-        else if (a.has('whatif')) lines.push(`What if: Performing the operation "${what}" on target "CN=${m.accounts[id]!.name},OU=Staff,DC=mostlyfreight,DC=example".`);
+        else if (a.has('whatif')) lines.push(`What if: Performing the operation "${what}" on target "CN=${m.accounts[id]!.name},OU=Staff,DC=halohalo,DC=example".`);
         else if (name === 'unlock-adaccount') m.accounts[id]!.locked = false;
         else if (name === 'enable-adaccount') m.accounts[id]!.enabled = true;
         else if (name === 'disable-adaccount') m.accounts[id]!.enabled = false;
@@ -479,12 +479,12 @@ function cmdlet(m: Machine, name: string, a: Args, input: Stream | null, raw: st
       return { rows: rows.map((e) => ({ TimeCreated: e.time, Id: e.id, LevelDisplayName: e.level, ProviderName: e.source, Message: e.text })), cols: ['TimeCreated', 'Id', 'LevelDisplayName', 'Message'] };
     }
     case 'get-computerinfo':
-      return { rows: [{ CsName: m.host, OsName: 'Microsoft Windows 11 Enterprise', OsVersion: '10.0.26300', OSDisplayVersion: '26H2', CsDomain: 'mostlyfreight.example', CsTotalPhysicalMemory: 16_978_542_592 }], list: true };
+      return { rows: [{ CsName: m.host, OsName: 'Microsoft Windows 11 Enterprise', OsVersion: '10.0.26300', OSDisplayVersion: '26H2', CsDomain: 'halohalo.example', CsTotalPhysicalMemory: 16_978_542_592 }], list: true };
     case 'get-ciminstance': {
       const c = (a.plain[0] ?? a.get('classname') ?? '').toLowerCase();
       if (c === 'win32_operatingsystem') return { rows: [{ SystemDirectory: 'C:\\Windows\\system32', BuildNumber: '26300', Version: '10.0.26300' }] };
       if (c === 'win32_logicaldisk') return { rows: [{ DeviceID: 'C:', FreeSpace: m.free, Size: 254_721_126_400 }] };
-      if (c === 'win32_bios') return { rows: [{ Manufacturer: 'Mostly Freight Labs', SerialNumber: 'MF-LAB-0001', Name: 'UEFI 2.4' }] };
+      if (c === 'win32_bios') return { rows: [{ Manufacturer: 'Halo-Halo Labs', SerialNumber: 'HH-LAB-0001', Name: 'UEFI 2.4' }] };
       return fail(what, 'Invalid class. Try Win32_OperatingSystem, Win32_LogicalDisk or Win32_BIOS.');
     }
     case 'get-volume':

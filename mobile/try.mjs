@@ -338,7 +338,7 @@ try {
   adb('shell', 'input', 'keyevent', '4');
   await wait(1000);
 
-  // Nine more floors. On each of them: say hello, open the first exercise, look at it, put it back.
+  // Eleven more floors. On each of them: say hello, open the first exercise, look at it, put it back.
   const tab = (id) => run((id) => document.querySelector(`[data-guide="tab-${id}"]`).click(), id);
   const putBack = async () => {
     await tap('Put it back', 'main.job .page-top button');
@@ -370,7 +370,7 @@ try {
     await tap('Back to the lab');
     await wait(1500);
   };
-  const FLOORS = { callcenter: 'Call center', assistant: 'Virtual assistant', webdev: 'Web developer', network: 'Network engineer', books: 'Bookkeeper', security: 'Cybersecurity', office: 'Office admin', data: 'Data analyst', qa: 'QA tester' };
+  const FLOORS = { callcenter: 'Call center', assistant: 'Virtual assistant', webdev: 'Web developer', network: 'Network engineer', books: 'Bookkeeper', security: 'Cybersecurity', office: 'Office admin', data: 'Data analyst', qa: 'QA tester', project: 'Project manager', founder: 'Entrepreneur' };
   for (const [id, name] of Object.entries(FLOORS)) {
     const pack = await careerFile(id);
     await tab('home');

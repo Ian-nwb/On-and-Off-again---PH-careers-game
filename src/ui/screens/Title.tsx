@@ -58,7 +58,7 @@ export function Title() {
           </h1>
           <div className={`title-foot${ready ? ' in' : ''}`}>
             <p className="edition">A guide to PH careers edition</p>
-            <p>Ten computer careers, each from zero to job ready. You only need this phone.</p>
+            <p>Twelve careers in one building, each from zero to job ready. You only need this phone.</p>
             <Key look="go" wide onClick={() => go('careers')}>
               Choose your floor
             </Key>

@@ -29,7 +29,7 @@ export interface Reply {
   /** This cannot be undone. */
   fatal?: string;
 }
-export type RigId = 'bios' | 'stick' | 'setup' | 'devices' | 'router' | 'server';
+export type RigId = 'bios' | 'stick' | 'setup' | 'devices' | 'router' | 'server' | 'tracker' | 'bnrs' | 'store';
 export interface Rig {
   id: RigId;
   look: 'bios' | 'window' | 'web' | 'server';

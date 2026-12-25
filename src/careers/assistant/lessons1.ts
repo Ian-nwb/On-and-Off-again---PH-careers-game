@@ -22,7 +22,7 @@ export const vaday: Course = {
           'Niche': 'The kind of client or work you are known for. It earns more than "everything for everybody".',
         }),
         sort('Is this work for a VA?', { Yes: ['Sorting the inbox every morning', 'Moving three meetings because of a flu', 'Finding five hotels under 120 dollars'], 'Better not': ['Signing contracts in the name of the client', 'Giving tax advice', 'Pretending to be the client on the phone'] }, 'You prepare, they decide. And you never pretend to be somebody else.'),
-        read('Two ways to work', 'Both are fine, and many people start with the first one.', { show: table(['With an agency', 'On your own'], ['They find the client', 'You find the client'], ['Fixed pay, fixed hours', 'Your price, your hours'], ['They keep a part of the money', 'You keep it, and pay taxes yourself'], ['Somebody replaces you when you are sick', 'You need a plan for that']) }),
+        read('Two ways to work', 'Halo-Halo is the left column. Many people begin there, and some of them move to the right later. Both are fine.', { show: table(['With an agency', 'On your own'], ['They find the client', 'You find the client'], ['Fixed pay, fixed hours', 'Your price, your hours'], ['They keep a part of the money', 'You keep it, and pay taxes yourself'], ['Somebody replaces you when you are sick', 'You need a plan for that']) }),
         pick('A client asks: "Can you also do my bookkeeping?" You have never done it. What do you say?', ['I have not done that yet. I can collect and sort all receipts, so that your bookkeeper needs half the time.', 'Honest, and still useful.'], [
           ['Yes, of course!', 'And in March the tax office writes to him.'],
           ['No.', 'True, but you left half of it on the table.'],

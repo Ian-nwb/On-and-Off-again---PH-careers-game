@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useMemo, useRef } from 'react';
 import { sound } from '../../audio/sound';
-import { careerMeta } from '../../careers';
+import { CENTER, COMPANY, careerMeta } from '../../careers';
 import { dailyNumber } from '../../game/content/shifts';
 import { GRADES } from '../../game/engine/score';
 import { nextRankIn, offerDue, openDay, pointsIn, rankIn, weekIn } from '../../game/ladder';
@@ -14,7 +14,7 @@ import { Icon } from '../icons';
 import { Purse } from '../Tabs';
 
 /** The way to the other floors, on every home screen. */
-export function CareerKey({ news, firm }: { news?: boolean; firm?: boolean }) {
+export function CareerKey({ news, dept }: { news?: boolean; dept?: boolean }) {
   const { progress } = useApp();
   const m = careerMeta(progress.career);
   return (
@@ -22,9 +22,9 @@ export function CareerKey({ news, firm }: { news?: boolean; firm?: boolean }) {
       <Icon name="floors" size={20} />
       <span>
         {m.name}
-        {firm && <small>{m.firm}</small>}
+        {dept && <small>{m.dept}</small>}
       </span>
-      {news && <b>9 new</b>}
+      {news && <b>{CENTER.length} new</b>}
     </button>
   );
 }
@@ -71,7 +71,7 @@ export function TimeCard() {
     <main className="home up">
       <header className="home-top">
         <h1 className="sr">Off &amp; On Again</h1>
-        <CareerKey firm />
+        <CareerKey dept />
         <Purse />
       </header>
       <div ref={card} className="timecard">
@@ -89,7 +89,7 @@ export function TimeCard() {
           <button type="button" className="resume offer" onClick={() => (sound.punch(), go('offer'))}>
             <Icon name="mail" />
             <span>
-              <b>{meta.firm} wants to keep you</b>
+              <b>{COMPANY} wants to keep you</b>
               Read the contract and sign it
             </span>
           </button>

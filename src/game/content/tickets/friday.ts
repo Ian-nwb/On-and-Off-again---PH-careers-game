@@ -217,7 +217,7 @@ export const timeTraveler: TicketDef = {
   skills: ['hardware', 'windows'],
   kb: ['clock', 'unlock', 'ipconfig', 'slow'],
   setup(w) {
-    w.dev.host = 'MF-DT-0190';
+    w.dev.host = 'HH-DT-0190';
     w.dev.model = 'Old desktop, 9 years in service';
     w.dev.wrongClock = 'Tue 01/01/2019 00:14';
     w.dev.reach = 'voice';
@@ -278,7 +278,7 @@ export const timeTraveler: TicketDef = {
   bounce: 'Systems sent it back: "Kerberos wants the clocks within five minutes. Set the time."',
   notes: [
     {
-      text: 'Nobody could sign in on MF-DT-0190: "time difference between the client and server". PC clock was at 1 Jan 2019 after a weekend without power. Resynced with w32tm, replaced the CMOS battery (CR2032), sign-in works, Dong confirmed.',
+      text: 'Nobody could sign in on HH-DT-0190: "time difference between the client and server". PC clock was at 1 Jan 2019 after a weekend without power. Resynced with w32tm, replaced the CMOS battery (CR2032), sign-in works, Dong confirmed.',
       q: 'good',
       why: 'It names the error, the cause and the part. Next time takes two minutes.',
     },

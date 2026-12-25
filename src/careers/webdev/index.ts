@@ -26,7 +26,7 @@ import * as R from './react';
 export const pack: Pack = {
   id: 'webdev',
   hello: [
-    'Welcome to Three Dots Studio! Migs, lead developer. That is Aya, she draws. That is Enzo, he promises things.',
+    'Welcome to the web studio! Migs, lead developer. That is Aya, she draws. That is Enzo, he promises things.',
     'You will begin with a heading and end with a whole app: HTML, CSS, JavaScript, then React and Next.js, and behind it a server in C# or in Java. You choose which one. Everything you type in here runs for real, on a small page right below your code. Break it. That is what it is for.',
   ],
   stages: [
@@ -88,7 +88,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'What if' },
   contract: {
     by: 'Miguel Tuazon',
-    role: 'Junior web developer at Three Dots Studio. Has put a boat online on a Friday, and nothing burned.',
+    role: 'Junior web developer at Halo-Halo. Has put a boat online on a Friday, and nothing burned.',
     rows: [
       ['Hours', '9 AM to 6 PM, two days a week from home'],
       ['Duties', 'Pages, components, a server behind them, and asking Enzo what he has promised'],

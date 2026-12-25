@@ -439,7 +439,7 @@ export function buildBuilding(): Building {
   const roofGlow: Glow = { value: new Color(0.08, 0.08, 0.08) };
   group.add(outside.bake(roomMaterial(roofGlow)));
 
-  const sign = label('MOSTLY FREIGHT', 6.2, 0.92, { fg: '#ffffff', size: 0.72 });
+  const sign = label('HALO-HALO', 6.2, 0.92, { fg: '#ffffff', size: 0.72 });
   sign.position.set(0, top + 1.05, 1.79);
   group.add(sign);
 

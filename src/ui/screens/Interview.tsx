@@ -22,7 +22,7 @@ export function Interview() {
         <button type="button" className="round" aria-label="Back" onClick={() => (sound.key(), go('learn'))}>
           <Icon name="back" />
         </button>
-        <h1>Interview</h1>
+        <h1>{pack?.own?.talk ?? 'Interview'}</h1>
         <span className="mono">{tab === 'cards' ? `${known} of ${QUESTIONS.length}` : `${written} of ${STORIES.length}`}</span>
       </header>
       <div className="tabs" role="tablist">
@@ -116,7 +116,7 @@ function Cards() {
 }
 
 function Stories() {
-  const { progress } = useApp();
+  const { progress, pack } = useApp();
   const [open, setOpen] = useState<string | null>(null);
   const story = STORIES.find((s) => s.id === open);
   useInnerBack(() => {
@@ -127,7 +127,7 @@ function Stories() {
   if (story) return <Write key={story.id} id={story.id} q={story.q} idea={story.idea} onDone={() => setOpen(null)} />;
   return (
     <div className="page-body">
-      <p className="lead">Most interviews ask for stories. Write each one down once, in four parts, and you will never sit there with an empty head. Everything stays on this phone.</p>
+      <p className="lead">{pack?.own?.stories ?? 'Most interviews ask for stories. Write each one down once, in four parts, and you will never sit there with an empty head. Everything stays on this phone.'}</p>
       <ul className="mission-list on-page">
         {STORIES.map((s) => {
           const ok = storyDone(progress.stories[s.id]);

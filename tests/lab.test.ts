@@ -9,7 +9,7 @@ import { run, suggest } from '../src/lab/run';
 const WAYS: Record<string, string[]> = {
   walk: ['dir', 'cd Documents', 'dir', 'cd Letters', 'type from-mags.txt', '=Under Gerald'],
   tidy: ['mkdir Reports', 'move report-*.txt Reports', 'del old-draft.txt'],
-  whoami: ['hostname', 'whoami', 'systeminfo', '=mostlyfreight.example'],
+  whoami: ['hostname', 'whoami', 'systeminfo', '=halohalo.example'],
   address: ['ipconfig /all', '=10.20.3.57', '=10.20.3.1', '=10.20.0.10'],
   halves: ['ping 10.20.3.1', 'ping 8.8.8.8', 'tracert 8.8.8.8', '=10.20.0.1'],
   lonely: ['ipconfig', 'ipconfig /release', 'ipconfig /renew', 'ping 10.20.3.1'],

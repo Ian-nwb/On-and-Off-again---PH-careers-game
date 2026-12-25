@@ -24,9 +24,9 @@ const p = (
   sam: (name[0]! + name.split(' ').slice(1).join('')).toLowerCase(),
 });
 
-export const COMPANY = 'Mostly Freight';
-export const DOMAIN = 'mostlyfreight.example';
-export const NETBIOS = 'MOSTLY';
+export { COMPANY } from '../../careers/meta';
+export const DOMAIN = 'halohalo.example';
+export const NETBIOS = 'HALOHALO';
 
 export const PEOPLE: Record<PersonId, Person> = {
   victoria: p('victoria', 'Victoria Lim', 'Chief Executive', 'Executive', 'f5', null, 'ext. 5101', '00001', 210),

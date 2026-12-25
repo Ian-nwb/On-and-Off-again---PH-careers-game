@@ -92,7 +92,7 @@ export function RigView({ job, onDone }: ProgramProps<'setup'>) {
         <div className="rig-page" key={page.id}>
           {rig.nav === 'steps' && <h3>{page.title}</h3>}
           {page.items.map((i, k) => (
-            <Row key={'key' in i ? i.key : i.t === 'do' ? i.id : `${i.t}${k}`} item={i} v={s.v} act={act} />
+            <Row key={'key' in i ? i.key : i.t === 'do' ? `do:${i.id}` : `${i.t}${k}`} item={i} v={s.v} act={act} />
           ))}
         </div>
         <div className={`rig-say${s.bad ? ' no' : ''}`} role="status">

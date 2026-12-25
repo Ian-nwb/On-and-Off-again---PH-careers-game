@@ -114,7 +114,7 @@ const list: Article[] = [
       'Set DNS back to automatic in the network settings.',
       'ipconfig /flushdns, then test by name.',
     ],
-    commands: ['nslookup hub.mostlyfreight.example', 'ping 10.20.0.40', 'ipconfig /flushdns'],
+    commands: ['nslookup hub.halohalo.example', 'ping 10.20.0.40', 'ipconfig /flushdns'],
   },
   {
     id: 'vpn',

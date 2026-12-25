@@ -46,7 +46,7 @@ export const hired: Course = {
         spot('Which line would make you call this person?', ['Passionate about technology since childhood', 'Set up and documented a ticket system for my school club, 40 users', 'Proficient in Microsoft Word', 'Able to work alone and in a team'], 1, 'They did something, for real people, and wrote it down. That is the job.'),
         read('Shop, restaurant, call centre', ['You think that it does not count. It counts double. You stayed friendly with angry people, handled several things at once, showed up on time.', 'Translate it: "Explained products to customers" becomes "Explained technical things in simple words, all day".']),
         pick('How do you write about what you learned here in the game?', ['As a skill, with how you practised it: "Ticket handling, troubleshooting and AD tasks, practised in simulations and a home lab"', 'True, and it opens a good conversation. Then show the lab.'], [
-          ['"Two years at Mostly Freight, Manila"', 'They will call. Gerald will not answer.'],
+          ['"Two years at Halo-Halo, Manila"', 'They will call. Gerald will not answer.'],
           ['Not at all, it is only a game', 'You learned real things. Say how, and be ready to show them.'],
           ['"IT expert"', 'Experts never write that.'],
         ]),

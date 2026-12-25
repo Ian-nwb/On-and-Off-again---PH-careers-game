@@ -136,7 +136,7 @@ const brownout: StoryJob = {
       clock: '21:40',
       text: 'The call is over, still no power. The laptop has 58 percent, the phone 34. The report for Imogen is due at 23:00, and you need two hours for it.',
       options: [
-        { say: 'Go to the co-working place at the corner, they have a generator', to: 'd', good: 1, why: 'Your plan B. That is why you looked for it in the first week.' },
+        { say: 'Go to the fourth floor, the Halo-Halo Center has a generator', to: 'd', good: 1, why: 'Your plan B. That is why you looked for it in the first week.' },
         { say: 'Write to Imogen that the report will come tomorrow', to: 'd', good: 0.5, why: 'Fair, if she knows it now. But you had another way.' },
         { say: 'Work until the battery is empty and hope', to: 'd', good: 0.2, why: 'Two hours of work, 58 percent, and a phone that needs power as well.' },
       ],

@@ -458,7 +458,7 @@ export const ransom: Incident = {
         {
           id: 'before',
           say: 'Did anybody open something unusual this morning?',
-          reply: nth === 0 ? 'A delivery note. It asked me to "enable content". We are a freight company! I open forty of those a day.' : `${zero.first} got a strange delivery note. It was read out loud.`,
+          reply: nth === 0 ? 'A delivery note. It asked me to "enable content". I work in dispatch! I open forty of those a day.' : `${zero.first} got a strange delivery note. It was read out loud.`,
           clue: 'It started with a delivery note that asked to "enable content"',
         },
         {

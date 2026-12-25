@@ -116,7 +116,7 @@ export const wrongDns: TicketDef = {
   who: 'bea',
   channel: 'chat',
   subject: "Hub won't open",
-  body: "heyy the Hub is down again?? hub.mostlyfreight.example can't be reached. youtube works, google works, all the important stuff works. theo's laptop opens it fine, he's being smug about it",
+  body: "heyy the Hub is down again?? hub.halohalo.example can't be reached. youtube works, google works, all the important stuff works. theo's laptop opens it fine, he's being smug about it",
   kind: 'incident',
   triage: [3, 2],
   triageWhy: 'One laptop, and she can still work. Low impact, medium urgency: P4.',
@@ -156,7 +156,7 @@ export const wrongDns: TicketDef = {
     'cmd:ipconfig /all': (c) => {
       if (c.w.dev.nic.dnsManual) c.clue('DNS servers are 8.8.8.8 and 8.8.4.4');
     },
-    'cmd:nslookup hub.mostlyfreight.example': (c) => {
+    'cmd:nslookup hub.halohalo.example': (c) => {
       if (c.w.dev.nic.dnsManual) c.clue('Her laptop asks 8.8.8.8 for the Hub, and 8.8.8.8 has never heard of it');
     },
     'cmd:nslookup hub': (c) => {
@@ -185,7 +185,7 @@ export const wrongDns: TicketDef = {
     { text: 'Restarted the Hub server.', q: 'bad', why: 'You did not, and the Hub was never down.' },
   ],
   hints: [
-    'It works for Theo, so the Hub is fine. Ask her laptop where it looks names up: nslookup hub.mostlyfreight.example.',
+    'It works for Theo, so the Hub is fine. Ask her laptop where it looks names up: nslookup hub.halohalo.example.',
     'Public DNS cannot know our internal names. In her network settings, put DNS back to automatic.',
   ],
   debrief: {

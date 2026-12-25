@@ -110,7 +110,7 @@ export const STICKERS: Sticker[] = [
 /* ------------------------------------------------------ the second laptop */
 
 /** What the lessons and jobs of a career start with. */
-export const TAGS: Record<Exclude<CareerId, 'support'>, string> = { callcenter: 'cc', assistant: 'va', webdev: 'web', network: 'nw', books: 'bk', security: 'sec', office: 'of', data: 'da', qa: 'qa' };
+export const TAGS: Record<Exclude<CareerId, 'support'>, string> = { callcenter: 'cc', assistant: 'va', webdev: 'web', network: 'nw', books: 'bk', security: 'sec', office: 'of', data: 'da', qa: 'qa', project: 'pm', founder: 'biz' };
 type Upstairs = keyof typeof TAGS;
 const UPSTAIRS = Object.keys(TAGS) as Upstairs[];
 const workedAt = (p: Progress, id: Upstairs) => !!p.work[`${id}:1:0`];
@@ -119,7 +119,7 @@ const workedAt = (p: Progress, id: Upstairs) => !!p.work[`${id}:1:0`];
 type Set = [day: [string, string], read: [string, string, number], ten: [string, string], signed: [string, string], one: [string, string, string, ...string[]]];
 const SETS: Record<Upstairs, Set> = {
   callcenter: [['First headset', 'Hello'], ['Please hold', '20', 20], ['Zero dead air', 'AHT'], ['Night shift, plus 10 percent', '+10%'], ['Survived Mr. Brandt', 'Ch. 5', 'Mr. Brandt, chapter five', 'cc-brandt']],
-  assistant: [['Good morning, Chicago', '9 pm'], ['Inbox zero', '0', 20], ['I read minds', 'Done'], ['My own boss', 'Boss'], ['Brownout', '21:04', 'Darkness, 21:04', 'va-brownout']],
+  assistant: [['Good morning, Chicago', '9 pm'], ['Inbox zero', '0', 20], ['I read minds', 'Done'], ['Hired by three at once', '3 in 1'], ['Brownout', '21:04', 'Darkness, 21:04', 'va-brownout']],
   webdev: [['Lola is online', '<h1>'], ['It works on my machine', 'npm', 40], ['Centered a div', 'div'], ['Paid in commits', 'git'], ['The last seat on the boat', '201', 'The boat with the last seat', 'web-cs-test', 'web-jv-test']],
   network: [['Link is up', 'Up'], ['It is always the cable', 'L1', 20], ['Zero packets lost', 'Ping'], ['On call', '24/7'], ['Router on a stick', 'dot1q', 'A door in the wall', 'nw-stick']],
   books: [['The shoebox', 'Box'], ['Debit is on the left', 'DR', 20], ['To the last centavo', '0.00'], ['They trust you with money', 'Php'], ['It balances', 'DR=CR', 'It does not balance', 'bk-trial']],
@@ -127,27 +127,29 @@ const SETS: Record<Upstairs, Set> = {
   office: [['Which key is it?', 'Key'], ['Home row', 'ASDF', 20], ['No typos', '100%'], ['Ask the admin', 'Ask'], ['Everybody got home', 'No. 3', 'Signal number 3', 'of-typhoon']],
   data: [['Hello, rows', 'A1'], ['It depends', 'n=1', 20], ['Friend of the median', 'p50'], ['One source of truth', 'SQL'], ['The report sends itself', '07:00', 'Every Monday at seven', 'da-gsmail']],
   qa: [['It broke immediately', 'Oops'], ['And if I press it twice?', '2x', 20], ['Steps to reproduce', '1 2 3'], ['Nothing ships without you', 'Go'], ['Red, then green', 'Pass', 'Your first robot', 'qa-first-robot']],
+  project: [['Quiet on set', 'Take 1'], ['It is on the critical path', '0 float', 20], ['Who, what, by when', '3W'], ['Nobody else wanted the list', 'List'], ['Rain on opening day', 'Plan B', 'Rain on opening day', 'pm-rain']],
+  founder: [['Open for business', 'Open'], ['I know my cost per piece', 'P/pc', 20], ['The till is right', '=0.00'], ['The cart is mine', 'Cart'], ['Sold out by noon', 'Ubos', 'Payday Friday', 'biz-payday']],
 };
 const setOf = (id: Upstairs): Sticker[] => {
-  const { color, firm } = careerMeta(id);
+  const { color, dept } = careerMeta(id);
   const tag = `${TAGS[id]}-`;
   const [day, read, ten, signed, one] = SETS[id];
   const mine = (all: Record<string, unknown>) => Object.keys(all).filter((k) => k.startsWith(tag));
   return [
-    { id: `${tag}day`, name: day[0], how: `Finish your first day at ${firm}`, cut: 'round', color, mark: day[1], of: id, got: (p) => (workedAt(p, id) ? 1 : 0) },
-    { id: `${tag}read`, name: read[0], how: `Finish ${read[2]} lessons that are only taught at ${firm}`, cut: 'tag', color, mark: read[1], of: id, got: (p) => part(mine(p.lessons).length, read[2]) },
-    { id: `${tag}ten`, name: ten[0], how: `Get five stars in 10 different jobs at ${firm}`, cut: 'burst', color, mark: ten[1], of: id, got: (p) => part(mine(p.jobs).filter((k) => with5(p, k)).length, 10) },
-    { id: `${tag}sign`, name: signed[0], how: `Finish the trial week and sign at ${firm}`, cut: 'shield', color, mark: signed[1], of: id, got: (p) => (p.signed[id] ? 1 : 0) },
+    { id: `${tag}day`, name: day[0], how: `Finish your first day in ${dept}`, cut: 'round', color, mark: day[1], of: id, got: (p) => (workedAt(p, id) ? 1 : 0) },
+    { id: `${tag}read`, name: read[0], how: `Finish ${read[2]} lessons that are only taught in ${dept}`, cut: 'tag', color, mark: read[1], of: id, got: (p) => part(mine(p.lessons).length, read[2]) },
+    { id: `${tag}ten`, name: ten[0], how: `Get five stars in 10 different jobs in ${dept}`, cut: 'burst', color, mark: ten[1], of: id, got: (p) => part(mine(p.jobs).filter((k) => with5(p, k)).length, 10) },
+    { id: `${tag}sign`, name: signed[0], how: `Finish the trial week in ${dept} and sign`, cut: 'shield', color, mark: signed[1], of: id, got: (p) => (p.signed[id] ? 1 : 0) },
     { id: `${tag}one`, name: one[0], how: `Get five stars in the job "${one[2]}"`, cut: 'pill', color, mark: one[1], of: id, got: (p) => Math.max(...one.slice(3).map((k) => with5(p, k))) },
   ];
 };
-/** Everything from the nine floors of the Halo-Halo Center. It goes on a laptop of its own. */
+/** Everything from the eleven floors of the Halo-Halo Center. It goes on a laptop of its own. */
 export const MORE: Sticker[] = [
   { id: 'floors3', name: 'Open to work', how: 'Go in on three floors of the Halo-Halo Center', cut: 'pill', color: SUN, mark: 'Open', got: (p) => part(UPSTAIRS.filter((id) => p.begun[id]).length, 3) },
   { id: 'days5', name: 'Job hopper', how: 'Finish a first day in five careers upstairs', cut: 'round', color: INK, mark: 'Hop', got: (p) => part(UPSTAIRS.filter((id) => workedAt(p, id)).length, 5) },
   ...UPSTAIRS.flatMap(setOf),
   { id: 'signed3', name: 'Too many offers', how: 'Sign three contracts', cut: 'shield', color: SUN, mark: '3x', got: (p) => part(Object.keys(p.signed).length, 3) },
-  { id: 'days9', name: 'Elevator operator', how: 'Finish a first day on all nine floors', cut: 'burst', color: INK, mark: '1-9', got: (p) => part(UPSTAIRS.filter((id) => workedAt(p, id)).length, UPSTAIRS.length) },
+  { id: 'days9', name: 'Elevator operator', how: 'Finish a first day on all eleven floors', cut: 'burst', color: INK, mark: '1-11', got: (p) => part(UPSTAIRS.filter((id) => workedAt(p, id)).length, UPSTAIRS.length) },
 ];
 export const ALL_STICKERS: Sticker[] = [...STICKERS, ...MORE];
 

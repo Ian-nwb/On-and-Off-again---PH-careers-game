@@ -13,7 +13,7 @@ export const secday: Course = {
       title: 'The room with the big screens',
       goal: 'explain what happens in a security operations center',
       steps: [
-        read('Somebody has to look', ['At Bantay Security, screens hang on the wall, and on them runs everything that happens at our customers: logins, mails, programs, connections. A computer looks through it and shouts if something is odd. This shout is called an alert.', 'You decide: is it a burglar, or the cleaner?']),
+        read('Somebody has to look', ['On the ninth floor, screens hang on the wall, and on them runs everything that happens in this building and at our customers: logins, mails, programs, connections. A computer looks through it and shouts if something is odd. This shout is called an alert.', 'You decide: is it a burglar, or the cleaner?']),
         read('SOC, spoken "sock"', ['The room is called SOC, security operations center. It is never empty. Attackers love Friday evenings, Christmas and three in the morning.']),
         words('Who sits there?', { 'Analyst, level 1': 'Looks at every alert first. Sorts, checks, closes or passes on. That is you.', 'Analyst, level 2': 'Takes the difficult ones, digs deeper, leads the defense. That is Mika.', 'Level 3, threat hunter': 'Looks for what no alert has reported.', 'Shift lead': 'Keeps the overview and decides who does what. That is Dax.' }),
         order('A normal alert', ['It appears on the screen', 'You look: who, what, when, where?', 'You collect: is that normal for this person?', 'You decide: real, harmless, or a false alarm', 'You act or pass it on', 'You write down why'], 'With an easy one it takes four minutes. With a difficult one it takes your lunch break.'),

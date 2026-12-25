@@ -10,13 +10,16 @@ import { Key, Stars } from '../bits';
 import { WhoFace } from '../Face';
 import { Icon } from '../icons';
 import { Call } from './Call';
+import { Cards } from './Cards';
 import { Blank, Code } from './Code';
 import { ChartJobView, Logs, Sql } from './Data';
 import { Calendar, Count, Encode, Hunt, Journal, Match } from './Desk';
 import { RigView } from './Rig';
 import { SheetView } from './SheetView';
+import { Stand } from './Stand';
 import { GitView, NetView } from './Term';
 import { Alert, Bugs, Cases } from './Test';
+import { Timeline } from './Timeline';
 import { Inbox, Story, Write } from './Words';
 
 const VIEWS = {
@@ -42,6 +45,9 @@ const VIEWS = {
   logs: Logs,
   net: NetView,
   setup: RigView,
+  plan: Timeline,
+  board: Cards,
+  shop: Stand,
   chain: Chain,
 } as unknown as Record<JobKind, ComponentType<{ job: Job; onDone: (o: Outcome) => void; calm: boolean }>>;
 

@@ -38,7 +38,7 @@ export function Contract() {
       <div className="contract-paper">
         <Wires />
         <h1>Permanent contract</h1>
-        <p>between Mostly Freight and the person in the basement.</p>
+        <p>between Halo-Halo and the person in the basement.</p>
         <dl>
           <dt>Position</dt>
           <dd>Help desk. The trial week went better than the printer.</dd>

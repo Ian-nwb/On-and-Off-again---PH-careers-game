@@ -250,9 +250,9 @@ export const gerald: TicketDef = {
       uptime: '18:22:40:09',
       bootedAt: '18 days ago',
     });
-    setStatus(w, 'print', { tone: 'warn', text: 'Queue MF-PRN-03: 13 jobs, oldest 2 h 10 min' });
+    setStatus(w, 'print', { tone: 'warn', text: 'Queue HH-PRN-03: 13 jobs, oldest 2 h 10 min' });
     w.apps.printers.rows = [
-      { id: 'default', label: 'MF-PRN-03 "Gerald"', value: 'Online, ready', tone: 'ok' },
+      { id: 'default', label: 'HH-PRN-03 "Gerald"', value: 'Online, ready', tone: 'ok' },
       { id: 'queue', label: 'Print queue', value: '13 jobs, nothing moving', tone: 'bad' },
       {
         id: 'job1',
@@ -331,7 +331,7 @@ export const gerald: TicketDef = {
   bounce: 'Systems sent it back: "Queue is stuck behind one job. Clear it and restart the spooler."',
   notes: [
     {
-      text: '3F printer MF-PRN-03 not printing for the whole floor. Printer online. A 412-page job was stuck in error at the front of the queue. Cancelled it, restarted Print Spooler on PRINT01, remaining jobs printed. Ramon confirmed.',
+      text: '3F printer HH-PRN-03 not printing for the whole floor. Printer online. A 412-page job was stuck in error at the front of the queue. Cancelled it, restarted Print Spooler on PRINT01, remaining jobs printed. Ramon confirmed.',
       q: 'good',
       why: 'The next time Gerald does this, a search for "stuck job" will find it.',
     },
@@ -378,7 +378,7 @@ export const noSignal: TicketDef = {
   skills: ['hardware'],
   kb: ['nosignal', 'rollback', 'slow', 'ipconfig'],
   setup(w) {
-    w.dev.host = 'MF-DT-0256';
+    w.dev.host = 'HH-DT-0256';
     w.dev.model = 'Tower PC with a graphics card';
     w.dev.reach = 'none';
     w.dev.reachNote = 'The PC is on your counter, not on the network.';

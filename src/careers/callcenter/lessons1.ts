@@ -13,20 +13,20 @@ export const ccfloor: Course = {
       title: 'What a call center does',
       goal: 'explain who pays whom, and what an agent does all day',
       steps: [
-        read('You are the voice of somebody else', ['A company in Ohio sells internet. When its customers have a problem, they call a number. The phone rings in Quezon City, and you say: "Thank you for calling Lantern Internet."', 'You work for Kumusta. Kumusta works for Lantern. The customer only knows Lantern, and for these eight minutes you are Lantern.']),
+        read('You are the voice of somebody else', ['A company in Ohio sells internet. When its customers have a problem, they call a number. The phone rings in Quezon City, and you say: "Thank you for calling Lantern Internet."', 'You work for Halo-Halo, on the third floor. Halo-Halo works for Lantern. The customer only knows Lantern, and for these eight minutes you are Lantern.']),
         flow(
           'Where the money goes, and where the call goes',
           [
             ['cus', 'user', 'Customer', 8, 50],
             ['cli', 'boss', 'Lantern', 50, 6],
-            ['kum', 'desk', 'Kumusta', 92, 50],
+            ['kum', 'desk', 'Halo-Halo', 92, 50],
             ['you', 'phone', 'You', 50, 92],
           ],
           'cus-cli cli-kum kum-you cus-you',
           [
             ['cus>cli', '59 dollars', 'The customer pays Lantern for internet, every month.'],
-            ['cli>kum', 'a contract', 'Lantern pays Kumusta to answer the phone. This is called outsourcing, and Lantern is "the client" or "the account".'],
-            ['kum>you', 'your salary', 'Kumusta pays you, trains you and gives you a headset.'],
+            ['cli>kum', 'a contract', 'Lantern pays Halo-Halo to answer the phone. This is called outsourcing, and Lantern is "the client" or "the account".'],
+            ['kum>you', 'your salary', 'Halo-Halo pays you, trains you and gives you a headset.'],
             ['cus>you', 'a problem', 'And the customer brings you the problem. If you solve it, everybody in this picture is happy.', 'ok'],
           ],
         ),
@@ -39,13 +39,13 @@ export const ccfloor: Course = {
         }),
         sort('Inbound or outbound?', { Inbound: ['A bill looks too high', 'The Wi-Fi is gone', 'A customer wants to move to a new address'], Outbound: ['You remind somebody of an unpaid bill', 'You ask how the repair went'] }, 'Most beginners start inbound, because there somebody already wants to talk to you.'),
         read('Why not just an app?', ['Easy things are done by apps and bots. What reaches you is the rest: strange, urgent, sad, or a mix of three problems.', 'So the job got harder, and it also got more human. The bot cannot hear that somebody is about to cry.']),
-        pick('A customer asks: "Are you in Ohio?" Kumusta has told you to be honest without details. What do you say?', ['I am with the Lantern team in the Philippines, and I have your account right here. Let us look at it.', 'True, friendly, and straight back to the problem.'], [
+        pick('A customer asks: "Are you in Ohio?" Tin has told you to be honest without details. What do you say?', ['I am with the Lantern team in the Philippines, and I have your account right here. Let us look at it.', 'True, friendly, and straight back to the problem.'], [
           ['Yes, I am in Ohio.', 'And how is the weather there? Exactly.'],
           ['I cannot tell you that.', 'Now it sounds as if something is wrong.'],
           ['Why do you want to know?', 'He asked nicely.'],
         ]),
         many('What does a good agent need?', ['Patience', 'Clear, simple English', 'Curiosity: what is really the problem?'], ['An American accent', 'A loud voice'], 'Nobody pays you to sound like a film star. They pay you to understand and to be understood.'),
-        type('You work for Kumusta, but you answer in the name of Lantern Internet. What is Lantern for Kumusta? One word.', ['client', 'the client', 'account', 'the account', 'a client'], 'The client, or the account. The customer is the person on the phone.', { prompt: 'Lantern is the', hint: 'The one who pays Kumusta' }),
+        type('You work for Halo-Halo, but you answer in the name of Lantern Internet. What is Lantern for Halo-Halo? One word.', ['client', 'the client', 'account', 'the account', 'a client'], 'The client, or the account. The customer is the person on the phone.', { prompt: 'Lantern is the', hint: 'The one who pays Halo-Halo' }),
       ],
       ask: { q: 'Why do you want to work in a call center?', hits: ['You like to talk to people and to solve things quickly', 'You know that it is hard: nights, angry callers, numbers', 'What you want to learn in the first year'] },
     },

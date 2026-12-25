@@ -182,7 +182,7 @@ export const deep: Course = {
       title: 'Why the browser warns you',
       goal: 'say what is wrong with a certificate, and who has to fix it',
       steps: [
-        read('An ID card for a website', ['A certificate says: this key belongs to hub.mostlyfreight.example, and somebody whom you trust has checked that.', 'Your PC has a list of issuers that it trusts. If the chain ends there, you see nothing special. If not, you see a big warning.'], {
+        read('An ID card for a website', ['A certificate says: this key belongs to hub.halohalo.example, and somebody whom you trust has checked that.', 'Your PC has a list of issuers that it trusts. If the chain ends there, you see nothing special. If not, you see a big warning.'], {
           show: stack(['The website', 'Its own certificate, valid for a few months'], ['In between', 'Signed the first one'], ['The root', 'Signed the one in between. This one is on the list inside your PC']),
         }),
         read('Three ways to fail', 'The browser tells you which one it is.', {
@@ -200,7 +200,7 @@ export const deep: Course = {
         ]),
         read('Who signed this?', ['Companies often have an issuer of their own for internal pages. Company PCs learn about it by policy. A private laptop does not, and warns you. Correctly.', 'But the same message can mean that somebody sits in the middle and reads along. In a hotel, at an airport, on a Wi-Fi that nobody knows.']),
         sort('Can this be explained, or do you stop?', { 'Can be explained': ['The internal wiki, on a private laptop', 'The settings page of a new printer'], 'Stop right there': ['Your bank, on hotel Wi-Fi', 'The company sign-in page, in a coffee shop'] }, 'The more there is to steal behind the page, the more seriously you take the warning.'),
-        spot('The browser warns you on the wiki. Which line of the certificate explains it?', ['Address:     https://wiki.mostlyfreight.example', '', 'Issued to:   hub.mostlyfreight.example', 'Issued by:   Mostly Freight Internal CA', 'Valid to:    12/08/2027'], 2, 'It is made out to hub, and you are at wiki. Probably the same server, and somebody forgot to add the second name.'),
+        spot('The browser warns you on the wiki. Which line of the certificate explains it?', ['Address:     https://wiki.halohalo.example', '', 'Issued to:   hub.halohalo.example', 'Issued by:   Halo-Halo Internal CA', 'Valid to:    12/08/2027'], 2, 'It is made out to hub, and you are at wiki. Probably the same server, and somebody forgot to add the second name.'),
         type('Open the certificates of the current user on this PC.', ['certmgr.msc', 'certmgr'], 'Trusted Root Certification Authorities is the list of the issuers. Look at it, and leave it as it is.', { hint: 'Certificate manager, and it ends in .msc like the others' }),
         words('Words for this lesson', {
           CA: 'Certificate authority. Checks who you are, and signs certificates.',
@@ -240,7 +240,7 @@ export const deep: Course = {
           ['"I will give you full control, then."', 'A problem of time, solved by handing out rights. Please do not.'],
           ['"The server is broken."', 'It only reads what is on the ticket.'],
         ]),
-        type('Which tickets does this PC hold right now?', 'klist', 'krbtgt is the day pass, cifs is a ticket for shared folders. klist purge throws them away, and sometimes that saves a restart.', { hint: 'k for Kerberos, and then the word list', out: ['Cached Tickets: (2)', '', '#0>  Server: krbtgt/MOSTLYFREIGHT.EXAMPLE', '     End Time: 24/12/2026 18:02', '#1>  Server: cifs/files01.mostlyfreight.example', '     End Time: 24/12/2026 18:02'] }),
+        type('Which tickets does this PC hold right now?', 'klist', 'krbtgt is the day pass, cifs is a ticket for shared folders. klist purge throws them away, and sometimes that saves a restart.', { hint: 'k for Kerberos, and then the word list', out: ['Cached Tickets: (2)', '', '#0>  Server: krbtgt/HALOHALO.EXAMPLE', '     End Time: 24/12/2026 18:02', '#1>  Server: cifs/files01.halohalo.example', '     End Time: 24/12/2026 18:02'] }),
         read('Five minutes', ['Every ticket has the time on it, so that nobody can steal one and use it later. If the clock of a PC is more than five minutes off, the domain controller refuses.', 'The message on the screen then often talks about something else. Nobody thinks of the clock. You do.']),
         pick('Somebody suddenly cannot sign in to the domain, and the password is right. The PC shows 11:20, your phone shows 11:31. What do you do?', ['Set the time right, then try again', 'Eleven minutes are too many. w32tm /resync, or switch the automatic time off and on.'], [
           ['Reset the password', 'It was right. The new one will fail as well.'],
@@ -349,7 +349,7 @@ export const deep: Course = {
       goal: 'find out where a mail really came from',
       steps: [
         read('What you do not see', ['Everything that you see in a mail was written by the sender, even the name of the sender. Behind it are the headers, and every server on the way puts a stamp on top, like a post office.', 'So you read them from the bottom to the top. The lowest "Received" line is where the journey began.'], { tip: 'A clever sender can forge the lowest stamps. The one from your own server is real: it says who actually knocked at your door.' }),
-        spot('The mail says that it is from Victoria, the CEO. Where did it really begin?', ['Received: from mx.mostlyfreight.example (10.20.0.25)', 'Received: from relay7.cheapmail.example (203.0.113.77)', 'Received: from dsl-44.homeline.example (198.51.100.44)', 'From: "Victoria Lim" <vlim@mostlyfreight.example>', 'Subject: Quick favour'], 2, 'The lowest stamp: a home connection, somewhere. The line "From" is only text that somebody typed.'),
+        spot('The mail says that it is from Victoria, the CEO. Where did it really begin?', ['Received: from mx.halohalo.example (10.20.0.25)', 'Received: from relay7.cheapmail.example (203.0.113.77)', 'Received: from dsl-44.homeline.example (198.51.100.44)', 'From: "Victoria Lim" <vlim@halohalo.example>', 'Subject: Quick favour'], 2, 'The lowest stamp: a home connection, somewhere. The line "From" is only text that somebody typed.'),
         parts('The verdict in one line', 'Your own mail server writes down what it thinks of a mail.', [
           ['Authentication-Results:', 'Who checked', 'Our own server wrote this, so you can believe it.'],
           ['spf=fail', 'The sender', 'This server may not send for that domain.'],
@@ -399,7 +399,7 @@ export const deep: Course = {
         read('Do not guess, look it up', ['In Entra, every sign-in has its own page: place, device, app, and a tab with the rules that were applied. Failed ones have a number, and the number saves you half an hour.'], {
           show: table(['Code', 'It means'], ['50126', 'Wrong user name or password'], ['50053', 'Locked, after too many tries'], ['50057', 'The account is switched off'], ['50076', 'MFA is needed'], ['53000', 'The device does not follow the rules'], ['53003', 'Blocked by a rule']),
         }),
-        spot('Which line tells you that a new password would not help?', ['User:         hsato@mostlyfreight.example', 'Application:  Exchange Online', 'Location:     Lisbon, Portugal', 'Error code:   53003', 'MFA:          satisfied by the app'], 3, '53003: password and MFA were fine, and then a rule said no.'),
+        spot('Which line tells you that a new password would not help?', ['User:         hsato@halohalo.example', 'Application:  Exchange Online', 'Location:     Lisbon, Portugal', 'Error code:   53003', 'MFA:          satisfied by the app'], 3, '53003: password and MFA were fine, and then a rule said no.'),
         pick('It is really Hana, she is abroad for a week, and the code is 53003. What do you do?', ['Check who she is, get the approval, and ask for an exception for these days', 'By the book, and with an end date. And tell her how to announce the next trip.'], [
           ['Reset her password', 'It was right.'],
           ['Switch off the rule', 'And now the door is open for the whole planet.'],

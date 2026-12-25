@@ -101,10 +101,10 @@ export const base: NetJob = {
     { text: 'An account for Marge: username marge, with a secret', hint: 'username marge secret and a password', done: (n) => has(n, 'sw', /^username marge .*secret/i) },
     { text: 'VLAN 99 with the name MANAGEMENT', hint: 'vlan 99, then name MANAGEMENT', done: (n) => /^management$/i.test(n.devices.sw!.vlans[99] ?? '') },
     { text: 'The switch gets an address there: 10.7.99.12 with the mask 255.255.255.0. Then Marge can ping it', hint: 'interface vlan 99, ip address 10.7.99.12 255.255.255.0, no shutdown', done: (n) => ipOn(n, 'sw', 'Vlan99', '10.7.99.12', 24) && pings(n, 'marge', '10.7.99.12') },
-    { text: 'SSH: a domain (koneksyon.example), a key, and only SSH on the lines vty 0 15, with login local', hint: 'ip domain-name koneksyon.example, crypto key generate rsa modulus 2048, line vty 0 15, transport input ssh, login local', done: (n) => has(n, 'sw', /^ip domain-name/) && has(n, 'sw', /^crypto key/) && Object.entries(n.devices.sw!.lines).some(([k, l]) => k.startsWith('vty') && l.includes('transport input ssh') && l.includes('login local')) },
+    { text: 'SSH: a domain (halohalo.example), a key, and only SSH on the lines vty 0 15, with login local', hint: 'ip domain-name halohalo.example, crypto key generate rsa modulus 2048, line vty 0 15, transport input ssh, login local', done: (n) => has(n, 'sw', /^ip domain-name/) && has(n, 'sw', /^crypto key/) && Object.entries(n.devices.sw!.lines).some(([k, l]) => k.startsWith('vty') && l.includes('transport input ssh') && l.includes('login local')) },
     { text: 'Save', hint: 'end, write', done: (n) => kept(n, 'sw') },
   ],
-  solution: [['sw', 'enable', 'configure terminal', 'hostname SW-CLINIC-2', 'enable secret Mango-42-tree', 'username marge secret Kape-77-rain', 'vlan 99', 'name MANAGEMENT', 'exit', 'interface vlan 99', 'ip address 10.7.99.12 255.255.255.0', 'no shutdown', 'exit', 'ip domain-name koneksyon.example', 'crypto key generate rsa modulus 2048', 'line vty 0 15', 'transport input ssh', 'login local', 'end', 'write']],
+  solution: [['sw', 'enable', 'configure terminal', 'hostname SW-CLINIC-2', 'enable secret Mango-42-tree', 'username marge secret Kape-77-rain', 'vlan 99', 'name MANAGEMENT', 'exit', 'interface vlan 99', 'ip address 10.7.99.12 255.255.255.0', 'no shutdown', 'exit', 'ip domain-name halohalo.example', 'crypto key generate rsa modulus 2048', 'line vty 0 15', 'transport input ssh', 'login local', 'end', 'write']],
   after: 'I am on it. From my chair. Without shoes. You do not know how happy that makes me.',
 };
 

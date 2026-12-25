@@ -16,8 +16,8 @@ import { ofdeep, ofpeople } from './lessons3';
 export const pack: Pack = {
   id: 'office',
   hello: [
-    'Good morning! Luz Ocampo, office manager. Twenty-two years, three owners, one stapler.',
-    'We sell pails. Everything here is about paper, and about people. You will learn to type without mistakes, to find anything in half a minute, and to keep your calm when Sir Ernesto stands in front of you with sixty pictures and no projector.',
+    'Good morning! Luz Ocampo, office manager. Twenty-two years, one stapler. On this floor we are the office of companies that have none. Our biggest one is Tabo and Timba Trading.',
+    'They sell pails, and Sir Ernesto sits right here with us. Everything is about paper, and about people. You will learn to type without mistakes, to find anything in half a minute, and to keep your calm when Sir Ernesto stands in front of you with sixty pictures and no projector.',
   ],
   stages: [
     { name: 'From zero', line: 'Computers and office basics. Skip what you know' },
@@ -64,7 +64,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'What if' },
   contract: {
     by: 'Luzviminda Ocampo',
-    role: 'Office administrator at Tabo and Timba Trading. Not one pail, not one person was lost in the storm.',
+    role: 'Office administrator at Halo-Halo, for Tabo and Timba. Not one pail, not one person was lost in the storm.',
     rows: [
       ['Hours', '8 AM to 5 PM, Monday to Friday. Saturday only if a ship comes in'],
       ['Duties', 'The door, the phone, the files, the lists, and knowing where everything is'],

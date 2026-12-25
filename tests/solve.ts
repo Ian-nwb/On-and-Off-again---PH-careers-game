@@ -10,6 +10,9 @@ import { ask, sameAnswer } from '../src/work/sql';
 import { can, newRig, press } from '../src/work/rig';
 import { RIGS } from '../src/work/rigs';
 import type { Job } from '../src/work/types';
+import { newBoard, scoreBoard, solvedBoard } from '../src/work/board';
+import { bestPlan, clashes, critical, endOf, scorePlan } from '../src/work/plan';
+import { bestShop, scoreShop, wants } from '../src/work/shop';
 
 export interface Solved {
   /** What the best possible player gets. */
@@ -292,6 +295,58 @@ export function solve(job: Job): Solved {
       problems.push(...errors);
       job.goals.forEach((g, i) => need(!!g.is?.length || !!g.done?.(net, typed), `goal ${i + 1} is not reached: ${g.text}`));
       return { score: 100, worst: 0, problems };
+    }
+    case 'plan': {
+      const ids = job.tasks.map((t) => t.id);
+      need(new Set(ids).size === ids.length && new Set(job.tasks.map((t) => t.name)).size === ids.length, 'double tasks');
+      for (const t of job.tasks) for (const x of t.needs ?? []) need(ids.includes(x) && x !== t.id, `${t.name} needs ${x}`);
+      need(job.deadline < job.days.length, 'the deadline is not in the calendar');
+      need(job.tasks.filter((t) => t.at === undefined).length >= 3, 'too few bars');
+      const best = bestPlan(job);
+      if (!best) return bad('no plan works at all'), { score: 0, worst: 0, problems };
+      need(!clashes(job, best).length, `the best plan does not hold: ${clashes(job, best)[0]?.text}`);
+      need(endOf(job, best) - 1 <= job.deadline, `the earliest end is ${job.days[endOf(job, best) - 1]}, the deadline is ${job.days[job.deadline]}`);
+      need(critical(job).length > 0, 'nothing is critical');
+      // Everything on the first day must not be a plan.
+      need(clashes(job, Object.fromEntries(ids.map((x) => [x, 0]))).length > 0, 'any order works');
+      for (const q of job.then ?? []) {
+        need(q.options.length >= 3 && q.options[0]![1] === 1 && q.options.slice(1).every((o) => o[1] < 0.95), `${q.q}: the first answer has to be the best`);
+        need(new Set(q.options.map((o) => o[0])).size === q.options.length, `${q.q}: double`);
+      }
+      return { score: scorePlan(job, best, 0, false, (job.then ?? []).map(() => 0)).score, worst: scorePlan(job, best, 9, true, (job.then ?? []).map((q) => q.options.length - 1)).score, problems };
+    }
+    case 'board': {
+      const cols = job.cols.map((c) => c.id);
+      const ids = job.cards.map((c) => c.id);
+      need(new Set(ids).size === ids.length && new Set(job.cards.map((c) => c.text)).size === ids.length, 'double cards');
+      need(!!job.is !== !!job.fill, 'one right place, or a limit');
+      for (const c of job.cards) {
+        need(cols.includes(c.col), `${c.text}: no column ${c.col}`);
+        for (const x of c.needs ?? []) need(ids.includes(x), `${c.text} needs ${x}`);
+        if (job.fill) need((c.size ?? 0) > 0 && (c.worth ?? 0) >= 0, `${c.text}: size and worth`);
+      }
+      for (const [c, col] of Object.entries(job.is ?? {})) need(ids.includes(c) && cols.includes(col), `${c} in ${col}`);
+      if (job.is) {
+        need(ids.every((x) => job.is![x]), 'every card needs a place');
+        need(job.cards.filter((c) => job.is![c.id] !== c.col).length >= 3, 'hardly anything to move');
+        for (const c of job.cols) if (c.max) need(ids.filter((x) => job.is![x] === c.id).length <= c.max, `${c.name}: too many`);
+      } else {
+        need(job.cards.reduce((s, c) => s + c.size!, 0) > job.fill!.limit * 1.15, 'everything fits, so nobody has to choose');
+        need(job.cards.length <= 14, 'too many cards');
+      }
+      return { score: scoreBoard(job, solvedBoard(job)).score, worst: scoreBoard(job, newBoard(job)).score, problems };
+    }
+    case 'shop': {
+      const best = bestShop(job);
+      const profit = best.reduce((s, d) => s + d.profit, 0);
+      need(best.length === job.days.length, 'broke even on the best way');
+      need(profit > job.fixed, `only ${profit} to earn`);
+      need(job.price[0] < job.usual && job.usual < job.price[1], 'the usual price is not in the middle');
+      need(best.some((d) => d.make > 0 && d.make < job.make[0]), 'as many as possible is always right');
+      need(new Set(best.map((d) => d.make)).size > 1, 'every day is the same');
+      need(best.every((d) => d.price > job.price[0] && d.price < job.price[1]), `the best price is at the edge: ${best.map((d) => d.price)}`);
+      need(job.days.every((_, i) => wants(job, i, job.usual, []) > 0), 'a day without anybody');
+      return { score: scoreShop(job, best).score, worst: scoreShop(job, []).score, problems };
     }
     case 'chain': {
       const parts = job.parts.map(solve);

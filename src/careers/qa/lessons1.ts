@@ -13,7 +13,7 @@ export const qaday: Course = {
       title: 'Somebody has to try it',
       goal: 'explain what a QA tester does and why it is worth money',
       steps: [
-        read('The last person before the customer', ['Baon sells packed lunches with an app. Nico builds it, Carla decides what it should do, and you find out what it really does. Between a mistake and ten thousand hungry people there is only you.', 'QA stands for quality assurance. In job ads you also read tester, QA engineer or QA analyst.']),
+        read('The last person before the customer', ['Baon is our own app, it sells packed lunches. Nico builds it, Carla decides what it should do, and you find out what it really does. Between a mistake and ten thousand hungry people there is only you.', 'QA stands for quality assurance. In job ads you also read tester, QA engineer or QA analyst.']),
         read('Not breaking. Finding out', ['Testers do not break anything. It was already broken, only nobody knew. You are the one who knows it first, and tells the others in a way that they can repair it.']),
         read('The later, the more expensive', 'The same mistake, found at different times. Roughly, and different everywhere, but it always goes in this direction.', { show: bars(['While planning', 1, '1 x'], ['While building', 5, '5 x'], ['While testing', 10, '10 x'], ['At the customer', 60, 'up to 100 x']) }),
         pick('Carla describes a new button in a meeting. When does your work begin?', ['Now, with questions: "What happens if somebody taps it twice?"', 'The cheapest bug is the one that is never built.'], [

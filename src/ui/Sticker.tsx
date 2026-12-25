@@ -29,15 +29,16 @@ export function Sticker({ info, size = 72, blank }: { info: Info; size?: number;
 
 /** Where each one ends up on the lid. Always the same place, a bit crooked. */
 const spread = (list: Info[]) => {
-  const rows = Math.ceil(list.length / 7);
+  const cols = list.length > 50 ? 8 : 7;
+  const rows = Math.ceil(list.length / cols);
   const step = 79 / Math.max(5, rows - 1);
   return list.map((s, i) => {
     const r = (n: number) => {
       const x = Math.sin((i + 1) * n) * 43758.5453;
       return x - Math.floor(x);
     };
-    const [col, row] = [i % 7, Math.floor(i / 7)];
-    return { s, x: 9.5 + col * 13.5 + (r(12.9) - 0.5) * 4, y: 11 + row * step + (r(78.2) - 0.5) * 7, turn: (r(37.7) - 0.5) * 44, size: (16 + r(5.3) * 3.5) * (rows > 6 ? 0.92 : 1) };
+    const [col, row] = [i % cols, Math.floor(i / cols)];
+    return { s, x: 9.5 + (col * 81) / (cols - 1) + (r(12.9) - 0.5) * 4, y: 11 + row * step + (r(78.2) - 0.5) * 7, turn: (r(37.7) - 0.5) * 44, size: (16 + r(5.3) * 3.5) * (cols > 7 ? 0.82 : rows > 6 ? 0.92 : 1) };
   });
 };
 const LIDS = [spread(STICKERS), spread(MORE)] as const;

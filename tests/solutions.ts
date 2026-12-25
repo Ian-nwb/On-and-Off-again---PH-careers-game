@@ -27,7 +27,7 @@ export const SOLUTIONS: Record<string, Action[]> = {
   'no-lease': [ask('light'), cmd('ipconfig'), cmd('ipconfig /renew'), test],
   'wrong-dns': [
     ask('error'),
-    cmd('nslookup hub.mostlyfreight.example'),
+    cmd('nslookup hub.halohalo.example'),
     { t: 'app', app: 'network', row: 'dns', do: 'auto' },
     test,
   ],
@@ -114,7 +114,7 @@ export const SOLUTIONS: Record<string, Action[]> = {
     ask('data'),
     tool('directory'),
     { t: 'dir', who: 'owen', do: 'revoke' },
-    { t: 'dir', who: 'owen', do: 'device-lock', arg: 'MF-LT-5019' },
+    { t: 'dir', who: 'owen', do: 'device-lock', arg: 'HH-LT-5019' },
   ],
   'loop-marco': [ask('scope'), tool('status'), { t: 'major' }, tool('bench'), { t: 'bench', cable: 'loose' }, test],
 };
@@ -126,7 +126,7 @@ SOLUTIONS['loop-jaz'] = SOLUTIONS['loop-marco']!;
 export const GENERATED: Record<string, (who: PersonId) => Action[]> = {
   'net/lease': () => [ask('lights'), cmd('ipconfig'), cmd('ipconfig /renew'), test],
   'net/cable': () => [ask('lights'), ask('reseat'), test],
-  'net/dns': () => [ask('browser'), cmd('ping 8.8.8.8'), cmd('nslookup hub.mostlyfreight.example'), app('network', 'dns', 'auto'), test],
+  'net/dns': () => [ask('browser'), cmd('ping 8.8.8.8'), cmd('nslookup hub.halohalo.example'), app('network', 'dns', 'auto'), test],
   'net/proxy': () => [ask('browser'), ask('change'), app('network', 'proxy', 'off'), test],
   'net/plane': () => [ask('icon'), ask('plane'), test],
   'signin/locked': (who) => [ask('message'), callback, tool('directory'), dir(who, 'unlock'), test],

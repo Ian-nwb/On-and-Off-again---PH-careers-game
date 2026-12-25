@@ -21,7 +21,7 @@ export const pack: Pack = {
   id: 'security',
   hello: [
     'Hey. Dax, shift lead. The one under the table is Bantay. He is the only one of us with a perfect record: he has never closed a real alert as a false alarm.',
-    'We watch over the companies in this building, and a few others. The machine shouts a hundred times a day. Most of it is nothing. You will learn to find the one that is something, to stop it without destroying the evidence, and to explain it to people who are frightened. And one rule stands above all: we only ever do anything with permission.',
+    'We watch over all eleven floors of this building, and over a few companies that sleep better if somebody else is awake. The machine shouts a hundred times a day. Most of it is nothing. You will learn to find the one that is something, to stop it without destroying the evidence, and to explain it to people who are frightened. And one rule stands above all: we only ever do anything with permission.',
   ],
   stages: [
     { name: 'From zero', line: 'Computers and office basics. Skip what you know' },
@@ -68,7 +68,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'It burns' },
   contract: {
     by: 'Dax Villaruel',
-    role: 'SOC analyst, level 1, at Bantay Security. Has found the quiet one. With a rule of your own.',
+    role: 'SOC analyst, level 1, at Halo-Halo. Has found the quiet one. With a rule of your own.',
     rows: [
       ['Hours', 'Shifts: early, late, and every fourth week at night'],
       ['Duties', 'Look, check, decide, write it down. And only with permission'],

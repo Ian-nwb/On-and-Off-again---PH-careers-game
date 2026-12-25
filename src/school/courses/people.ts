@@ -18,7 +18,7 @@ export const people: Course = {
         pick('Which answer would you like to hear?', ['"IT help desk, Alex speaking. How can I help?"', 'Who, where, and an offer. Four seconds.'], [
           ['"Yes?"', 'Did I call the right place? Is somebody angry already?'],
           ['"Ticket number?"', 'They called because they do not have one.'],
-          ['"Thank you for calling the Mostly Freight Service Excellence Center, your call may be recorded, my name is..."', 'By now they have hung up.'],
+          ['"Thank you for calling the Halo-Halo Service Excellence Center, your call may be recorded, my name is..."', 'By now they have hung up.'],
         ]),
         read('Say what you are doing', ['Silence on the phone feels broken. You are reading a log. They hear nothing and think you have left.', 'So think out loud: "I am looking at your account. This takes a few seconds." You are not wasting time, you are holding their hand.']),
         read('Hold is a question', ['Never put somebody on hold without asking. Say why, say how long, and come back before that time is over, even if you have nothing yet.'], {
@@ -227,7 +227,7 @@ export const people: Course = {
         read('There is no normal user', ['Some do not hear well. Some do not see the red button because red looks like green. Some speak your language as their third. Some have used a computer for forty years, some for four days.', 'Good support adapts. It is not extra. It is the job.']),
         read('Accents and languages', ['Speak a bit slower, not louder. Short sentences, no slang. If you did not understand, say so: "The line is bad, could you say that again?" Let the line take the blame.', 'For names and codes, use the spelling alphabet.'], { show: table(['Letter', 'Say'], ['B, P', 'Bravo, Papa'], ['D, T', 'Delta, Tango'], ['M, N', 'Mike, November'], ['S, F', 'Sierra, Foxtrot']) }),
         match('Spell it', { B: 'Bravo', D: 'Delta', M: 'Mike', N: 'November', S: 'Sierra', T: 'Tango' }, 'B, D, P and T sound the same on a bad line. One wrong letter in a PC name, and you restart a stranger.'),
-        pick('You ask a user to spell the PC name and hear "MF-LT-2 something". What do you say?', ['"I have Mike Foxtrot, Lima Tango, and then I lost you. Could you give me the numbers one by one?"', 'You show what you have, so they only repeat the missing part.'], [
+        pick('You ask a user to spell the PC name and hear "HH-LT-2 something". What do you say?', ['"I have Hotel Hotel, Lima Tango, and then I lost you. Could you give me the numbers one by one?"', 'You show what you have, so they only repeat the missing part.'], [
           ['"What?"', 'They start from the beginning, a bit louder.'],
           ['"Never mind, I will find it."', 'You will find one.'],
           ['"Can somebody else call me?"', 'Ouch.'],

@@ -190,7 +190,7 @@ const fast = (c: Ctx, text: string) => {
   setRow(c.w, 'taskmgr', 'disk', { value: '3%', tone: 'ok' });
   c.sys(text);
 };
-const isLaptop = (w: World) => w.dev.host.startsWith('MF-LT');
+const isLaptop = (w: World) => /^..-LT/.test(w.dev.host);
 const stillSlow = (c: Ctx) => c.sys(`${c.w.dev.host} is back up. It is still slow.`);
 
 export const slow: Family = {

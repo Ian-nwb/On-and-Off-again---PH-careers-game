@@ -72,7 +72,7 @@ export function areasOf(pack: Pack | null): Area[] {
     (a): Area => ({
       ...a,
       practice: a.id === 'job' ? (p) => talked(p, pack) : (p) => practised(p, a),
-      go: a.id === 'job' ? { screen: 'interview', text: 'Interview practice' } : { screen: 'lab', text: 'Exercises in the lab' },
+      go: a.id === 'job' ? { screen: 'interview', text: pack.own?.talkGo ?? 'Interview practice' } : { screen: 'lab', text: 'Exercises in the lab' },
     }),
   );
   ways.set(pack, list);
@@ -112,7 +112,10 @@ export const prefixOf = (pack: Pack) => PREFIX[pack.id];
 
 export const readiness = (list: Score[]) => Math.round((list.reduce((s, x) => s + x.total, 0) / list.length) * 100);
 
-export function verdict(percent: number, support = true): { title: string; line: string } {
+export function verdict(percent: number, pack: Pack | null): { title: string; line: string } {
+  const own = pack?.own?.verdicts.find(([at]) => percent >= at);
+  if (own) return { title: own[1], line: own[2] };
+  const support = !pack;
   if (percent >= 85) return { title: 'They should call you', line: 'You know more than many people who already do this. Send the applications, and keep the cards warm.' };
   if (percent >= 70) return { title: 'Ready to apply', line: 'Really. Nobody meets every line of a job ad. Apply now, and learn the rest while you wait for answers.' };
   if (percent >= 50) return { title: 'You would survive a week', line: 'The basics sit. Start writing your resume now, because that takes longer than you think.' };

@@ -30,7 +30,7 @@ const LAPTOPS: PersonId[] = ['victoria', 'arturo', 'priya', 'bea', 'jaz', 'marco
 
 export function hostOf(id: PersonId): string {
   const n = String(VLAN[PEOPLE[id].floor] * 100 + (seat(id) % 100)).padStart(4, '0');
-  return `MF-${LAPTOPS.includes(id) ? 'LT' : 'DT'}-${n}`;
+  return `HH-${LAPTOPS.includes(id) ? 'LT' : 'DT'}-${n}`;
 }
 
 const macOf = (id: PersonId) => {
@@ -178,7 +178,7 @@ function defaultApps(dev: Device): Record<AppId, AppView> {
       row('bin', 'Recycle Bin', '0.3 GB', 'mute', [act('empty', 'Empty', 1, true)]),
     ]),
     printers: app('printers', 'Printers', [
-      row('default', 'Default printer', 'MF-PRN-03 "Gerald"', 'ok'),
+      row('default', 'Default printer', 'HH-PRN-03 "Gerald"', 'ok'),
       row('queue', 'Print queue', 'Empty', 'ok'),
     ]),
     outlook: app('outlook', 'Outlook', [

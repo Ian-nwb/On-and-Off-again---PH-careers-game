@@ -19,7 +19,7 @@ export const pack: Pack = {
   id: 'network',
   hello: [
     'So you are the new one. Badong. "Sir" is what the others say, I did not ask for it. I have been doing this since networks were yellow and as thick as a thumb.',
-    'We look after the networks of other companies: a clinic, a school, supermarkets, and an egg farm that is more modern than us. You will learn what blinks and why, how to cut addresses like a cake, how to talk to switches and routers, and how to find out where a packet got lost. Lito drives, Marge listens to the phone. Do not touch my mug.',
+    'We look after the network of this building, and of other companies: a clinic, a school, supermarkets, and an egg farm that is more modern than us. You will learn what blinks and why, how to cut addresses like a cake, how to talk to switches and routers, and how to find out where a packet got lost. Lito drives, Marge listens to the phone. Do not touch my mug.',
   ],
   stages: [
     { name: 'From zero', line: 'Computers and office basics. Skip what you know' },
@@ -67,7 +67,7 @@ export const pack: Pack = {
   topics: { tech: 'The craft', tickets: 'What if' },
   contract: {
     by: 'Salvador Macaraeg',
-    role: 'Junior network engineer at Koneksyon Networks. Has given a hospital wing its first address.',
+    role: 'Junior network engineer at Halo-Halo. Has given a hospital wing its first address.',
     rows: [
       ['Hours', '8 AM to 5 PM. Changes in the evening, with a day off for it'],
       ['Duties', 'Plan, type, test, save. And label. Above all label'],

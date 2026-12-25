@@ -240,7 +240,7 @@ export const release: ChainJob = {
       brief: 'Now the mail to the whole company. Support reads it, the boss reads it, Boyet reads it. Short, and nothing hidden.',
       minutes: 6,
       medium: 'mail',
-      to: 'Everybody at Baon',
+      to: 'Everybody at Halo-Halo',
       subject: 'Baon 2.4 is out',
       slots: [
         {

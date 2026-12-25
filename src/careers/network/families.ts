@@ -415,9 +415,9 @@ const cables = (r: Rng, level: Level): HuntJob => {
 
 const config = (r: Rng, level: Level): HuntJob => {
   const c = r.pick(CLIENTS);
-  const good = [`hostname SW-${c.short}`, 'service password-encryption', 'username marge secret 9 $9$Wq8t...', 'ip domain-name koneksyon.example', `ntp server 10.${c.net}.0.5`, `logging host 10.${c.net}.0.6`, 'spanning-tree mode rapid-pvst', 'ip ssh version 2', 'no ip domain-lookup', 'banner motd Only for authorized people'];
+  const good = [`hostname SW-${c.short}`, 'service password-encryption', 'username marge secret 9 $9$Wq8t...', 'ip domain-name halohalo.example', `ntp server 10.${c.net}.0.5`, `logging host 10.${c.net}.0.6`, 'spanning-tree mode rapid-pvst', 'ip ssh version 2', 'no ip domain-lookup', 'banner motd Only for authorized people'];
   const evil: [string[], number, string][] = [
-    [['enable password ' + r.pick(['cisco', 'admin', '12345', 'koneksyon'])], 0, 'Readable for everybody, and the first thing that everybody tries. enable secret.'],
+    [['enable password ' + r.pick(['cisco', 'admin', '12345', 'halohalo'])], 0, 'Readable for everybody, and the first thing that everybody tries. enable secret.'],
     [['snmp-server community public RW'], 0, 'Whoever knows the word "public" may change everything.'],
     [['line vty 0 15', ' transport input telnet'], 1, 'Telnet. The password goes through the building in plain text.'],
     [['line vty 0 15', ' transport input all'], 1, '"all" includes Telnet.'],
@@ -573,7 +573,7 @@ const notice = (r: Rng, level: Level): WriteJob => {
         { ask: 'What still works?', options: [['Everything inside of the building still works: files, printers, cash desks. Card payments run over the mobile line.', 1, 'Now they can go on working.'], ['Other things may be affected as well.', 0.2, 'That sounds like a threat.'], ['No idea yet.', 0.1, 'Honest. But find out before you write.']] },
         { ask: 'And when is it over?', options: [[`We do not know yet. The next message comes at ${next}, also if there is nothing new.`, 1, 'Honest, and with a time.'], ['It will be over soon.', 0.1, 'Soon is the most dangerous word in this job.'], [`At ${next} everything will be back.`, 0.1, 'And if not? Then you have lied, and it is still dark.']] },
       ];
-  if (level > 1) slots.push({ ask: 'The end', options: [['Alex, Koneksyon Networks, 555 0100', 1, 'A name and a number. Somebody is there.'], ['Your network team', 0.5, 'Who is that, and how do I reach them?'], ['This is an automatic message, please do not reply.', 0, 'Then they really feel alone.']] });
+  if (level > 1) slots.push({ ask: 'The end', options: [['Alex, Halo-Halo Networks, 555 0100', 1, 'A name and a number. Somebody is there.'], ['Your network team', 0.5, 'Who is that, and how do I reach them?'], ['This is an automatic message, please do not reply.', 0, 'Then they really feel alone.']] });
   return {
     kind: 'write',
     id: 'nw-f',

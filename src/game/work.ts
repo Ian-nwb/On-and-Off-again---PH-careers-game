@@ -1,5 +1,5 @@
 import { sound } from '../audio/sound';
-import { type CareerId, careerMeta, familyById, jobById, openPack, pack } from '../careers';
+import { type CareerId, familyById, jobById, openPack, pack } from '../careers';
 import type { Pack } from '../careers/types';
 import { type DayPlan, type DayRun, type DaySummary, type Result, finishJob, isOver, keyOf, makeJob, nextAt, planOf, startDay, starsOf, sumUp } from '../work/day';
 import type { Job, Outcome } from '../work/types';
@@ -206,7 +206,6 @@ export function signOffer(signature: string | null) {
   set({ week: 2 });
 }
 
-export const firmOf = (career: string) => careerMeta(career).firm;
 export const followingDay = (pk: Pack, id: string): string | null => {
   const [, w, d] = id.split(':');
   const [week, dayNo] = [Number(w), Number(d)];

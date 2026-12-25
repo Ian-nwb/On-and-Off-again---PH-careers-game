@@ -23,6 +23,8 @@ const THEMES: Record<CenterId, Theme> = {
   webdev: { wall: '#c3b5ff', side: '#ae9cfb', carpet: '#6b55c9', desk: '#2f2a55' },
   network: { wall: '#8fb0ff', side: '#7a9ff5', carpet: '#2f4fa8', desk: '#dfe7ff' },
   security: { wall: '#4b3a63', side: '#3f3056', carpet: '#291f3d', desk: '#6f5a92' },
+  project: { wall: '#e9cdee', side: '#dcb6e4', carpet: '#94579f', desk: '#ffffff' },
+  founder: { wall: '#e6f0b8', side: '#d5e49a', carpet: '#7f9a3c', desk: '#d9a066' },
 };
 
 interface Spot {
@@ -43,6 +45,8 @@ const SPOTS: Record<CenterId, Spot[]> = {
   webdev: [{ id: 'migs', x: 1.75, z: -0.55 }, { id: 'aya', x: -2.8, z: -0.5 }, { id: 'enzo', x: 3.5, z: 0.95, turn: -0.75, stand: true }],
   network: [{ id: 'badong', x: 1.35, z: -0.5 }, { id: 'marge', x: -2.85, z: -0.5 }, { id: 'lito', x: 0.35, z: 1.25, turn: -0.35, stand: true }],
   security: [{ id: 'dax', x: 1.75, z: -0.45 }, { id: 'mika', x: -2.75, z: -0.45 }, { id: 'sol', x: 3.55, z: 1.0, turn: -0.8, stand: true }],
+  project: [{ id: 'monching', x: 1.7, z: -0.55 }, { id: 'issa', x: -2.85, z: -0.5 }, { id: 'paeng', x: 3.5, z: 0.95, turn: -0.75, stand: true }],
+  founder: [{ id: 'charing', x: 1.7, z: -0.55 }, { id: 'gigi', x: 3.5, z: 0.95, turn: -0.8, stand: true }, { id: 'buboy', x: -1.95, z: 1.2, turn: 0.15, stand: true }],
 };
 const YOU = { x: -0.62, z: -0.5 };
 
@@ -56,7 +60,7 @@ interface Level {
   power: number;
 }
 
-/** Nine floors, nine jobs. Every floor is one mesh, so a phone can carry it. */
+/** Eleven floors, eleven jobs. Every floor is one mesh, so a phone can carry it. */
 export class Center {
   readonly group = new Group();
   readonly levels = {} as Record<CenterId, Level>;
@@ -77,7 +81,7 @@ export class Center {
     }
     for (const id of CENTER) {
       const you = seatAt(id, YOU);
-      rooms[id].desk(you, 'you', { wide: true, second: ['webdev', 'data', 'security', 'network'].includes(id), clutter: CENTER.indexOf(id) });
+      rooms[id].desk(you, 'you', { wide: true, second: ['webdev', 'data', 'security', 'network', 'project'].includes(id), clutter: CENTER.indexOf(id) });
       this.seats.set(`you:${id}`, { floor: id, pos: you.pos });
       const me = new Character('you', this.levels[id].material, false, YOU_LOOK);
       me.group.position.copy(you.pos);
@@ -153,8 +157,10 @@ export class Center {
   }
 
   private number(id: CenterId): Mesh {
-    const n = label(String(CENTER.indexOf(id) + 1), 0.4, 0.4, { fg: id === 'security' ? '#ffffff' : INK, size: 0.86 });
-    n.position.set(-HALF_W + 0.42, yOf(id) + FLOOR_H - 0.62, -HALF_D + 0.1);
+    const no = String(CENTER.indexOf(id) + 1);
+    const wide = no.length > 1 ? 0.62 : 0.4;
+    const n = label(no, wide, 0.4, { fg: id === 'security' ? '#ffffff' : INK, size: 0.86 });
+    n.position.set(-HALF_W + 0.22 + wide / 2, yOf(id) + FLOOR_H - 0.62, -HALF_D + 0.1);
     return n;
   }
 
@@ -288,6 +294,43 @@ export class Center {
         // Basket of the dog
         kit.cyl(0.5, 0.42, 0.2, -3.45, y + 0.12, 1.25, '#94613f', { seg: 22 }).cyl(0.42, 0.42, 0.06, -3.45, y + 0.2, 1.25, '#ffd45c', { seg: 22 });
         kit.box(0.7, 1.3, 0.5, 3.7, y + 0.66, -1.75, '#2a2440').box(0.5, 0.2, 0.03, 3.7, y + 1.0, -1.48, '#59e39a', { r: 0 });
+        break;
+      }
+      case 'project': {
+        // The plan of everything: seven bars that wait for each other
+        r.frame(-0.75, y + 1.5, 3.1, 1.12, PAPER, INK);
+        for (let i = 1; i < 6; i++) kit.box(0.015, 0.98, 0.02, -2.3 + i * 0.52, y + 1.5, back + 0.045, '#d7dcf0', { r: 0 });
+        ([[-1.75, 0.9, WIRE.blue], [-1.2, 0.62, WIRE.orange], [-0.72, 0.74, WIRE.green], [-0.6, 1.1, '#ffc93c'], [-0.05, 0.52, WIRE.blue], [0.28, 0.6, RED], [0.52, 0.3, WIRE.green]] as const).forEach(([x, w, c], i) => kit.box(w, 0.09, 0.03, x, y + 1.93 - i * 0.142, back + 0.055, c, { r: 0 }));
+        kit.box(0.025, 1.0, 0.03, -0.32, y + 1.5, back + 0.065, RED, { r: 0 });
+        // A board on wheels, with cards that nobody has finished yet
+        kit.box(1.5, 0.98, 0.07, 3.05, y + 1.35, -1.75, PAPER, { ry: -0.18 }).box(0.06, 0.95, 0.06, 2.42, y + 0.45, -1.86, INK).box(0.06, 0.95, 0.06, 3.68, y + 0.45, -1.62, INK);
+        for (let i = 0; i < 9; i++) kit.box(0.27, 0.17, 0.03, 2.62 + (i % 3) * 0.43, y + 1.66 - Math.floor(i / 3) * 0.26, -1.78 + (i % 3) * 0.08, ['#ffd45c', '#ff8fab', '#7fe0c3', '#7fb7ff'][(i * 3) % 4]!, { r: 0, ry: -0.18, rz: (i % 2 ? 1 : -1) * 0.05 });
+        // From another life: a folding chair, a clapperboard and a megaphone
+        for (const s of [-1, 1]) kit.box(0.05, 0.95, 0.05, -3.72 + s * 0.2, y + 0.46, 1.35, '#94613f', { rz: s * 0.5 }).box(0.05, 0.6, 0.05, -3.72 + s * 0.27, y + 1.05, 1.08, '#94613f');
+        kit.box(0.6, 0.04, 0.46, -3.72, y + 0.74, 1.3, INK, { r: 0 }).box(0.6, 0.3, 0.04, -3.72, y + 1.2, 1.08, INK, { r: 0 });
+        kit.box(0.62, 0.44, 0.04, -3.3, y + 1.45, back, INK, { r: 0.01 }).box(0.62, 0.11, 0.05, -3.3, y + 1.74, back + 0.01, PAPER, { r: 0, rz: 0.12 });
+        for (let i = 0; i < 4; i++) kit.box(0.08, 0.12, 0.06, -3.53 + i * 0.155, y + 1.71 + i * 0.019, back + 0.015, INK, { r: 0, rz: 0.12 });
+        kit.cyl(0.19, 0.06, 0.36, -3.3, y + 0.98, -1.85, RED, { rx: Math.PI / 2, seg: 18 }).box(0.5, 0.9, 0.4, -3.3, y + 0.42, -1.9, '#ffffff');
+        r.plant(1.45, y, -1.8, 0.8);
+        break;
+      }
+      case 'founder': {
+        // The first cart, with the wheel that squeaks
+        kit.box(1.5, 0.62, 0.72, -3.15, y + 0.72, -1.35, '#ea3355', { r: 0.04 }).box(1.6, 0.07, 0.82, -3.15, y + 1.06, -1.35, '#fff4e6').box(1.52, 0.1, 0.74, -3.15, y + 0.66, -1.35, '#ffc93c', { r: 0 });
+        for (const x of [-3.72, -2.58]) kit.ring(0.26, 0.045, x, y + 0.28, -0.96, INK).cyl(0.05, 0.05, 0.08, x, y + 0.28, -0.96, '#ffc93c', { rx: Math.PI / 2 });
+        for (const x of [-3.85, -2.45]) kit.cyl(0.025, 0.025, 1.0, x, y + 1.55, -1.35, '#94613f', { seg: 6 });
+        for (let i = 0; i < 6; i++) kit.box(0.27, 0.07, 1.0, -3.825 + i * 0.27, y + 2.08, -1.32, i % 2 ? PAPER : '#ea3355', { r: 0, rx: 0.14 });
+        ['#8a5bd6', '#59d98f', '#ffc93c', '#ea3355'].forEach((c, i) => kit.cyl(0.11, 0.09, 0.26, -3.65 + i * 0.27, y + 1.23, -1.3, c, { seg: 14 }).cyl(0.115, 0.115, 0.03, -3.65 + i * 0.27, y + 1.37, -1.3, PAPER, { seg: 14 }));
+        // The first banknote, the first opening day, and the best view of the house
+        r.window(0.1, y + 1.4, 1.9, 1.15);
+        r.frame(1.75, y + 1.62, 0.7, 0.42, '#fff2c9', WIRE.brown);
+        kit.box(0.46, 0.2, 0.03, 1.75, y + 1.62, back + 0.05, '#7ea31a', { r: 0 });
+        // Shelf with everything that somebody has started in this room
+        for (const lvl of [0.42, 1.0, 1.58]) kit.box(1.5, 0.06, 0.42, 3.2, y + lvl, -1.98, '#a8794c', { r: 0 });
+        kit.box(0.06, 1.75, 0.42, 2.46, y + 0.88, -1.98, '#94613f', { r: 0 }).box(0.06, 1.75, 0.42, 3.94, y + 0.88, -1.98, '#94613f', { r: 0 });
+        for (let i = 0; i < 5; i++) kit.cyl(0.1, 0.1, 0.26, 2.68 + i * 0.25, y + 1.17, -1.95, ['#ffb24d', '#ea3355', '#7fe0c3', '#c58cff', '#ffd45c'][i]!, { seg: 12 }).box(0.17, 0.2 + (i % 3) * 0.05, 0.2, 2.68 + i * 0.25, y + 1.72 + (i % 3) * 0.025, -1.95, ['#7fb7ff', '#ff8fab', '#ffffff', '#2fb36b', '#ff8a1f'][i]!, { r: 0.01 });
+        r.boxes(2.75, y + 0.45, -1.98, [[0, 0, 0, 0.3], [0.45, 0, 0, 0.34], [0.95, 0, 0, 0.28]]);
+        r.plant(3.9, y, -0.4, 1.0);
         break;
       }
     }

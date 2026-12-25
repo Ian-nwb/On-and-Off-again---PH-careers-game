@@ -181,7 +181,7 @@ export const dog: AlertJob = {
   learn: 'sec-triage',
   source: 'Building, motion sensor',
   rows: [
-    ['place', 'Bantay Security, 9th floor, server room'],
+    ['place', 'Halo-Halo Center, 9th floor, server room'],
     ['time', '02:14:09'],
     ['door', 'opened 02:13:51, badge 0007'],
     ['badge 0007', 'cleaning'],
@@ -214,7 +214,7 @@ export const rights: HuntJob = {
   minutes: 7,
   learn: 'sec-access',
   ask: 'Four accounts must not be like this. Tap their rows.',
-  source: { look: 'note', head: 'What we know', rows: [['Marge', 'administrator at Koneksyon Networks'], ['Joey', 'left in March 2025'], ['Lina', 'intern, until June'], ['Today', '12 March 2026']] },
+  source: { look: 'note', head: 'What we know', rows: [['Marge', 'administrator, our 8th floor'], ['Joey', 'left in March 2025'], ['Lina', 'intern, until June'], ['Today', '12 March 2026']] },
   table: {
     head: ['Account', 'Who', 'Last login', 'Second factor'],
     rows: [
@@ -268,7 +268,7 @@ export const walls: CasesJob = {
   id: 'sec-walls',
   title: '60,000 pesos against evil',
   who: 'sol',
-  brief: 'Resibo and Daughters: Aling Cely, Pia, four PCs, one server. They have 60,000 pesos and are afraid of ransomware. A salesman wants to sell them a box for 400,000, with a blue light. What do you recommend instead?',
+  brief: 'Mabuhay Printing: one owner, one daughter, four PCs, one server. They have 60,000 pesos and are afraid of ransomware. A salesman wants to sell them a box for 400,000, with a blue light. What do you recommend instead?',
   minutes: 6,
   learn: 'sec-frame',
   rule: 'The most common ways in: stolen passwords, phishing, old software, open remote access. And if it happens anyway: they have to be able to work again the next day.',
@@ -424,7 +424,7 @@ export const final: ChainJob = {
         {
           ask: 'What does he have to decide?',
           options: [
-            ['1. Today: does the data protection officer report it? In the 3.4 GB there were copies of IDs. 2. This week: second factor and new passwords for all service accounts, 2 days, Koneksyon does it.', 1, 'Two decisions, with a time. He can sign that standing up.'],
+            ['1. Today: does the data protection officer report it? In the 3.4 GB there were copies of IDs. 2. This week: second factor and new passwords for all service accounts, 2 days, Marge does it.', 1, 'Two decisions, with a time. He can sign that standing up.'],
             ['We recommend a holistic security strategy.', 0, 'He is putting his glasses back into the case.'],
             ['Nothing for the moment.', 0.1, 'The 72 hours are running.'],
           ],
@@ -567,13 +567,13 @@ export const query: BlankJob = {
   id: 'sec-query',
   title: 'From a million lines to one name',
   who: 'mika',
-  brief: 'At Kumusta somebody has probably got in with a sprayed password. Here is my search. I spilled coffee over it, and now there are holes. Complete it, before the next customer calls.',
+  brief: 'On our third floor somebody has probably got in with a sprayed password. Here is my search. I spilled coffee over it, and now there are holes. Complete it, before the next customer calls.',
   minutes: 8,
   level: 2,
   learn: 'sec-query',
   lang: 'Search',
   file: 'spray.txt',
-  code: '# 1. One address, many different users\nindex=logins customer=kumusta {{1}}=fail earliest=-24h\n| stats distinct_count({{2}}) as users by src\n| where users {{3}} 5\n| sort - users\n\n# 2. Did this address get in anywhere?\nindex=logins src=203.0.113.66 result={{4}}\n| table _time, user, agent\n\n# 3. And what did this account do then?\nindex=* user={{5}} earliest="14:02"\n| sort _time',
+  code: '# 1. One address, many different users\nindex=logins customer=floor3 {{1}}=fail earliest=-24h\n| stats distinct_count({{2}}) as users by src\n| where users {{3}} 5\n| sort - users\n\n# 2. Did this address get in anywhere?\nindex=logins src=203.0.113.66 result={{4}}\n| table _time, user, agent\n\n# 3. And what did this account do then?\nindex=* user={{5}} earliest="14:02"\n| sort _time',
   gaps: [
     { hint: 'The field that says if it worked', accept: ['result'], why: 'result=fail: only the failed ones' },
     { hint: 'What do you want to count? Different ...', options: [['user', 1, 'Many different users from one address'], ['src', 0, 'That is what you group by already'], ['password', 0, 'It hopefully does not stand in there']] },
@@ -637,8 +637,8 @@ export const admin: AlertJob = {
     ['time', 'Tue, 22:10'],
   ],
   clues: [
-    { name: 'Changes at this customer', key: true, show: note('Change 2304', { What: 'Move the server to new hardware', When: 'Tuesday, 21:00 to 23:30', Who: 'Marge and Lito, Koneksyon Networks', 'Approved by': 'Farm manager' }) },
-    { name: 'From where did marge.adm work?', key: true, show: table(['Field', 'Value'], ['Address', 'office of Koneksyon'], ['Device', 'her laptop, known'], ['Second factor', 'security key']) },
+    { name: 'Changes at this customer', key: true, show: note('Change 2304', { What: 'Move the server to new hardware', When: 'Tuesday, 21:00 to 23:30', Who: 'Marge and Lito, 8th floor', 'Approved by': 'Farm manager' }) },
+    { name: 'From where did marge.adm work?', key: true, show: table(['Field', 'Value'], ['Address', 'our 8th floor'], ['Device', 'her laptop, known'], ['Second factor', 'security key']) },
     { name: 'What did lito.adm do?', show: table(['Time', 'What'], ['22:14', 'login at the server room'], ['22:20', 'copied the disk, as planned'], ['22:41', 'photo of a chicken, sent to Marge']) },
   ],
   verdict: 'benign',

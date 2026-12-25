@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import { sound } from '../audio/sound';
-import { careerMeta } from '../careers/meta';
+import { COMPANY, careerMeta } from '../careers/meta';
 import { useApp } from '../game/store';
 import { Wires } from './bits';
 
@@ -39,7 +39,9 @@ export function Badge({ title, at, fresh }: { title: string; at: number; fresh?:
         </div>
         <div className="badge-card">
           <span className="badge-slot" aria-hidden="true" />
-          <small>{progress.career === 'support' ? 'Mostly Freight, IT' : careerMeta(progress.career).firm}</small>
+          <small>
+            {COMPANY}, {careerMeta(progress.career).dept}
+          </small>
           <b>{title}</b>
           <span className="badge-foot">
             <span className="mono">No. {at === 0 ? '0016' : String(1000 + Math.floor(at / 250)).padStart(4, '0')}</span>

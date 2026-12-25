@@ -21,7 +21,7 @@ export interface Colleague {
   voice: number;
   look: Look;
 }
-export type ColleagueId = Exclude<MentorId, 'mags'> | 'jepoy' | 'odette' | 'greg' | 'imogen' | 'aya' | 'enzo' | 'lito' | 'marge' | 'pia' | 'berto' | 'mika' | 'sol' | 'boyet' | 'ernesto' | 'ruben' | 'faye' | 'nico' | 'carla';
+export type ColleagueId = Exclude<MentorId, 'mags'> | 'issa' | 'paeng' | 'gigi' | 'buboy' | 'jepoy' | 'odette' | 'greg' | 'imogen' | 'aya' | 'enzo' | 'lito' | 'marge' | 'pia' | 'berto' | 'mika' | 'sol' | 'boyet' | 'ernesto' | 'ruben' | 'faye' | 'nico' | 'carla';
 
 const c = (id: ColleagueId, first: string, name: string, role: string, career: CareerId, voice: number, look: Look): [ColleagueId, Colleague] => [id, { id, first, name, role, career, voice, look }];
 
@@ -61,6 +61,14 @@ export const CAST = Object.fromEntries([
   c('vangie', 'Vangie', 'Evangeline Rosario', 'QA lead', 'qa', 214, { skin: '#cd966c', hair: '#33262e', style: 'curly', top: '#ffb400', extra: ['lanyard'] }),
   c('nico', 'Nico', 'Nico Abesamis', 'Developer', 'qa', 134, { skin: '#e3b38f', hair: '#2a2533', style: 'spiky', top: '#2d2f45', extra: ['headset'] }),
   c('carla', 'Carla', 'Carla Mendiola', 'Product owner', 'qa', 226, { skin: '#dba37a', hair: '#5a3df0', style: 'side', top: '#ff7fa3', extra: ['glasses'] }),
+
+  c('monching', 'Direk Monching', 'Simon Avelino', 'Project manager, used to plan film shoots', 'project', 118, { skin: '#c98f66', hair: '#2a2430', style: 'cap', top: '#b13fb8', extra: ['beard', 'glasses'] }),
+  c('issa', 'Issa', 'Isabel Villacorta', 'Project coordinator', 'project', 234, { skin: '#e9b993', hair: '#30222c', style: 'bob', top: '#ffd45c', extra: ['glasses', 'lanyard'] }),
+  c('paeng', 'Sir Paeng', 'Rafael Buencamino', 'Pays for the projects', 'project', 106, { skin: '#d8a47c', hair: '#8f8a9c', style: 'side', top: '#2d3f6b', extra: ['tie'] }),
+
+  c('charing', 'Nanay Charing', 'Rosario Lim', 'Founder of Halo-Halo', 'founder', 188, { skin: '#cf9b74', hair: '#f1eef7', style: 'curly', top: '#ff8a1f', extra: ['scarf', 'pearls'] }),
+  c('gigi', 'Gigi', 'Regina Catacutan', 'Knows every window at the city hall', 'founder', 224, { skin: '#dca57e', hair: '#4a2a3a', style: 'tail', top: '#2f6bff', extra: ['lanyard', 'glasses'] }),
+  c('buboy', 'Buboy', 'Buenaventura Cortez', 'Has a new idea every morning', 'founder', 148, { skin: '#b67d55', hair: '#1f1b28', style: 'spiky', top: '#ffffff' }),
 ]) as Record<ColleagueId, Colleague>;
 
 /** Everybody on one floor, the mentor first. */

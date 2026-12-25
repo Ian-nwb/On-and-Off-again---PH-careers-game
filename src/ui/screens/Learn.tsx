@@ -49,7 +49,7 @@ export function Learn() {
   const doing = { lesson: () => (next ? go('lesson', next.id) : go('cards')), cards: () => go('cards'), shift: () => go('home') };
 
   useEffect(() => {
-    stage.world?.classroom.write(done ? (next?.title ?? 'You know it all') : 'From zero to job ready', done ? `${done} of ${here.lessons.length} lessons` : `${here.lessons.length} lessons`);
+    stage.world?.classroom.write(done ? (next?.title ?? 'You know it all') : (pack?.own?.path ?? 'From zero to job ready'), done ? `${done} of ${here.lessons.length} lessons` : `${here.lessons.length} lessons`);
   }, [done, next, here]);
 
   return (
@@ -147,7 +147,7 @@ export function Learn() {
               Word list
             </Key>
             <Key look="soft" wide icon="mic" onClick={() => (sound.key(), go('interview'))}>
-              Interview practice
+              {pack?.own?.talk ?? 'Interview practice'}
             </Key>
           </div>
         </section>

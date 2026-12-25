@@ -24,8 +24,8 @@ export const isThisReal: TicketDef = {
         {
           id: 'from',
           slot: 'from',
-          text: 'IT Help Desk <support@mostlyfreight-helpdesk.example>',
-          reveal: 'Sent from mostlyfreight-helpdesk.example, which is not our domain',
+          text: 'IT Help Desk <support@halohalo-helpdesk.example>',
+          reveal: 'Sent from halohalo-helpdesk.example, which is not our domain',
           bad: true,
         },
         { id: 'to', slot: 'to', text: 'Finance (14 people)', reveal: 'It really went to 14 people. That is a fact, not a trick', bad: false },
@@ -48,10 +48,10 @@ export const isThisReal: TicketDef = {
           id: 'link',
           slot: 'link',
           text: 'Keep my mailbox',
-          reveal: 'The button goes to mostlyfreight-login.example, not to our sign-in page',
+          reveal: 'The button goes to halohalo-login.example, not to our sign-in page',
           bad: true,
         },
-        { id: 'sign', slot: 'sign', text: 'IT Help Desk, Mostly Freight', reveal: 'Anyone can type a signature. It proves nothing either way', bad: false },
+        { id: 'sign', slot: 'sign', text: 'IT Help Desk, Halo-Halo', reveal: 'Anyone can type a signature. It proves nothing either way', bad: false },
       ],
     };
   },
@@ -90,7 +90,7 @@ export const isThisReal: TicketDef = {
   teamReply: 'Security: "Pulled from 31 inboxes. One person in Sales had already clicked. Stand by."',
   notes: [
     {
-      text: 'Phishing email to 14 people in Finance, 07:52, also seen in Sales. Sender domain mostlyfreight-helpdesk.example, button goes to mostlyfreight-login.example and asks for a password. Reporter did not click. Reported through the button, please pull it from all inboxes.',
+      text: 'Phishing email to 14 people in Finance, 07:52, also seen in Sales. Sender domain halohalo-helpdesk.example, button goes to halohalo-login.example and asks for a password. Reporter did not click. Reported through the button, please pull it from all inboxes.',
       q: 'good',
       why: 'Sender, link, who got it, who clicked. Security can act on this without asking you anything.',
     },

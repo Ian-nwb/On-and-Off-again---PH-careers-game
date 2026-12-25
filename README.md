@@ -2,11 +2,11 @@
 
 **A guide to PH careers edition**
 
-Ten computer careers that people in the Philippines get hired for. Each one goes from "what is a computer" to the job interview, and in between you do the work: you take the calls, balance the books, write the code, chase the packets. It is a game for Android, and it works without the internet.
+Twelve careers under one roof. Eleven of them are jobs that people in the Philippines get hired for at a computer, the twelfth is a business of your own. Each one goes from "what is a computer" to your first day, and in between you do the work: you take the calls, balance the books, write the code, chase the packets, plan a canteen, sell turon in the rain. It is a game for Android, and it works without the internet.
 
 No account, no server, no ads. The app does not even ask for permission to use the internet.
 
-![Twelve screens: the building with ten careers, and one job from each of them](docs/screens.webp)
+![Fourteen screens: the building with twelve careers, and one job from each of them](docs/screens.webp)
 
 ## Get it
 
@@ -14,7 +14,9 @@ No account, no server, no ads. The app does not even ask for permission to use t
 
 A new version installs over the old one, and your progress stays. It needs Android 8 or newer, and the file is about 5 MB.
 
-## The ten careers
+## One company, twelve careers
+
+Everybody works for Halo-Halo. It began in 1979 with a cart in the street. Today every floor of the Halo-Halo Center is a department, and tech support sits in the basement of the head office.
 
 | Floor | Career | What you do there | In job ads also |
 | --- | --- | --- | --- |
@@ -28,16 +30,18 @@ A new version installs over the old one, and your progress stays. It needs Andro
 | 7 | Web developer | HTML, CSS and JavaScript, then React and Next.js, then a back end in C# or in Java | Full stack developer, software engineer |
 | 8 | Network engineer | Switches, VLANs, routing and Wi-Fi on devices with a real command line | Network administrator, NOC engineer |
 | 9 | Cybersecurity analyst | Alerts, logs, phishing mails, one night with ransomware, and the report about it | SOC analyst |
+| 10 | Project manager | A canteen on the roof in five weeks: charter, timeline, budget, risks, status reports, sprints and a tracker | Project coordinator, Scrum Master |
+| 11 | Entrepreneur | An old cart and 500 pesos: test an idea, set a price, get the permits, sell in the rain, and see what is left | Small business owner, founder, online seller |
 
 You can change floors whenever you like. What you have learned counts everywhere.
 
 ## What every floor has
 
-- **A school from zero.** 597 lessons in all, five minutes each, with 2,887 questions, moving diagrams, a test for every course, a placement test and a full exam. What you got wrong comes back as a card, just before you forget it.
-- **The programs of the job.** Not multiple choice about SQL, but a database. Not a picture of an editor, but an editor, and next to it the page that you are writing. 373 exercises were written by hand, and 94 more kinds are made fresh every time.
+- **A school from zero.** 690 lessons in all, five minutes each, with 3,333 questions, moving diagrams, a test for every course, a placement test and a full exam. What you got wrong comes back as a card, just before you forget it.
+- **The programs of the job.** Not multiple choice about SQL, but a database. Not a picture of an editor, but an editor, and next to it the page that you are writing. 457 exercises were written by hand, and 115 more kinds are made fresh every time.
 - **Work days.** A first week that somebody wrote, then a contract, then as many weeks as you like. Jobs land on your desk, the clock runs, and you decide what comes first.
-- **The way in.** What job ads ask for and how much of it you can already do, honest lines for your resume, interview questions, and a course about ads, scams, papers and your first payslip.
-- **Quick games** for one minute, cheat sheets, coins, 98 stickers for two laptops, and a basement to decorate.
+- **The way in.** What job ads ask for and how much of it you can already do, honest lines for your resume, interview questions, and a course about ads, scams, papers and your first payslip. On the top floor it is the questions of a bank and a landlord instead.
+- **Quick games** for one minute, cheat sheets, coins, 108 stickers for two laptops, and a basement to decorate.
 
 Down in tech support there is also the list of what TESDA asks for in Computer Systems Servicing NC II, and where in the game you can practise it. This is not a TESDA course, and a certificate from this app is for your wall.
 
@@ -48,6 +52,8 @@ That is the point of it. In a call you verify people before you talk about their
 Where the facts come from:
 
 - Pay, taxes and contributions are those of 2026: [BIR](https://www.bir.gov.ph), [SSS](https://www.sss.gov.ph), [PhilHealth](https://www.philhealth.gov.ph), [Pag-IBIG](https://www.pagibigfund.gov.ph), and the DOLE handbook on benefits. They change, so look them up before you calculate for a real person.
+- Starting a business: [DTI business names](https://bnrs.dti.gov.ph), [BMBE](https://bmbe.dti.gov.ph), the [SEC](https://www.sec.gov.ph), [IPOPHL](https://www.ipophil.gov.ph), the Ease of Doing Business Act and the Internet Transactions Act, all as of December 2026. Fees and dates change, so look at the page of the office before you go there.
+- Projects: the [Scrum Guide](https://scrumguides.org) and the [PMI](https://www.pmi.org) pages about its exams
 - Privacy: the Data Privacy Act and the [National Privacy Commission](https://privacy.gov.ph), and HIPAA for the American health plan
 - Security: [CISA on attackers who call help desks](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a), the [CISA ransomware checklist](https://www.cisa.gov/stopransomware/ive-been-hit-ransomware), and [Microsoft on compromised mail accounts](https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account)
 - Code: the documentation of [React](https://react.dev), [Next.js](https://nextjs.org/docs), [ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/) and [Spring Boot](https://docs.spring.io/spring-boot/)

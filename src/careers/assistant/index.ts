@@ -16,8 +16,8 @@ import { vaadmin, vadeep, vapublic, vatime } from './lessons2';
 export const pack: Pack = {
   id: 'assistant',
   hello: [
-    'So you want to work for people you will never meet, in a kitchen, at night? Good. Sit down. I have been doing that for eleven years.',
-    'You get three of my clients: a roofer in Chicago, a baker in Leeds, a surfer in Australia. They do not know what day it is here. You will know what day it is everywhere.',
+    'So you want to work for people you will never meet, at night, most of the week from your own kitchen? Good. Sit down. I have been doing that for eleven years, and for half of them the whole fourth floor with me.',
+    'Halo-Halo lends us to clients all over the world. You get three of mine: a roofer in Chicago, a baker in Leeds, a surfer in Australia. They do not know what day it is here. You will know what day it is everywhere.',
   ],
   stages: [
     { name: 'From zero', line: 'Computers and office basics. Skip what you know' },
@@ -65,7 +65,7 @@ export const pack: Pack = {
   topics: { tech: 'Tools and money', tickets: 'What if' },
   contract: {
     by: 'Rowena Batungbakal',
-    role: 'Virtual assistant for a roofer, a baker and a surf school. Greg said "keep the kid". That is a poem, for him.',
+    role: 'Virtual assistant at Halo-Halo, for a roofer, a baker and a surf school. Greg said "keep the kid". That is a poem, for him.',
     rows: [
       ['Hours', '40 a week, spread over three time zones and one rooster'],
       ['Pay', 'Every two weeks, on time, because I know how it feels when it is not'],

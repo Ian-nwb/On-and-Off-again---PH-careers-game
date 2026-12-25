@@ -66,20 +66,21 @@ export function Ready() {
   const [open, setOpen] = useState<string | null>(null);
   const list = useMemo(() => scores(progress, pack), [progress, pack]);
   const percent = readiness(list);
-  const words = verdict(percent, !pack);
+  const words = verdict(percent, pack);
+  const own = pack?.own;
   const lines = resumeLines(progress, pack);
   const got = Object.values(progress.interview).filter((x) => x === 'got').length;
   const stories = STORIES.filter((s) => storyDone(progress.stories[s.id])).length;
   const causes = Object.values(progress.tickets).filter((t) => t.stars >= 3).length;
   const good = pack ? pack.practice.flatMap((s) => s.jobs).filter((j) => (progress.jobs[j.id]?.stars ?? 0) >= 4).length : 0;
   const talk = [
-    { ok: got >= 25, text: `Know 25 interview answers (${Math.min(25, got)})`, tap: () => go('interview') },
+    { ok: got >= 25, text: `${own?.answers ?? 'Know 25 interview answers'} (${Math.min(25, got)})`, tap: () => go('interview') },
     { ok: stories >= 4, text: `Write 4 stories of your own (${Math.min(4, stories)})`, tap: () => go('interview', 'stories') },
   ];
   const before: { ok: boolean; text: string; tap: () => void }[] = pack
     ? [
         { ok: good >= 12, text: `Do 12 exercises with four stars (${Math.min(12, good)})`, tap: () => go('lab') },
-        { ok: !!progress.signed[pack.id] || offerDue(progress, pack.id), text: `Finish the trial week at ${careerMeta(pack.id).firm}`, tap: () => go('home') },
+        { ok: !!progress.signed[pack.id] || offerDue(progress, pack.id), text: `Finish the trial week in ${careerMeta(pack.id).dept}`, tap: () => go('home') },
         { ok: !!progress.tests[examId('final')]?.passed, text: 'Pass the full exam', tap: () => go('test', examId('final')) },
         ...talk,
       ]
@@ -91,7 +92,7 @@ export function Ready() {
       ];
   const copy = async () => {
     sound.key();
-    if (await copyText(lines.map((l) => `- ${l}`).join('\n'))) toast('Copied', 'Paste it into your resume, and make it sound like you.', 'good');
+    if (await copyText(lines.map((l) => `- ${l}`).join('\n'))) toast('Copied', own?.copied ?? 'Paste it into your resume, and make it sound like you.', 'good');
     else toast('Could not copy that', 'Hold your finger on the text and copy it by hand.', 'bad');
   };
 
@@ -101,7 +102,7 @@ export function Ready() {
         <button type="button" className="round" aria-label="Back" onClick={() => (sound.key(), go('you'))}>
           <Icon name="back" />
         </button>
-        <h1>Ready?</h1>
+        <h1>{own?.ready ?? 'Ready?'}</h1>
       </header>
       <div className="page-body ready">
         <div className="ready-head">
@@ -118,7 +119,7 @@ export function Ready() {
         </ul>
 
         <section>
-          <h2>Before you send the first application</h2>
+          <h2>{own?.before ?? 'Before you send the first application'}</h2>
           <ul className="mission-list on-page">
             {before.map((b) => (
               <li key={b.text} className={b.ok ? 'done' : ''}>
@@ -133,10 +134,10 @@ export function Ready() {
         </section>
 
         <section>
-          <h2>Lines for your resume</h2>
+          <h2>{own?.lines ?? 'Lines for your resume'}</h2>
           {lines.length ? (
             <>
-              <p>These are true, and they say "simulated" where it was. Keep it that way. Honest sounds stronger than you think, and somebody will ask.</p>
+              <p>{own?.linesNote ?? 'These are true, and they say "simulated" where it was. Keep it that way. Honest sounds stronger than you think, and somebody will ask.'}</p>
               <ul className="cv">
                 {lines.map((l) => (
                   <li key={l}>{l}</li>
@@ -147,10 +148,10 @@ export function Ready() {
               </Key>
             </>
           ) : (
-            <p>{pack ? 'After ten lessons or fifteen jobs, sentences appear here that you can put into your resume.' : 'After ten lessons, ten tickets or eight missions, sentences appear here that you can put into your resume.'}</p>
+            <p>{own ? own.linesNone : pack ? 'After ten lessons or fifteen jobs, sentences appear here that you can put into your resume.' : 'After ten lessons, ten tickets or eight missions, sentences appear here that you can put into your resume.'}</p>
           )}
         </section>
-        <p className="quiet">This number counts what you did in here. No game can promise you a job, but everything in it is what the ads ask for. {pack?.real ?? 'Add something real as soon as you can: an old PC to take apart, a home lab, a neighbour with a printer.'}</p>
+        <p className="quiet">{own?.quiet ?? 'This number counts what you did in here. No game can promise you a job, but everything in it is what the ads ask for.'} {pack?.real ?? 'Add something real as soon as you can: an old PC to take apart, a home lab, a neighbour with a printer.'}</p>
       </div>
     </main>
   );
