@@ -4,6 +4,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 
 const APP = 'com.centaim.offandon';
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
@@ -177,6 +178,22 @@ async function shot(name) {
 }
 const text = () => run(() => document.body.innerText.replace(/\s+/g, ' '));
 
+/** The careers as they are written, so that this script knows what has to be there. Node reads the TypeScript itself. */
+registerHooks({
+  resolve(spec, ctx, next) {
+    if (!spec.startsWith('.') || /\.\w+$/.test(spec)) return next(spec, ctx);
+    for (const end of ['.ts', '/index.ts']) {
+      try {
+        return next(spec + end, ctx);
+      } catch {
+        /* Not this one. */
+      }
+    }
+    return next(spec, ctx);
+  },
+});
+const careerFile = async (id) => (await import(`../src/careers/${id}/index.ts`)).pack;
+
 /* --------------------------------------------------------------- playing */
 
 execFileSync('pip', ['install', '--quiet', '--break-system-packages', 'pillow']);
@@ -194,7 +211,10 @@ try {
   await tap('Turn it on again');
   await wait(5000);
   await shot('title');
-  await tap('Go down to the basement');
+  await tap('Choose your floor');
+  await wait(2500);
+  await shot('floors');
+  await tap('Start here', '.door .key');
   await wait(2500);
 
   // The tour: only touch what Mags lights up.
@@ -317,7 +337,87 @@ try {
   check('the backup can be copied', (await text()).includes('Copied'));
   adb('shell', 'input', 'keyevent', '4');
   await wait(1000);
-  await run(() => document.querySelector('[data-guide="tab-home"]').click());
+
+  // Nine more floors. On each of them: say hello, open the first exercise, look at it, put it back.
+  const tab = (id) => run((id) => document.querySelector(`[data-guide="tab-${id}"]`).click(), id);
+  const putBack = async () => {
+    await tap('Put it back', 'main.job .page-top button');
+    await wait(900);
+    await tap('Put it back', '[role=dialog] .key');
+    await wait(1500);
+  };
+  /** Solves a job with code, the way a person does it who has read the solution. */
+  const write = async (job) => {
+    await tap(job.title, '.mission-list button');
+    await wait(2500);
+    for (const [name, code] of Object.entries(job.solution)) {
+      if (Object.keys(job.solution).length > 1) await tap(name.replace(/^app\//, ''), '.code-tabs button');
+      await run((code) => {
+        const box = document.querySelector('.code-text textarea');
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, code);
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      }, code);
+      await wait(800);
+    }
+    await until(`"${job.title}" passes its checks`, () => !!document.querySelector('.goal-done'));
+    await shot(job.id);
+    await tap('Hand it in');
+    await wait(2000);
+    check(`${job.id} was handed in`, (await text()).includes('Perfect'));
+    await tap('Back to the lab');
+    await wait(1500);
+  };
+  const FLOORS = { callcenter: 'Call center', assistant: 'Virtual assistant', webdev: 'Web developer', network: 'Network engineer', books: 'Bookkeeper', security: 'Cybersecurity', office: 'Office admin', data: 'Data analyst', qa: 'QA tester' };
+  for (const [id, name] of Object.entries(FLOORS)) {
+    const pack = await careerFile(id);
+    await tab('home');
+    await wait(1800);
+    await tap('', '.career-key');
+    await wait(1500);
+    await tap(name, '.floors button');
+    await wait(1500);
+    if (id === 'security') await shot('elevator');
+    await tap('Start here', '.door .key');
+    await wait(2500);
+    await tap('Straight to Monday');
+    await wait(1500);
+    check(`${name} has a first week`, (await text()).includes(pack.week[0].title));
+    await tab('lab');
+    await wait(2000);
+    await tap('', '.next-up');
+    await wait(2500);
+    const first = pack.practice[0].jobs[0];
+    check(`${name} opens "${first.title}"`, await run((t) => document.querySelector('main.job h1')?.textContent === t && !!document.querySelector('main.job .program, main.job .call-program, main.job .page-body > :nth-child(2)'), first.title));
+    await shot(id);
+    await putBack();
+    check(`${name} is quiet`, errors.length === 0, errors.splice(0).slice(0, 3).join(' | '));
+    const jobs = pack.practice.flatMap((s) => s.jobs);
+    if (id === 'webdev') for (const j of ['web-hello', 'web-propcard']) await write(jobs.find((x) => x.id === j));
+    if (id === 'data') await write(jobs.find((x) => x.id === 'da-gsread'));
+  }
+  // A first morning up here: clock in, sit down, look at the desk, go home again.
+  await tab('home');
+  await wait(1800);
+  await tap('Mon', '.days button');
+  await wait(3500);
+  await tap('Sit down');
+  await wait(3000);
+  check('jobs lie on the desk', await run(() => document.querySelectorAll('.work-card').length > 0));
+  await shot('morning');
+  adb('shell', 'input', 'keyevent', '4');
+  await wait(1500);
+  await shot('pause');
+  await tap('Save and go to the time card');
+  await wait(2000);
+
+  // And down again.
+  await tap('', '.career-key');
+  await wait(1500);
+  await tap('Tech support', '.floors button');
+  await wait(1500);
+  await tap('Go in', '.door .key');
+  await wait(2500);
+  await tab('home');
   await wait(2500);
   await tap('Mon');
   await wait(3500);

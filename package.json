@@ -1,8 +1,8 @@
 {
   "name": "off-and-on-again",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "An IT help desk simulator and school for your phone. From zero knowledge to job ready, fully offline.",
+  "description": "Ten computer careers of the Philippines to learn and to play, each from zero knowledge to job ready. For Android, fully offline.",
   "type": "module",
   "scripts": {
     "dev": "vite",

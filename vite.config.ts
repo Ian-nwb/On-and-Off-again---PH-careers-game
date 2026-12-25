@@ -43,6 +43,6 @@ function reactRuntime(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), reactRuntime()],
-  build: { target: 'chrome110', chunkSizeWarningLimit: 1600 },
+  build: { target: 'chrome110', chunkSizeWarningLimit: 2000 },
   test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 });
