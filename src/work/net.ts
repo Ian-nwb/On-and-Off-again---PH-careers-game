@@ -524,6 +524,11 @@ export function runningConfig(d: Device): string[] {
 }
 
 const pad = (s: string, n: number) => (s.length >= n ? `${s} ` : s.padEnd(n));
+/** A table like on the real thing, but its columns are only as wide as they have to be. Phones are narrow. */
+const table = (head: string[], rows: string[][], gap = 2): string[] => {
+  const width = head.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i]?.length ?? 0)) + gap);
+  return [head, ...rows].map((r) => r.map((x, i) => pad(x, width[i]!)).join('').trimEnd());
+};
 
 /* ------------------------------------------------------ the command line */
 
@@ -638,21 +643,25 @@ const CMDS: Cmd[] = [
     in: EXEC,
     say: 'show ip interface brief',
     help: 'All interfaces in one table',
-    run: (c) => [
-      'Interface              IP-Address      OK? Method Status                Protocol',
-      ...Object.values(c.d.ports).map((p) => `${pad(p.name, 23)}${pad(p.ip ?? 'unassigned', 16)}YES ${pad(p.ip ? 'manual' : 'unset', 7)}${pad(p.err ? 'down' : p.up ? (linkUp(c.n, c.id, p.name) ? 'up' : 'down') : 'administratively down', 22)}${linkUp(c.n, c.id, p.name) ? 'up' : 'down'}`),
-    ],
+    run: (c) =>
+      table(
+        ['Interface', 'IP-Address', 'OK?', 'Method', 'Status', 'Protocol'],
+        Object.values(c.d.ports).map((p) => [shortName(p.name), p.ip ?? 'unassigned', 'YES', p.ip ? 'manual' : 'unset', p.err ? 'down' : p.up ? (linkUp(c.n, c.id, p.name) ? 'up' : 'down') : 'administratively down', linkUp(c.n, c.id, p.name) ? 'up' : 'down']),
+        1,
+      ),
   },
   {
     in: EXEC,
     say: 'show interfaces status',
     help: 'Ports, VLANs and who has a link',
-    run: (c) => [
-      'Port      Name               Status       Vlan       Duplex  Speed Type',
-      ...Object.values(c.d.ports)
-        .filter((p) => !/^(Vlan|Loop)/.test(p.name))
-        .map((p) => `${pad(shortName(p.name), 10)}${pad((p.desc ?? '').slice(0, 18), 19)}${pad(p.err ? 'err-disabled' : !p.up ? 'disabled' : linkUp(c.n, c.id, p.name) ? 'connected' : 'notconnect', 13)}${pad(isTrunk(c.n, c.id, p) ? 'trunk' : c.d.kind === 'switch' ? String(p.vlan) : 'routed', 11)}${p.misc.includes(NOISE) ? 'a-half  a-100 ' : 'a-full  a-1000'} 10/100/1000BaseTX`),
-    ],
+    run: (c) =>
+      table(
+        ['Port', 'Name', 'Status', 'Vlan', 'Duplex', 'Speed', 'Type'],
+        Object.values(c.d.ports)
+          .filter((p) => !/^(Vlan|Loop)/.test(p.name))
+          .map((p) => [shortName(p.name), (p.desc ?? '').slice(0, 18), p.err ? 'err-disabled' : !p.up ? 'disabled' : linkUp(c.n, c.id, p.name) ? 'connected' : 'notconnect', isTrunk(c.n, c.id, p) ? 'trunk' : c.d.kind === 'switch' ? String(p.vlan) : 'routed', p.misc.includes(NOISE) ? 'a-half' : 'a-full', p.misc.includes(NOISE) ? 'a-100' : 'a-1000', '10/100/1000BaseTX']),
+        1,
+      ),
   },
   {
     in: EXEC,
@@ -663,14 +672,11 @@ const CMDS: Cmd[] = [
       if (!list.length) return [''];
       const have = Object.keys(c.d.vlans).map(Number);
       return [
-        'Port        Mode             Encapsulation  Status        Native vlan',
-        ...list.map((p) => `${pad(shortName(p.name), 12)}${pad(p.mode === 'trunk' ? 'on' : 'auto', 17)}${pad('802.1q', 15)}${pad('trunking', 14)}${p.native}`),
+        ...table(['Port', 'Mode', 'Encapsulation', 'Status', 'Native vlan'], list.map((p) => [shortName(p.name), p.mode === 'trunk' ? 'on' : 'auto', '802.1q', 'trunking', String(p.native)]), 1),
         '',
-        'Port        Vlans allowed on trunk',
-        ...list.map((p) => `${pad(shortName(p.name), 12)}${p.allowed === 'all' ? '1-4094' : range(p.allowed) || 'none'}`),
+        ...table(['Port', 'Vlans allowed on trunk'], list.map((p) => [shortName(p.name), p.allowed === 'all' ? '1-4094' : range(p.allowed) || 'none'])),
         '',
-        'Port        Vlans allowed and active in management domain',
-        ...list.map((p) => `${pad(shortName(p.name), 12)}${range(have.filter((v) => carries(p, v))) || 'none'}`),
+        ...table(['Port', 'Vlans allowed and active in management domain'], list.map((p) => [shortName(p.name), range(have.filter((v) => carries(p, v))) || 'none']), 1),
       ];
     },
   },
@@ -700,16 +706,17 @@ const CMDS: Cmd[] = [
     run: (c) =>
       c.d.kind !== 'switch'
         ? ["% Invalid input detected at '^' marker."]
-        : [
-            'VLAN Name                             Status    Ports',
-            '---- -------------------------------- --------- -------------------------------',
-            ...Object.entries(c.d.vlans).flatMap(([v, name]) => {
+        : (() => {
+            const rows = Object.entries(c.d.vlans).flatMap(([v, name]) => {
               const list = Object.values(c.d.ports).filter((p) => !/^(Vlan|Loop)/.test(p.name) && !isTrunk(c.n, c.id, p) && p.vlan === Number(v)).map((p) => shortName(p.name));
-              const rows: string[] = [];
-              for (let i = 0; i < Math.max(1, list.length); i += 4) rows.push(list.slice(i, i + 4).join(', '));
-              return rows.map((r, i) => (i ? `${' '.repeat(48)}${r}` : `${pad(v, 5)}${pad(name, 33)}active    ${r}`));
-            }),
-          ],
+              const parts: string[] = [];
+              for (let i = 0; i < Math.max(1, list.length); i += 2) parts.push(list.slice(i, i + 2).join(', '));
+              return parts.map((r, i) => (i ? ['', '', '', r] : [v, name, 'active', r]));
+            });
+            const wide = Math.max(8, ...rows.map((r) => r[1]!.length));
+            const [head, ...body] = table(['VLAN', 'Name'.padEnd(wide), 'Status   ', 'Ports'], rows, 1);
+            return [head!, `---- ${'-'.repeat(wide)} --------- ----------------`, ...body];
+          })(),
   },
   {
     in: EXEC,
@@ -745,23 +752,44 @@ const CMDS: Cmd[] = [
     in: EXEC,
     say: 'show ip ospf neighbor',
     help: 'Routers that talk to each other',
-    run: (c) => (c.d.ospf ? ['Neighbor ID     Pri   State           Dead Time   Address         Interface', ...ospfPeers(c.n, c.id).map((p) => `${pad(c.n.devices[p.dev]!.ospf!.router ?? p.ip, 16)}  1   FULL/DR         00:00:3${(p.ip.length * 3) % 10}    ${pad(p.ip, 16)}${p.port}`)] : []),
+    run: (c) => (c.d.ospf ? table(['Neighbor ID', 'Pri', 'State', 'Dead Time', 'Address', 'Interface'], ospfPeers(c.n, c.id).map((p) => [c.n.devices[p.dev]!.ospf!.router ?? p.ip, '  1', 'FULL/DR', `00:00:3${(p.ip.length * 3) % 10}`, p.ip, p.port]), 1) : []),
   },
   {
     in: EXEC,
     say: 'show cdp neighbors [detail]',
     help: 'What is plugged in at the other end',
-    run: (c) => [
-      'Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID',
-      ...Object.values(c.d.ports).flatMap((p) => {
-        const peer = linkUp(c.n, c.id, p.name) ? peerOf(c.n, c.id, p.name) : null;
-        const x = peer && c.n.devices[peer.dev]!;
-        return x && (x.kind === 'switch' || x.kind === 'router') && !p.name.includes('.') ? [`${pad(x.name, 17)}${pad(shortName(p.name), 18)}${pad('150', 11)}${pad(x.kind === 'switch' ? 'S I' : 'R', 12)}${pad(x.kind === 'switch' ? 'C9200L' : 'C8200L', 10)}${shortName(peer!.port)}`] : [];
-      }),
-    ],
+    run: (c) =>
+      table(
+        ['Device ID', 'Local Intrfce', 'Holdtme', 'Capability', 'Platform', 'Port ID'],
+        Object.values(c.d.ports).flatMap((p) => {
+          const peer = linkUp(c.n, c.id, p.name) ? peerOf(c.n, c.id, p.name) : null;
+          const x = peer && c.n.devices[peer.dev]!;
+          return x && (x.kind === 'switch' || x.kind === 'router') && !p.name.includes('.') ? [[x.name, shortName(p.name), '150', x.kind === 'switch' ? 'S I' : 'R', x.kind === 'switch' ? 'C9200L' : 'C8200L', shortName(peer!.port)]] : [];
+        }),
+        1,
+      ),
   },
-  { in: EXEC, say: 'show arp', help: 'Addresses next door', run: (c) => ['Protocol  Address          Age (min)  Hardware Addr   Type   Interface', ...Object.values(c.d.ports).flatMap((p) => (p.ip ? [`Internet  ${pad(p.ip, 17)}        -  ${macOf(`${c.id}${p.name.split('.')[0]}`)}  ARPA   ${p.name}`, ...neighbours(c.n, c.id, p.name).filter((e) => e.ip && inside(e.ip, p.ip!, p.mask!)).map((e) => `Internet  ${pad(e.ip!, 17)}        4  ${macOf(`${e.dev}${e.port.split('.')[0]}`)}  ARPA   ${p.name}`)] : []))] },
-  { in: ['exec'], say: 'show ip dhcp binding', help: 'Addresses that were handed out', run: (c) => ['IP address       Client-ID              Lease expiration        Type', ...Object.entries(c.d.leases).map(([ip, id]) => `${pad(ip, 17)}${pad(macOf(`${id}Eth0`), 23)}Jan 12 2027 08:00 AM    Automatic`)] },
+  {
+    in: EXEC,
+    say: 'show arp',
+    help: 'Addresses next door',
+    run: (c) =>
+      table(
+        ['Protocol', 'Address', 'Age (min)', 'Hardware Addr', 'Type', 'Interface'],
+        Object.values(c.d.ports).flatMap((p) =>
+          p.ip
+            ? [
+                ['Internet', p.ip, '        -', macOf(`${c.id}${p.name.split('.')[0]}`), 'ARPA', shortName(p.name)],
+                ...neighbours(c.n, c.id, p.name)
+                  .filter((e) => e.ip && inside(e.ip, p.ip!, p.mask!))
+                  .map((e) => ['Internet', e.ip!, '        4', macOf(`${e.dev}${e.port.split('.')[0]}`), 'ARPA', shortName(p.name)]),
+              ]
+            : [],
+        ),
+        1,
+      ),
+  },
+  { in: ['exec'], say: 'show ip dhcp binding', help: 'Addresses that were handed out', run: (c) => table(['IP address', 'Client-ID', 'Lease expiration', 'Type'], Object.entries(c.d.leases).map(([ip, id]) => [ip, macOf(`${id}Eth0`), 'Jan 12 2027 08:00 AM', 'Automatic']), 1) },
   { in: ['exec'], say: 'show access-lists', help: 'Who may pass', run: (c) => Object.entries(c.d.acls).flatMap(([name, a]) => [`${a.ext ? 'Extended' : 'Standard'} IP access list ${name}`, ...a.rules.map((r, i) => `    ${(i + 1) * 10} ${r.text}`)]) },
   {
     in: EXEC,
@@ -781,19 +809,33 @@ const CMDS: Cmd[] = [
         `  Bridge ID  Priority    ${c.d.priority + 1}`,
         `             Address     ${macOf(c.id)}`,
         '',
-        'Interface           Role Sts Cost      Prio.Nbr Type',
-        '------------------- ---- --- --------- -------- ----',
+        'Interface   Role Sts Cost      Prio.Nbr Type',
+        '----------- ---- --- --------- -------- ----',
         ...Object.values(c.d.ports)
           .filter((p) => !/^(Vlan|Loop)/.test(p.name) && linkUp(c.n, c.id, p.name))
           .map((p) => {
             const quiet = t.blocked.has(`${c.id}:${p.name}`);
-            return `${pad(shortName(p.name), 20)}${quiet ? 'Altn BLK' : t.rootPort[c.id] === p.name ? 'Root FWD' : 'Desg FWD'} 4         128.1    P2p${p.fast ? ' Edge' : ''}`;
+            return `${pad(shortName(p.name), 12)}${quiet ? 'Altn BLK' : t.rootPort[c.id] === p.name ? 'Root FWD' : 'Desg FWD'} 4         128.1    P2p${p.fast ? ' Edge' : ''}`;
           }),
       ];
     },
   },
   { in: EXEC, say: 'show version', help: 'Model, software and uptime', run: (c) => [`${c.d.kind === 'switch' ? 'Switch' : 'Router'} software, Version 17.12, RELEASE SOFTWARE`, `${c.d.name} uptime is 41 weeks, 2 days, 3 hours`, 'Last reload reason: PowerOn'] },
-  { in: ['exec'], say: 'show ip nat translations', help: 'Private and public addresses', run: (c) => ['Pro  Inside global      Inside local       Outside local      Outside global', ...c.d.natFixed.map(([a, b]) => `---  ${pad(b, 19)}${pad(a, 19)}---                ---`), ...(c.d.natRule && c.d.acls[c.d.natRule.list] ? Object.values(c.n.devices).filter((x) => x.kind === 'pc' && allowed(c.d, c.d.natRule!.list, { src: Object.values(x.ports)[0]!.ip ?? '0.0.0.0', dst: '0.0.0.0', proto: 'tcp' })).map((x, i) => `tcp  ${pad(`${c.d.ports[c.d.natRule!.port]?.ip}:${5010 + i}`, 19)}${pad(`${Object.values(x.ports)[0]!.ip}:${5010 + i}`, 19)}${pad(`${webIp(c.n)}:443`, 19)}${webIp(c.n)}:443`) : [])] },
+  {
+    in: ['exec'],
+    say: 'show ip nat translations',
+    help: 'Private and public addresses',
+    run: (c) => {
+      const rule = c.d.natRule && c.d.acls[c.d.natRule.list] ? c.d.natRule : null;
+      const inner = rule ? Object.values(c.n.devices).filter((x) => x.kind === 'pc' && allowed(c.d, rule.list, { src: Object.values(x.ports)[0]!.ip ?? '0.0.0.0', dst: '0.0.0.0', proto: 'tcp' })) : [];
+      const web = `${webIp(c.n)}:443`;
+      return table(
+        ['Pro', 'Inside global', 'Inside local', 'Outside local', 'Outside global'],
+        [...c.d.natFixed.map(([a, b]) => ['---', b, a, '---', '---']), ...inner.map((x, i) => ['tcp', `${c.d.ports[rule!.port]?.ip}:${5010 + i}`, `${Object.values(x.ports)[0]!.ip}:${5010 + i}`, web, web])],
+        1,
+      );
+    },
+  },
 
   /* Changing: everywhere */
   { in: ['config'], say: 'hostname <word>', help: 'Give it a name', run: (c, [x]) => c.set({ name: x! }) },

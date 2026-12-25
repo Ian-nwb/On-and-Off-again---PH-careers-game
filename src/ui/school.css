@@ -1713,6 +1713,19 @@
   margin-top: 0.35rem;
   color: #8ff0bb;
 }
+.crt .wide {
+  margin-right: -0.9rem;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  white-space: pre;
+  overflow-wrap: normal;
+  /* The edge fades out, so that you see that there is more. */
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
+}
+.crt .wide > span {
+  display: inline-block;
+  padding-right: 2.2rem;
+}
 .crt-line {
   display: flex;
   align-items: center;

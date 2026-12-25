@@ -8,11 +8,24 @@ import { Key } from '../bits';
 import { Icon } from '../icons';
 import { Thing } from '../school/Thing';
 import { GoalBar, type ProgramProps, SignKeys, insertAt, tapSound, useGoals, wrongSound } from './kit';
+import { isWideTable } from './wide';
 
 export interface Line {
   kind: 'in' | 'out';
   text: string;
 }
+
+/** One answer is one block. Wide tables keep their shape and can be pushed sideways. */
+const blocks = (lines: Line[]) => {
+  const out: (Line & { wide?: boolean })[] = [];
+  for (const l of lines) {
+    const last = out.at(-1);
+    if (l.kind === 'out' && last?.kind === 'out') last.text += `\n${l.text}`;
+    else out.push({ ...l });
+  }
+  for (const b of out) b.wide = b.kind === 'out' && isWideTable(b.text);
+  return out;
+};
 
 /** Black, honest, and it does exactly what you type. */
 export function Screen({ lines, ask, onEnter, keys, ideas, label }: { lines: Line[]; ask: string; onEnter: (text: string) => void; keys: string[]; ideas: string[]; label: string }) {
@@ -47,9 +60,9 @@ export function Screen({ lines, ask, onEnter, keys, ideas, label }: { lines: Lin
   return (
     <section className="term-box">
       <div ref={box} className="crt mono" role="log" aria-label={label} onClick={() => window.getSelection()?.isCollapsed && input.current?.focus()}>
-        {lines.map((l, i) => (
-          <pre key={i} className={l.kind}>
-            {l.text || ' '}
+        {blocks(lines).map((l, i) => (
+          <pre key={i} className={l.wide ? 'out wide' : l.kind} tabIndex={l.wide ? 0 : undefined}>
+            {l.wide ? <span>{l.text}</span> : l.text || ' '}
           </pre>
         ))}
       </div>
