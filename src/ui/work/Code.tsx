@@ -169,7 +169,7 @@ export function Code({ job, onDone }: ProgramProps<'code'>) {
     setFile(Object.keys(job.solution)[0]!);
     g.reach(job.goals.length, true);
   };
-  const names = Object.keys(files);
+  const names = Object.keys(files).filter((n) => !job.files.find((f) => f.name === n)?.hidden);
   const lock = job.files.find((f) => f.name === file)?.lock;
   const errors = out.filter((o) => o.kind === 'error').length;
   return (
@@ -194,7 +194,7 @@ export function Code({ job, onDone }: ProgramProps<'code'>) {
       <div className={`live${view === 'page' ? ' big' : ''}`}>
         <div className="address mono">
           <Icon name="portal" size={16} />
-          {job.flavor === 'next' ? `localhost:3000${path}` : needs ? 'localhost:5173' : 'your page'}
+          {job.place ?? (job.flavor === 'next' ? `localhost:3000${path}` : needs ? 'localhost:5173' : 'your page')}
         </div>
         {needs && !tools ? <p className="page-view quiet">Starting React</p> : <iframe ref={frame} className="page-view" title="Your page" sandbox="allow-scripts allow-forms" srcDoc={shown?.html ?? ''} />}
       </div>

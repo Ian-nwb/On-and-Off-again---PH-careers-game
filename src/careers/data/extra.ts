@@ -90,6 +90,29 @@ export const decks: Deck[] = [
       { show: 'Ad hoc', right: 'A quick question, only this once', why: 'Until it comes back every Monday.' },
     ],
   },
+  {
+    id: 'robots',
+    name: 'Robots at work',
+    line: 'Power BI, Power Query, Apps Script',
+    ask: 'What is it for?',
+    cards: [
+      { show: 'Power Query', right: 'Get data and clean it, in steps', why: 'In Excel and in Power BI.' },
+      { show: 'Power BI Desktop', right: 'Build the report', why: 'Free, only for Windows.' },
+      { show: 'Power BI Service', right: 'Publish it, share it, refresh it', why: 'The website.' },
+      { show: 'DAX', right: 'The language of measures', why: 'SUM, DIVIDE, CALCULATE.' },
+      { show: 'M', right: 'The language behind Power Query', why: 'Every click writes a line of it.' },
+      { show: 'Gateway', right: 'The door to data in the office', why: 'It has to be awake at six.' },
+      { show: 'Slicer', right: 'A filter that everybody can click', why: 'Store, month, region.' },
+      { show: 'Append', right: 'Tables below each other', why: 'Like UNION.' },
+      { show: 'Merge', right: 'Tables side by side, by a key', why: 'Like JOIN.' },
+      { show: 'Unpivot', right: 'Columns become rows', why: 'Jan, Feb, Mar below each other.' },
+      { show: 'Apps Script', right: 'JavaScript in Google Sheets', why: 'Extensions, Apps Script.' },
+      { show: 'Trigger', right: 'Starts a script by itself', why: 'By time, by a change, by a form.' },
+      { show: 'VBA', right: 'The old macros in Excel', why: 'Alt and F11.' },
+      { show: 'getValues()', right: 'Reads many cells at once', why: 'With an s.' },
+      { show: 'Row-level security', right: 'Everybody only sees his own rows', why: 'One report, twelve managers.' },
+    ],
+  },
 ];
 
 export const twists: Twist[] = [
@@ -117,6 +140,9 @@ export const cheats: CheatSheet[] = [
   { title: 'A mail with a number', line: 'Four sentences', rows: [['1', 'The answer, with the number'], ['2', 'Why it is like that'], ['3', 'What is not certain'], ['4', 'What you suggest, until when']] },
   { title: 'Questions back', line: 'When somebody wants "the data"', rows: [['What for?', 'What will you decide with it?'], ['What exactly?', 'Which stores, which period?'], ['Compared with?', 'Last year, the target, the others?'], ['Until when?', 'And when is the meeting really?'], ['Before?', 'Has somebody asked this already?']] },
   { title: 'A fair test', line: 'A or B', rows: [['One change', 'only one'], ['Chance', 'decides who sees what'], ['Fixed before', 'the metric, the length, the difference that counts'], ['At the same time', 'both versions'], ['No peeking', 'or at least no stopping early'], ['No result', 'is a result as well']] },
+  { title: 'DAX for the first year', line: 'Power BI', rows: [['SUM ( sales[amount] )', 'add up'], ['DISTINCTCOUNT', 'count each only once'], ['DIVIDE ( a, b )', 'divide, without infinity'], ['CALCULATE ( [Sales], ... )', 'the same, with another filter'], ['SAMEPERIODLASTYEAR', 'one year back'], ['TOTALYTD', 'since January'], ['ALL', 'take the filter away'], ['Remember', 'a date table with every day']] },
+  { title: 'Apps Script for the first year', line: 'Google Sheets', rows: [['SpreadsheetApp.getActive()', 'this file'], ['.getSheetByName(\'Orders\')', 'the tab'], ['.getDataRange().getValues()', 'everything, as a list of rows'], ['.getRange(\'B1\').setValue(x)', 'write one cell'], ['.appendRow([...])', 'a new row at the end'], ['MailApp.sendEmail(to, subject, text)', 'a mail'], ['onEdit(e)', 'runs after every change'], ['Limits', '6 minutes, about 100 mails a day']] },
+  { title: 'The report is old', line: 'Six o\'clock, and nothing happened', rows: [['1', 'Refresh history: since when?'], ['2', 'Read the whole error'], ['3', 'Tell the people who use it'], ['Column not found', 'renamed in the source'], ['Gateway offline', 'is the PC on?'], ['Credentials', 'a password was changed'], ['Afterwards', 'who gets the warning next time?']] },
   { title: 'People in the rows', line: 'Data privacy, every day', rows: [['As little as possible', 'Only the columns you need'], ['No names', 'in charts, mails, chats'], ['Small groups', 'Under 10 people you can guess who it is'], ['Not by mail', 'Share access, not files'], ['Something leaked', 'Tell security at once, today']] },
 ];
 
@@ -128,6 +154,8 @@ export const questions: PackQuestion[] = [
   { id: 'da:median', q: 'When do you use the median instead of the mean?', hits: ['When a few values are extremely big or small', 'Example: incomes, receipts', 'You mention both if they are far apart'], topic: 'tech' },
   { id: 'da:drop', q: 'Sales fell by 20 percent yesterday. How do you find out why?', hits: ['First: is the data complete?', 'Take it apart: store, product, time of day', 'Compare with the same weekday, then call somebody'], topic: 'tickets' },
   { id: 'da:boss', q: 'Your boss wants a chart that makes the numbers look better. What do you say?', hits: ['No tricks with the axis or the period', 'Offer an honest chart that shows what is really good', 'What happens if somebody notices'], topic: 'tickets' },
+  { id: 'da:auto', q: 'You make the same report every Monday, by hand, in two hours. What do you do?', hits: ['Write down the steps, and ask if somebody still needs all of it', 'Power Query, or a script, or Power BI, and why', 'Compare the old and the new way for some weeks'], topic: 'tech' },
+  { id: 'da:stale', q: 'A manager calls: the dashboard has shown the same numbers for days. How do you go about it?', hits: ['Refresh history and the error message', 'Tell everybody how old the numbers are', 'Repair it, and a warning for the next time'], topic: 'tickets' },
   { id: 'da:wrong', q: 'You notice that your report from last week was wrong. And now?', hits: ['Tell everybody who got it, at once', 'Old number, new number, what it changes', 'A check so that it does not happen again'], topic: 'people' },
   { id: 'da:explain', q: 'Explain a correlation to somebody who hates math.', hits: ['Two things that rise and fall together', 'An example from daily life', 'It does not say which one is the reason, or if there is one'], topic: 'people' },
   { id: 'da:why', q: 'Why do you want to work with data?', hits: ['Curiosity, with an example', 'You like it when somebody decides better because of it', 'Not: "because it pays well"'], topic: 'you' },

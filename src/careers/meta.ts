@@ -15,6 +15,8 @@ export interface CareerMeta {
   firmLine: string;
   /** Good for you if ... */
   fits: string;
+  /** What the same work is called in job ads. */
+  also: string;
   /** Who teaches you. */
   mentor: MentorId;
   color: string;
@@ -34,6 +36,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Mostly Freight',
     firmLine: 'A shipping company with fifteen colleagues, one basement and one printer.',
     fits: 'you like riddles and do not mind the phone',
+    also: 'IT helpdesk, service desk analyst, desktop support',
     mentor: 'mags',
     color: '#ff8a1f',
     thing: 'pc',
@@ -47,6 +50,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Kumusta Contact Center',
     firmLine: 'You answer for Lantern Internet. Their customers think that you sit in Ohio.',
     fits: 'you can talk to anybody and stay calm while they do not',
+    also: 'customer service representative, customer support associate',
     mentor: 'tin',
     color: '#12a5a0',
     thing: 'phone',
@@ -60,6 +64,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Your own little office',
     firmLine: 'Three clients on three continents, and a desk at the Kapihan co-working place.',
     fits: 'you are organized and like to work on your own',
+    also: 'executive assistant, general VA, online assistant',
     mentor: 'rowena',
     color: '#f0568c',
     thing: 'mail',
@@ -69,10 +74,11 @@ export const CAREERS: CareerMeta[] = [
     id: 'webdev',
     name: 'Web developer',
     short: 'Web developer',
-    line: 'Build and repair websites with HTML, CSS and JavaScript',
+    line: 'Build websites from the first tag to React, Next.js and a backend in C# or Java',
     firm: 'Three Dots Studio',
     firmLine: 'A small web studio. The clients want it bigger, bluer, and by Friday.',
     fits: 'you like to make things and can look at one comma for an hour',
+    also: 'full stack developer, front end developer, software engineer',
     mentor: 'migs',
     color: '#7b5cff',
     thing: 'web',
@@ -86,6 +92,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Koneksyon Networks',
     firmLine: 'You look after the networks of other companies. They only call when it is dark.',
     fits: 'you think in lines and boxes and like to know why',
+    also: 'network administrator, NOC engineer, field engineer',
     mentor: 'badong',
     color: '#2f6bff',
     thing: 'router',
@@ -99,6 +106,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Resibo & Daughters',
     firmLine: 'Bookkeeping for small shops since 1987. They keep every receipt. Every one.',
     fits: 'you are exact and cannot sleep when 270 pesos are missing',
+    also: 'accounting staff, accounting clerk, accounts payable associate',
     mentor: 'cely',
     color: '#2fb36b',
     thing: 'file',
@@ -112,6 +120,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Bantay Security',
     firmLine: 'A security operations center with big screens and a dog called Bantay.',
     fits: 'you are suspicious in a friendly way and stay cool at night',
+    also: 'SOC analyst, information security analyst',
     mentor: 'dax',
     color: '#ea3355',
     thing: 'shield',
@@ -125,6 +134,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Tabo & Timba Trading',
     firmLine: 'They sell dippers and pails to half the country. On paper, all of it.',
     fits: 'you type fast, notice small mistakes and like people',
+    also: 'administrative assistant, data entry clerk, encoder',
     mentor: 'luz',
     color: '#a86a3d',
     thing: 'folder',
@@ -138,6 +148,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Suki Stores',
     firmLine: 'Twelve small supermarkets, one database, and a boss who wants a chart by noon.',
     fits: 'you are curious and do not believe a number just because it is big',
+    also: 'reports analyst, MIS analyst, BI analyst',
     mentor: 'kat',
     color: '#1d9bd1',
     thing: 'server',
@@ -151,6 +162,7 @@ export const CAREERS: CareerMeta[] = [
     firm: 'Baon',
     firmLine: 'An app that sells packed lunches. You are the last person between a bug and lunch.',
     fits: 'you always press the button that nobody was supposed to press',
+    also: 'software tester, test engineer, QA analyst',
     mentor: 'vangie',
     color: '#d98a00',
     thing: 'bug',

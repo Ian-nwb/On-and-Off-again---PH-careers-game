@@ -186,7 +186,9 @@ export interface CodeJob extends JobBase {
   kind: 'code';
   /** A plain page, React components, or a little Next.js app with folders as addresses. */
   flavor?: 'page' | 'react' | 'next';
-  files: { name: string; text: string; lock?: boolean }[];
+  files: { name: string; text: string; lock?: boolean; /** Belongs to it, but nobody has to see it. */ hidden?: boolean }[];
+  /** What stands in the address bar, if it is not a web page. */
+  place?: string;
   /** Runs inside the page and has to be true. May wait: "await tap('#add'), text('#n') === '1'". */
   goals: { text: string; test: string; hint: string }[];
   solution: Record<string, string>;

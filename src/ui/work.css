@@ -4,6 +4,8 @@
 
 .careers {
   justify-content: flex-end;
+  /* Room for the way back, so that the panel never slides under it. */
+  padding-top: calc(var(--safe-t) + 4.4rem);
 }
 .careers > .round {
   position: absolute;
@@ -14,8 +16,8 @@
 .panel-box {
   align-self: flex-start;
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
-  max-height: calc(100dvh - var(--safe-t) - 4.6rem - 17.5rem);
   min-height: 9rem;
   margin: 0 0 0.6rem 0.6rem;
   border-radius: 16px;
@@ -79,17 +81,22 @@
   display: grid;
   gap: 0.45rem;
   margin: 0 0.6rem;
-  padding: 0.9rem 1rem calc(var(--safe-b) + 0.9rem);
+  padding: 0.9rem 1rem 0;
   border-radius: 7px 7px 0 0;
   border-top: 9px solid var(--c);
   background: var(--paper);
   line-height: 1.38;
-  max-height: calc(52 * var(--pct));
+  flex: none;
+  max-height: calc(56 * var(--pct));
   overflow: hidden auto;
   box-shadow: 0 -10px 40px rgb(27 30 60 / 0.16);
 }
-.door .key {
-  margin-top: 0.3rem;
+/* The way in stays in sight, however long the text is. */
+.door-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 0.3rem 0 calc(var(--safe-b) + 0.9rem);
+  background: var(--paper);
 }
 .door-head {
   display: grid;
@@ -2345,9 +2352,6 @@ b.sev,
 @media (max-height: 690px) {
   .job.line .page-top {
     flex-basis: calc(var(--safe-t) + 21 * var(--pct));
-  }
-  .panel-box {
-    max-height: calc(100dvh - var(--safe-t) - 3.8rem - 15.5rem);
   }
   .floors button {
     min-height: 33px;

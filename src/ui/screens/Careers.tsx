@@ -70,9 +70,12 @@ export function Careers() {
         </div>
         <p>{m.line}.</p>
         <p className="quiet">Good for you if {m.fits}.</p>
-        <Key look="go" wide disabled={busy} onClick={() => void enter()}>
-          {at === progress.career && begun && known ? 'Back to your desk' : begun ? 'Go in' : lessons ? 'Start here' : 'Start here, from zero'}
-        </Key>
+        <p className="quiet">In job ads also: {m.also}.</p>
+        <div className="door-foot">
+          <Key look="go" wide disabled={busy} onClick={() => void enter()}>
+            {at === progress.career && begun && known ? 'Back to your desk' : begun ? 'Go in' : lessons ? 'Start here' : 'Start here, from zero'}
+          </Key>
+        </div>
       </section>
     </main>
   );

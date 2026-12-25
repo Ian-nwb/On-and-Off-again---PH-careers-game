@@ -204,7 +204,7 @@ export function pageOf(job: CodeJob, files: Files, key: string, test: string | n
     let html = files['index.html'] ?? Object.values(files)[0] ?? '';
     // Files that the page asks for are put in where it asks for them.
     html = html.replace(/<link\b[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, (all, name: string) => (files[name] === undefined ? all : `<style>${files[name]}</style>`));
-    html = html.replace(/<script\b([^>]*)src=["']([^"']+\.js)["']([^>]*)><\/script>/gi, (all, a: string, name: string, b: string) => {
+    html = html.replace(/<script\b([^>]*)src=["']([^"']+\.(?:js|gs))["']([^>]*)><\/script>/gi, (all, a: string, name: string, b: string) => {
       if (files[name] === undefined) return all;
       const late = /\b(defer|module)\b/.test(a + b);
       return late ? `<script>addEventListener('DOMContentLoaded', () => { (0, eval)(${esc(files[name]!)}) })</script>` : `<script>${files[name]!.replace(/<\/script/gi, '<\\/script')}</script>`;
