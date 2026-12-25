@@ -6,7 +6,7 @@ import { SHOP } from '../../game/content/shop';
 import { streak } from '../../game/days';
 import { nextRankIn, pointsIn, rankIn } from '../../game/ladder';
 import { nextStep, prefixOf, readiness, scores, verdict } from '../../game/ready';
-import { STICKERS } from '../../game/stickers';
+import { ALL_STICKERS } from '../../game/stickers';
 import { go, set, useApp } from '../../game/store';
 import { MISSIONS } from '../../lab/missions';
 import { school } from '../../school';
@@ -110,10 +110,10 @@ export function You() {
 
         <section>
           <h2>
-            Stickers <span className="mono of">{got} of {STICKERS.length}</span>
+            Stickers <span className="mono of">{got} of {ALL_STICKERS.length}</span>
           </h2>
           <button type="button" className="lid-button" aria-label="All stickers" onClick={() => (sound.key(), go('stickers'))}>
-            <Lid have={progress.stickers} />
+            <Lid second={!!pack} have={progress.stickers} />
           </button>
           {got === 0 && <p className="quiet">Still empty. The first lesson, the first mission and the first shift each bring one.</p>}
         </section>

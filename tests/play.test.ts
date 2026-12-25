@@ -3,7 +3,8 @@ import { careerPoints } from '../src/game/career';
 import { SHOP } from '../src/game/content/shop';
 import { blank, exportProgress, importProgress, mend } from '../src/game/progress';
 import { nextStep, readiness, resumeLines, scores, verdict } from '../src/game/ready';
-import { STICKERS, newStickers } from '../src/game/stickers';
+import { ALL_STICKERS, MORE, TAGS, newStickers } from '../src/game/stickers';
+import { type CareerId, jobsOf, loadPack } from '../src/careers';
 import { GAMES } from '../src/games';
 import { MAILS, PORTS, RUSH, dealPair, sameNetwork } from '../src/games/data';
 import { BROKEN, BUILD, LOOKS } from '../src/lab/build';
@@ -103,13 +104,30 @@ describe('you', () => {
     }
     expect(careerPoints(p)).toBe(0);
   });
-  it('has stickers that can all be earned', () => {
+  it('has stickers that can all be earned', async () => {
     const p = all();
+    for (const [id, tag] of Object.entries(TAGS)) {
+      const { pack } = (await loadPack(id as CareerId))!;
+      const jobs = jobsOf(pack);
+      p.begun[id] = 1;
+      p.signed[id] = 1;
+      p.work[`${id}:1:0`] = { points: 1, percent: 90, grade: 'exceeds' };
+      for (const l of pack.courses.flatMap((c) => c.lessons)) p.lessons[l.id] = { stars: 3, times: 1, day: 1 };
+      for (const j of jobs) p.jobs[j.id] = { stars: 5, times: 1 };
+      // The sticker for one special job names a job that is really there.
+      const one = MORE.find((s) => s.id === `${tag}-one`)!;
+      const named = one.how.match(/"(.+)"/)![1]!;
+      const real = jobs.filter((j) => j.title === named || j.title.startsWith(`${named}, in `));
+      expect(real.length, one.how).toBeGreaterThan(0);
+      for (const j of real) expect(one.got({ ...blank(), jobs: { [j.id]: { stars: 5, times: 1 } } }), j.id).toBe(1);
+    }
     p.best = { mon: { points: 1, percent: 90, grade: 'exceeds' }, fri: { points: 1, percent: 90, grade: 'exceeds' }, 'week:4:fri': { points: 1, percent: 90, grade: 'exceeds' } };
     p.tickets['black-screen'] = { points: 1000, stars: 5, times: 1 };
     const day = Math.floor(Date.now() / 864e5);
     p.days = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [day + 1 - i, { lesson: 1 }]));
-    expect(newStickers(p).map((s) => s.id)).toEqual(STICKERS.map((s) => s.id));
+    expect(newStickers(p).map((s) => s.id)).toEqual(ALL_STICKERS.map((s) => s.id));
+    expect(new Set(ALL_STICKERS.map((s) => s.id)).size).toBe(ALL_STICKERS.length);
+    expect(new Set(ALL_STICKERS.map((s) => s.name)).size).toBe(ALL_STICKERS.length);
     expect(newStickers(blank())).toEqual([]);
   });
   it('keeps everything through a backup', async () => {
@@ -134,6 +152,6 @@ describe('words', () => {
     for (const q of QUESTIONS) expect(q.hits.length, q.q).toBeGreaterThanOrEqual(3);
   });
   it('keep to the house style', () => {
-    for (const list of [BUILD, BROKEN, LOOKS, MAILS, RUSH, PORTS, SHOP, STICKERS, QUESTIONS, STORIES, GLOSSARY.map((g) => g.meaning), FAULTS]) expect(JSON.stringify(list)).not.toMatch(/[\u2013\u2014]/);
+    for (const list of [BUILD, BROKEN, LOOKS, MAILS, RUSH, PORTS, SHOP, ALL_STICKERS, QUESTIONS, STORIES, GLOSSARY.map((g) => g.meaning), FAULTS]) expect(JSON.stringify(list)).not.toMatch(/[\u2013\u2014]/);
   });
 });

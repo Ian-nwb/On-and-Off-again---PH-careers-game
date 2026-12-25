@@ -2601,6 +2601,17 @@
     inset 0 0 0 2px #dfe4f7;
   margin-bottom: 8px;
 }
+/* The laptop for the other nine floors. */
+.lid.second {
+  background: linear-gradient(#4a5186, #383e70);
+  box-shadow:
+    0 6px 0 #22264d,
+    inset 0 0 0 2px #636ba3;
+}
+.lid.second .lid-logo {
+  border-color: #636ba3;
+  border-top-color: transparent;
+}
 .lid-logo {
   position: absolute;
   left: 50%;

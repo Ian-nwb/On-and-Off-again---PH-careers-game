@@ -2612,6 +2612,7 @@ h3 {
   font-size: 0.9063rem;
 }
 .bar {
+  display: block;
   grid-column: 1 / -1;
   height: 9px;
   margin-top: 0.4rem;

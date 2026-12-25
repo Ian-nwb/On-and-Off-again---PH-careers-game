@@ -1,4 +1,4 @@
-import { STICKERS, type Sticker as Info } from '../game/stickers';
+import { MORE, STICKERS, type Sticker as Info } from '../game/stickers';
 
 const SHAPES: Record<Info['cut'], string> = {
   round: 'M50 4a46 46 0 1 1 0 92a46 46 0 1 1 0-92z',
@@ -8,7 +8,8 @@ const SHAPES: Record<Info['cut'], string> = {
   shield: 'M50 4c14 9 28 12 42 12v30c0 26-18 42-42 50C26 88 8 72 8 46V16c14 0 28-3 42-12z',
   square: 'M18 8h64a10 10 0 0 1 10 10v64a10 10 0 0 1-10 10H18a10 10 0 0 1-10-10V18A10 10 0 0 1 18 8z',
 };
-const DARK = new Set(['#1b1e3c', '#ea3355', '#2f6bff', '#94613f', '#7b5cff', '#2fb36b']);
+/** Light colors get dark print. */
+const LIGHT = new Set(['#ffc93c', '#ff8a1f', '#d98a00']);
 
 /** Die-cut, with the white edge that every good sticker has. */
 export function Sticker({ info, size = 72, blank }: { info: Info; size?: number; blank?: boolean }) {
@@ -19,7 +20,7 @@ export function Sticker({ info, size = 72, blank }: { info: Info; size?: number;
     <svg width={size} height={size} viewBox="-8 -8 116 116" role="img" aria-label={info.name} className={blank ? 'sticker blank' : 'sticker'}>
       <path d={SHAPES[info.cut]} fill={blank ? '#d3daf1' : info.color} stroke="#ffffff" strokeWidth={9} strokeLinejoin="round" paintOrder="stroke" />
       {info.cut === 'tag' && <circle cx={79} cy={50} r={5} fill="#ffffff" />}
-      <text x={x} y={info.cut === 'shield' ? 48 : 51} fontSize={font} textAnchor="middle" dominantBaseline="central" fill={blank ? '#ffffff' : DARK.has(info.color) ? '#ffffff' : '#1b1e3c'}>
+      <text x={x} y={info.cut === 'shield' ? 48 : 51} fontSize={font} textAnchor="middle" dominantBaseline="central" fill={blank || !LIGHT.has(info.color) ? '#ffffff' : '#1b1e3c'}>
         {blank ? '?' : info.mark}
       </text>
     </svg>
@@ -27,25 +28,29 @@ export function Sticker({ info, size = 72, blank }: { info: Info; size?: number;
 }
 
 /** Where each one ends up on the lid. Always the same place, a bit crooked. */
-const PLACE = STICKERS.map((_, i) => {
-  const r = (n: number) => {
-    const x = Math.sin((i + 1) * n) * 43758.5453;
-    return x - Math.floor(x);
-  };
-  const [col, row] = [i % 7, Math.floor(i / 7)];
-  return { x: 9.5 + col * 13.5 + (r(12.9) - 0.5) * 4, y: 11 + row * 15.8 + (r(78.2) - 0.5) * 7, turn: (r(37.7) - 0.5) * 44, size: 16 + r(5.3) * 3.5 };
-});
+const spread = (list: Info[]) => {
+  const rows = Math.ceil(list.length / 7);
+  const step = 79 / Math.max(5, rows - 1);
+  return list.map((s, i) => {
+    const r = (n: number) => {
+      const x = Math.sin((i + 1) * n) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    const [col, row] = [i % 7, Math.floor(i / 7)];
+    return { s, x: 9.5 + col * 13.5 + (r(12.9) - 0.5) * 4, y: 11 + row * step + (r(78.2) - 0.5) * 7, turn: (r(37.7) - 0.5) * 44, size: (16 + r(5.3) * 3.5) * (rows > 6 ? 0.92 : 1) };
+  });
+};
+const LIDS = [spread(STICKERS), spread(MORE)] as const;
 
 /** Your laptop, from the side that everybody else sees. */
-export function Lid({ have, onPick }: { have: Record<string, number>; onPick?: (s: Info) => void }) {
+export function Lid({ have, second, onPick }: { have: Record<string, number>; second?: boolean; onPick?: (s: Info) => void }) {
   // Newest on top.
-  const list = STICKERS.map((s, i) => ({ s, i })).filter(({ s }) => have[s.id]).sort((a, b) => have[a.s.id]! - have[b.s.id]!);
+  const list = LIDS[second ? 1 : 0].filter(({ s }) => have[s.id]).sort((a, b) => have[a.s.id]! - have[b.s.id]!);
   return (
-    <div className="lid" role="group" aria-label={`Your laptop with ${list.length} stickers`}>
+    <div className={second ? 'lid second' : 'lid'} role="group" aria-label={`Your ${second ? 'second ' : ''}laptop with ${list.length} stickers`}>
       <span className="lid-logo" aria-hidden="true" />
-      {list.map(({ s, i }) => {
-        const p = PLACE[i]!;
-        const style = { left: `${p.x}%`, top: `${p.y}%`, width: `${p.size}%`, transform: `translate(-50%, -50%) rotate(${p.turn}deg)` };
+      {list.map(({ s, x, y, size, turn }) => {
+        const style = { left: `${x}%`, top: `${y}%`, width: `${size}%`, transform: `translate(-50%, -50%) rotate(${turn}deg)` };
         return onPick ? (
           <button key={s.id} type="button" style={style} onClick={() => onPick(s)} aria-label={s.name}>
             <Sticker info={s} />
