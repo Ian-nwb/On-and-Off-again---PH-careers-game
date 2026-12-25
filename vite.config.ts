@@ -43,6 +43,8 @@ function reactRuntime(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), reactRuntime()],
+  // The showcase page has a server of its own.
+  server: { watch: { ignored: ['**/site/**'] } },
   build: { target: 'chrome110', chunkSizeWarningLimit: 2000 },
   test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 });

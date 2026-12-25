@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --no-audit --no-fund",
+  "buildCommand": "npm run site:build",
+  "outputDirectory": "site/dist",
+  "git": { "deploymentEnabled": { "emulator": false } },
+  "redirects": [
+    {
+      "source": "/apk",
+      "destination": "https://github.com/Ian-nwb/On-and-Off-again---PH-careers-game/releases/latest/download/off-and-on-again.apk",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/(screens|floors)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}

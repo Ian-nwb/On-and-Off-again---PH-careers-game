@@ -164,7 +164,7 @@ export const secmail: Course = {
           [' spf=fail dkim=none dmarc=fail', 'The checks', 'Three times bad. In the next lesson you will find out what they mean.'],
         ]),
         order('In which order do you read the "Received" lines to follow the way?', ['The lowest one: here it was born', 'The one in the middle: on the way', 'The top one: our own server'], 'Every new one is put on top. The bottom one is the oldest. But careful: he may have invented the lowest ones.'),
-        spot('Which line gives him away?', ['From: "Rosa Magbanua" <ceo@resibo.example>', 'To: pia@resibo.example', 'Reply-To: rosa.magbanua.office@mailbox.example', 'Subject: Urgent payment'], 2, 'It looks like the boss, but the answer goes to a free mailbox.'),
+        spot('Which line gives him away?', ['From: "Victoria Lim" <ceo@halohalo.example>', 'To: pia@halohalo.example', 'Reply-To: victoria.lim.office@mailbox.example', 'Subject: Urgent payment'], 2, 'It looks like the boss, but the answer goes to a free mailbox.'),
         pick('The name says "Klinika Mabuti", the address is info@klinika-mabuti.example. The real one is klinikamabuti.example. What do you think?', ['A lookalike domain. One small hyphen, and it belongs to somebody else', 'Compare letter by letter. Nobody reads that carefully in everyday life, and he knows it.'], [
           ['Close enough', 'A bank account number with one digit too many is close enough as well.'],
           ['A new address of the clinic', 'Possible. Call them, at the number that you already have.'],
@@ -208,10 +208,10 @@ export const secmail: Course = {
       title: 'The boss is in a meeting',
       goal: 'recognize and stop fake payment requests',
       steps: [
-        read('No virus, no link', ['"Pia, I am in a meeting, please transfer 480,000 to the new supplier today. Do not call, I cannot talk. Rosa." No attachment, no link, no antivirus shouts. This is called business email compromise, and worldwide it costs more money than ransomware.']),
-        read('How it is made', '', { show: chat(['Rosa (?)', 'Are you at your desk?'], ['Pia', 'Yes, what is it?'], ['Rosa (?)', 'I need your discretion. A payment, today. It is still secret, please do not tell anybody.'], ['Rosa (?)', 'I am counting on you.']) }),
+        read('No virus, no link', ['"Pia, I am in a meeting, please transfer 480,000 to the new supplier today. Do not call, I cannot talk. Victoria." No attachment, no link, no antivirus shouts. This is called business email compromise, and worldwide it costs more money than ransomware.']),
+        read('How it is made', '', { show: chat(['Victoria (?)', 'Are you at your desk?'], ['Pia', 'Yes, what is it?'], ['Victoria (?)', 'I need your discretion. A payment, today. It is still secret, please do not tell anybody.'], ['Victoria (?)', 'I am counting on you.']) }),
         many('Which buttons does he press?', ['Authority: it is the boss', 'Hurry: today', 'Secrecy: tell nobody', 'Flattery: I am counting on you'], ['Technical knowledge'], 'If somebody forbids you to ask others, ask others.'),
-        pick('What is the best protection against it?', ['A second way: call Rosa at the number that you already have. For every new account, without exception', 'And the rule protects Pia as well: she does not have to be brave, she only follows the rule.'], [
+        pick('What is the best protection against it?', ['A second way: call her at the number that you already have. For every new account, without exception', 'And the rule protects Pia as well: she does not have to be brave, she only follows the rule.'], [
           ['A better antivirus', 'It sees nothing. There is nothing.'],
           ['Look closely at the grammar', 'AI writes flawlessly. In every language.'],
           ['Ask by replying to the mail', 'Then you ask the thief. He will say yes.'],

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Off &amp; On Again: twelve careers in one building</title>
+    <meta name="description" content="A free Android game from the Philippines. Twelve careers in one building, from tech support in the basement to your own business on the top floor. You start at zero and do the real work. It runs without the internet." />
+    <meta name="theme-color" content="#13152f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Off &amp; On Again" />
+    <meta property="og:description" content="Twelve careers in one building. You start at zero and do the real work. A free Android game that runs without the internet." />
+    <meta property="og:image" content="%ORIGIN%/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A house with eleven colourful floors, an elevator on its side, and a big glass of halo-halo on the roof" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="preload" href="../src/ui/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../src/ui/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="application/ld+json">
+      { "@context": "https://schema.org", "@type": "MobileApplication", "name": "Off & On Again", "operatingSystem": "Android 8 or newer", "applicationCategory": "GameApplication", "softwareVersion": "%VERSION%", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "PHP" }, "downloadUrl": "%APK%", "author": { "@type": "Person", "name": "Ian-nwb", "url": "https://github.com/Ian-nwb" } }
+    </script>
+    <noscript><style>.quote { display: block !important } .dial, .rocker, #hint, #film, #last { display: none } h1 .on { color: inherit }</style></noscript>
+  </head>
+  <body data-repo="%REPO%" data-apk="%APK%">
+    <a class="skip" href="#get">Skip the ride, go to the download</a>
+
+    <canvas id="house" aria-hidden="true"></canvas>
+    <div class="bubble" id="bubble" aria-hidden="true"><p></p></div>
+
+    <header class="top">
+      <a class="mark" href="#top" aria-label="Off &amp; On Again, to the roof"><img src="/icon.svg" width="40" height="40" alt="" /></a>
+      <button class="dial" id="dial" type="button" aria-haspopup="dialog" aria-label="Choose a floor">
+        <svg viewBox="0 0 120 64" aria-hidden="true"><path class="face" d="M4 60a56 56 0 0 1 112 0z" /><g class="ticks"></g><path class="needle" d="M54.500 60 60 9l5.500 51z" /></svg>
+        <b id="now">R</b>
+      </button>
+      <a class="key go small" href="%APK%" data-apk>Get the APK</a>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="intro">
+          <h1 aria-label="Off &amp; On Again"><span class="off" aria-hidden="true">Off</span> <span class="on" aria-hidden="true">&amp; On<br />Again</span></h1>
+          <p>Twelve careers from the Philippines, stacked in one building. You walk in knowing nothing, and you do the real work until you can do it.</p>
+          <div class="acts">
+            <button class="rocker" id="power" type="button" role="switch" aria-checked="false" aria-label="The light in the building"><span><i>I</i><i>O</i></span></button>
+            <p id="hint">Dark in here? You know what to do.</p>
+          </div>
+          <p class="facts">Free, for Android. No account, no internet needed. <button class="link" id="film" type="button">Watch 30 seconds of it</button></p>
+        </div>
+      </section>
+
+      %FLOORS%
+
+      <section class="stop street" id="street" data-stop="street" style="--c:#ea3355">
+        <div class="window"></div>
+        <div class="slab">
+          <div class="words">
+            <h2>A day in this building</h2>
+            <ol class="card">
+              %CARD%
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      %CELLAR%
+
+      <section class="get" id="get">
+        <svg class="wires" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+          <path stroke="#ff8a1f" d="M40 0v90q0 60 60 60h70q24 0 24 30v120" />
+          <path stroke="#2fb36b" d="M64 0v80q0 46 50 46h66q22 0 22 30v144" />
+          <path stroke="#2f6bff" d="M336 0v80q0 46-50 46h-52q-22 0-22 30v144" />
+          <path stroke="#94613f" d="M360 0v90q0 60-60 60h-56q-24 0-24 30v120" />
+        </svg>
+        <div class="pack">
+          <img src="/icon.svg" width="112" height="112" alt="" />
+          <h2>Take the whole building home</h2>
+          <a class="key go big" href="%APK%" data-apk>Get the APK</a>
+          <p class="facts"><span id="size">Version %VERSION%, about 6 MB</span>, for Android 8 and newer.</p>
+          <p class="notice" id="trapped" hidden></p>
+        </div>
+        <div class="below">
+          <ol class="steps">
+            <li><b>Download it</b> on your phone. The file is called off-and-on-again.apk.</li>
+            <li><b>Open it.</b> Android asks once if your browser may install apps, and Play Protect may want to look at it first. Let them.</li>
+            <li><b>Turn it on.</b> From now on you do not need the internet for it any more.</li>
+          </ol>
+          <figure class="code" id="code" hidden>
+            <div></div>
+            <figcaption>You are at a computer. Point your phone at this.</figcaption>
+          </figure>
+          <div class="faq">
+            %FAQ%
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Made by <a href="https://github.com/Ian-nwb">Ian-nwb</a>. The code is on <a href="https://github.com/%REPO%">GitHub</a>.</p>
+      <p>All companies and people in the building are invented. The fonts are Bagel Fat One and Atkinson Hyperlegible, both under the Open Font License.</p>
+      <button class="link" id="last" type="button">The last one turns off the light</button>
+    </footer>
+
+    <dialog id="panel" class="panel" aria-labelledby="panel-title">
+      <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
+      <h2 id="panel-title">Which floor?</h2>
+      <ol>
+          %PANEL%
+      </ol>
+    </dialog>
+
+    <dialog id="cinema" class="cinema" aria-label="Trailer">
+      <video controls playsinline preload="none" poster="/trailer.jpg" width="720" height="1280"><source src="/trailer.mp4" type="video/mp4" /></video>
+      <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
+    </dialog>
+
+    <div class="doors" id="doors" aria-hidden="true"><div></div><div></div><b></b></div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -4,13 +4,13 @@
 
 Twelve careers under one roof. Eleven of them are jobs that people in the Philippines get hired for at a computer, the twelfth is a business of your own. Each one goes from "what is a computer" to your first day, and in between you do the work: you take the calls, balance the books, write the code, chase the packets, plan a canteen, sell turon in the rain. It is a game for Android, and it works without the internet.
 
-No account, no server, no ads. The app does not even ask for permission to use the internet.
+No account, no server, no ads. The app does not even ask for permission to use the internet. [Thirty seconds of it, as a film.](site/public/trailer.mp4)
 
-![Fourteen screens: the building with twelve careers, and one job from each of them](docs/screens.webp)
+![Fifteen screens: the building with twelve careers, a job from each of them, and the stickers](docs/screens.webp)
 
 ## Get it
 
-**The latest release** is under [Releases](https://github.com/Ian-nwb/ITHD-simulator-/releases). Download `off-and-on-again.apk` on your phone and open it. Android asks once if your browser may install apps.
+**The latest release** is under [Releases](https://github.com/Ian-nwb/On-and-Off-again---PH-careers-game/releases). Download `off-and-on-again.apk` on your phone and open it. Android asks once if your browser may install apps.
 
 A new version installs over the old one, and your progress stays. It needs Android 8 or newer, and the file is about 5 MB.
 
@@ -76,6 +76,17 @@ The builds are signed with `mobile/testing.keystore`. That key is public on purp
 
 A push to a branch called `emulator` builds the same app and plays it on a virtual phone without a connection. The script is `mobile/try.mjs`.
 
+## The page about it
+
+`site` is a page for people who do not have the game yet: the same building in 3D, real screens, a food stand that you can run right there, and a button that always gives you the APK of the newest release.
+
+```bash
+npm run site         # http://localhost:5173
+npm run site:build   # makes site/dist
+```
+
+To put it online, import this repository at [vercel.com/new](https://vercel.com/new) and press **Deploy**. `vercel.json` already says what to build. After that, `/apk` behind your address is a short link straight to the file.
+
 ## How it works
 
 Everything that can be right or wrong is a pure function without a clock and without chance: the ticket simulator, the spreadsheet, the SQL database, the routers, the calls. Jobs are data. That is how the tests can do every job once perfectly and once badly, and check that the points make sense.
@@ -91,6 +102,7 @@ Everything that can be right or wrong is a pure function without a clock and wit
 | `src/ui` | Screens and programs, React and plain CSS |
 | `src/audio` | All sounds, made in the browser |
 | `mobile` | What turns the build into an Android app |
+| `site` | The page about the game. It uses the building from `src/world` and is not part of the app. |
 
 A career is only loaded when you enter its floor. The code of the web developer runs in a frame of its own that cannot reach the game.
 

@@ -7,7 +7,7 @@ on:
   push:
     branches: [main, emulator]
     tags: ['v*']
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'site/**', 'vercel.json']
   workflow_dispatch:
 
 concurrency:

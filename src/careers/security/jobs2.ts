@@ -545,7 +545,7 @@ export const tune: HuntJob = {
   ask: 'Four exceptions have to go today. Tap them.',
   lines: [
     'Port scan: not from 10.31.4.9, Mondays 6 to 8. Reason: our scanner',
-    'Night login: not for *@kumusta.example. Reason: night shift',
+    'Night login: not for the group "Customer care, nights". Reason: night shift',
     'PowerShell: never. Reason: "annoying", 2022',
     'New admin: not if created by "marge.adm". Reason: she is allowed to',
     'Big upload: not for BACKUP-SRV to 10.4.0.20, 1 to 3 AM',
