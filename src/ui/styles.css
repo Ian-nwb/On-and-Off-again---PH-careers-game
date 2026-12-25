@@ -635,9 +635,11 @@ h3 {
 /* Week, rank and the way up */
 .week-bar {
   display: flex;
+  /* With very big letters the badge moves below the week. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8rem;
+  gap: 0 0.8rem;
   padding: 0.55rem 0.9rem 0.5rem;
   border-bottom: 1.5px dashed var(--line);
 }
@@ -748,7 +750,8 @@ h3 {
   position: relative;
   display: grid;
   gap: 0.2rem;
-  width: 15.5rem;
+  /* Never wider than the paper it hangs on. */
+  width: min(15.5rem, calc(100vw - 5.4rem));
   min-height: 9.4rem;
   margin-top: -9px;
   padding: 1.5rem 1rem 0.7rem;
@@ -2452,6 +2455,7 @@ h3 {
   border-radius: 7px 7px 0 0;
   background: var(--paper);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.8rem;
   box-shadow: 0 -10px 40px rgb(27 30 60 / 0.2);
