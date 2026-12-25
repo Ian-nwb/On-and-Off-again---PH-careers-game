@@ -1,4 +1,5 @@
 import type { Course } from '../types';
+import { job } from '../../careers/shared/job';
 import { accounts } from './accounts';
 import { cause } from './cause';
 import { cloud } from './cloud';
@@ -16,4 +17,4 @@ import { windows } from './windows';
 import { zero } from './zero';
 
 /** In the order of the way from zero to job ready, and one for the time after that. */
-export const COURSES: Course[] = [zero, desk, cause, people, windows, net, shell, hardware, setup, accounts, cloud, security, wire, serve, ops, care, hired, deep];
+export const COURSES: Course[] = [zero, desk, cause, people, windows, net, shell, hardware, setup, accounts, cloud, security, wire, serve, ops, care, hired, job, deep];

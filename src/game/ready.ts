@@ -46,7 +46,7 @@ export const AREAS: Area[] = [
   { id: 'accounts', name: 'Accounts and cloud', ad: 'Active Directory, Entra ID, Microsoft 365', courses: ['accounts', 'cloud'], practice: (p) => 0.6 * missions(p, ['pslocked', 'leaver', 'admins', 'policy', 'drive']) + 0.4 * tickets(p, 6, 'accounts', 'm365'), go: { screen: 'lab', text: 'Account missions in the lab' } },
   { id: 'shell', name: 'Command line', ad: 'Command prompt, PowerShell', courses: ['shell'], practice: (p) => part(MISSIONS.filter((m) => p.missions[m.id]).length, 18), go: { screen: 'lab', text: 'Missions in the lab' } },
   { id: 'security', name: 'Security', ad: 'Security awareness, phishing, MFA', courses: ['security'], practice: (p) => 0.6 * game(p, 'phish', 1100) + 0.4 * tickets(p, 5, 'security'), go: { screen: 'game', param: 'phish', text: 'Phish or fine' } },
-  { id: 'job', name: 'Getting the job', ad: 'What happens before all of that', courses: ['ops', 'hired'], practice: (p) => 0.5 * part(Object.values(p.interview).filter((x) => x === 'got').length, 30) + 0.5 * part(STORIES.filter((s) => storyDone(p.stories[s.id])).length, 4), go: { screen: 'interview', text: 'Interview practice' } },
+  { id: 'job', name: 'Getting the job', ad: 'What happens before all of that', courses: ['ops', 'hired', 'job'], practice: (p) => 0.5 * part(Object.values(p.interview).filter((x) => x === 'got').length, 30) + 0.5 * part(STORIES.filter((s) => storyDone(p.stories[s.id])).length, 4), go: { screen: 'interview', text: 'Interview practice' } },
 ];
 
 /* ------------------------------------------------------ the upper floors */
