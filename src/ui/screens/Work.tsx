@@ -77,7 +77,7 @@ export function Work() {
   const list = day ? waiting(day.plan, day.run) : [];
   const count = list.length;
   useLayoutEffect(() => {
-    if (splash || !rail.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (splash || !rail.current?.children.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = gsap.from(rail.current.children, { y: 70, rotate: 4, opacity: 0, duration: 0.45, stagger: 0.06, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
     return () => void t.kill();
   }, [splash, count]);

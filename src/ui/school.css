@@ -1186,6 +1186,8 @@
 .s-note h4 {
   margin: 0;
   font: 400 1.0625rem/1.1 var(--display);
+  /* File names have no spaces. */
+  overflow-wrap: anywhere;
 }
 .s-note dt {
   color: #7a5a10;
