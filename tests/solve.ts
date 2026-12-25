@@ -5,8 +5,10 @@ import { playNet } from '../src/ui/work/Term';
 import { act, newSheet, where } from '../src/work/sheet';
 import { git, save } from '../src/work/git';
 import { buildNet } from '../src/work/net';
-import { type Slot, bestPath, conflicts, entryOk, freeSlots, huntKey, scoreAlert, scoreBugs, scoreCases, scoreChart, scoreEncode, scoreHunt, scoreInbox, scoreMatch, scoreStory, scoreWrite } from '../src/work/score';
+import { type Slot, bestPath, conflicts, entryOk, freeSlots, huntKey, scoreAlert, scoreBugs, scoreCases, scoreChart, scoreEncode, scoreHunt, scoreInbox, scoreMatch, scoreSetup, scoreStory, scoreWrite } from '../src/work/score';
 import { ask, sameAnswer } from '../src/work/sql';
+import { can, newRig, press } from '../src/work/rig';
+import { RIGS } from '../src/work/rigs';
 import type { Job } from '../src/work/types';
 
 export interface Solved {
@@ -105,6 +107,27 @@ export function solve(job: Job): Solved {
       });
       job.goals.forEach((g, i) => need(g.done(s), `goal ${i + 1} is broken again at the end`));
       return { score: 100, worst: 0, problems };
+    }
+    case 'setup': {
+      const rig = RIGS[job.rig];
+      let s = newRig(rig, job.start);
+      need(!job.goals[0]!.done(s.kept), 'the first step is done before anybody did it');
+      const after: number[] = [];
+      const reached = () => {
+        const n = job.goals.findIndex((g) => !g.done(s.kept));
+        return n < 0 ? job.goals.length : n;
+      };
+      for (const a of job.solution) {
+        need(can(rig, s, a), `cannot do "${a}" on the page ${s.page}`);
+        s = press(rig, s, a);
+        need(!s.bad, `"${a}": ${s.say ?? s.fatal}`);
+        after.push(reached());
+      }
+      need(reached() === job.goals.length, `ends after ${reached()} of ${job.goals.length} steps: ${job.goals[reached()]?.text}`);
+      need(after.every((n, i) => !i || n >= after[i - 1]!), 'a step that was done gets lost on the way');
+      for (const g of job.goals) need(g.hint.length > 5, `${g.text}: hint`);
+      need(new Set(job.goals.map((g) => g.text)).size === job.goals.length, 'double steps');
+      return { score: scoreSetup(job.goals.length, 0, 0, s.slips, job.goals.length).score, worst: scoreSetup(job.goals.length, 0, job.goals.length, 9, 0).score, problems };
     }
     case 'encode': {
       for (const [i, r] of job.records.entries()) {

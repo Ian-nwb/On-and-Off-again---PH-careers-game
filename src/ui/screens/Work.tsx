@@ -33,6 +33,7 @@ export const KIND_ICONS: Record<Job['kind'], IconName> = {
   alert: 'alert',
   logs: 'search',
   net: 'network',
+  setup: 'services',
   chain: 'flame',
 };
 

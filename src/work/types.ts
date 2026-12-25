@@ -3,6 +3,7 @@ import type { NetLab, Net } from './net';
 import type { Repo } from './git';
 import type { Sheet, SheetAct } from './sheet';
 import type { DbId } from './db';
+import type { RigId, Values } from './rig';
 
 /** A document on the desk: a receipt, an invoice, a form somebody filled in. */
 export interface Paper {
@@ -166,6 +167,19 @@ export interface JournalJob extends JobBase {
   papers: { paper: Paper; dr: [account: string, amount: number][]; cr: [account: string, amount: number][]; why: string }[];
 }
 
+/** A real machine with real switches: a BIOS, a router, a server. */
+export interface SetupJob extends JobBase {
+  kind: 'setup';
+  rig: RigId;
+  /** What is different from the factory settings. */
+  start?: Values;
+  /** The note with the names and numbers. */
+  paper?: Paper;
+  goals: { text: string; hint: string; done: (v: Values) => boolean }[];
+  /** "page:boot", "set:secure=true", "up:order:usb", "do:save" */
+  solution: string[];
+}
+
 /* ---------------------------------------------------------- computer work */
 
 export interface CodeJob extends JobBase {
@@ -296,6 +310,7 @@ export type Job =
   | AlertJob
   | LogsJob
   | NetJob
+  | SetupJob
   | ChainJob;
 export type JobKind = Job['kind'];
 export type JobOf<K extends JobKind> = Extract<Job, { kind: K }>;
@@ -335,6 +350,7 @@ export const KIND_NAMES: Record<JobKind, string> = {
   alert: 'Alert',
   logs: 'Logs',
   net: 'Network',
+  setup: 'Settings',
   chain: 'The big one',
 };
 /** The same, for jobs that use a program in an unusual way. */

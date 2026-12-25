@@ -10,6 +10,7 @@ import { BROKEN, BUILD, LOOKS } from '../src/lab/build';
 import { FAULTS } from '../src/lab/faults';
 import { MISSIONS } from '../src/lab/missions';
 import { CARDS, COURSES, LESSONS } from '../src/school';
+import { BENCH_JOBS } from '../src/careers/support/bench';
 import { QUESTIONS, STORIES } from '../src/school/interview';
 import { GLOSSARY } from '../src/school/words';
 
@@ -78,6 +79,7 @@ describe('you', () => {
     p.tickets = Object.fromEntries(['net', 'signin', 'print', 'mail', 'slow', 'meeting', 'bench', 'phish', 'caller'].flatMap((f) => Array.from({ length: 7 }, (_, i) => [`${f}/x${i}`, { points: 1000, stars: 5, times: 3 }])));
     p.interview = Object.fromEntries(QUESTIONS.map((q) => [q.id, 'got' as const]));
     p.stories = Object.fromEntries(STORIES.map((s) => [s.id, { s: 'It was a long day', t: 'I had to help', a: 'I looked at it first', r: 'It worked again' }]));
+    p.jobs = Object.fromEntries(BENCH_JOBS.map((j) => [j.id, { stars: 5, times: 1 }]));
     p.owned = SHOP.map((x) => x.id);
     p.earned = 5000;
     return p;
@@ -89,7 +91,7 @@ describe('you', () => {
     const p = all();
     for (const s of scores(p)) expect(s.total, s.area.id).toBeCloseTo(1);
     expect(verdict(readiness(scores(p))).title).toBe('They should call you');
-    expect(resumeLines(p)).toHaveLength(5);
+    expect(resumeLines(p)).toHaveLength(6);
     expect(resumeLines(p).join(' ')).toContain('simulat');
   });
   it('always knows a next step', () => {

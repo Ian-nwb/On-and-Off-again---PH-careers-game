@@ -1,6 +1,8 @@
 import { SUPPORT_SCHOOL, type School, enterSchool, makeSchool } from '../school';
 import type { Job } from '../work/types';
 import { type CareerId, isCareer } from './meta';
+import { BENCH_JOBS } from './support/bench';
+import { BENCH_FAMILIES } from './support/families';
 import type { Family, Pack } from './types';
 
 export * from './meta';
@@ -77,5 +79,6 @@ export async function openPack(id: string, road?: string): Promise<CareerId> {
 export function jobsOf(p: Pack): Job[] {
   return [...new Map([...p.practice.flatMap((s) => s.jobs), ...p.week.flatMap((d) => d.jobs.map(([, j]) => j))].map((j) => [j.id, j])).values()];
 }
-export const jobById = (id: string): Job | undefined => (now ? jobsOf(now).find((j) => j.id === id) : undefined);
-export const familyById = (id: string): Family | undefined => now?.families.find((f) => f.id === id);
+/** Down in tech support there is a bench with jobs as well. */
+export const jobById = (id: string): Job | undefined => (now ? jobsOf(now) : BENCH_JOBS).find((j) => j.id === id);
+export const familyById = (id: string): Family | undefined => (now?.families ?? BENCH_FAMILIES).find((f) => f.id === id);

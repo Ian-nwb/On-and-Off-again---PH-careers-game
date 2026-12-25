@@ -1,4 +1,5 @@
 import { PREFIX } from '../careers/meta';
+import { BENCH_JOBS } from '../careers/support/bench';
 import type { Pack, PackArea } from '../careers/types';
 import { FAMILIES } from './content/generated';
 import { TICKETS } from './content/tickets';
@@ -41,6 +42,7 @@ export const AREAS: Area[] = [
   { id: 'cause', name: 'Finding the cause', ad: 'Troubleshooting and problem solving', courses: ['cause'], practice: (p) => 0.6 * tickets(p, 20) + 0.4 * part(FAULTS.filter((f) => p.missions[`fault:${f.id}`]).length, 8), go: { screen: 'console', text: 'Let me break something' } },
   { id: 'windows', name: 'Windows and hardware', ad: 'Windows 10 and 11, hardware support', courses: ['zero', 'windows', 'hardware'], practice: (p) => 0.25 * part(p.builds.guided + p.builds.alone, 1) + 0.45 * part(p.builds.cases.length, BROKEN.length) + 0.3 * tickets(p, 6, 'windows', 'hardware'), go: { screen: 'build', param: 'guided', text: 'Build or repair a PC' } },
   { id: 'net', name: 'Networks', ad: 'TCP/IP, DNS, DHCP, VPN', courses: ['net'], practice: (p) => 0.55 * missions(p, ['address', 'halves', 'lonely', 'phonebook', 'hosts', 'knock', 'listen']) + 0.2 * game(p, 'ports', 1500) + 0.25 * tickets(p, 5, 'network'), go: { screen: 'lab', text: 'Network missions in the lab' } },
+  { id: 'setup', name: 'Setting things up', ad: 'Installs PCs, small networks and servers, maintenance', courses: ['setup', 'wire', 'serve', 'care'], practice: (p) => practised(p, { jobs: BENCH_JOBS.map((j) => j.id) }), go: { screen: 'lab', text: 'The setup bench in the lab' } },
   { id: 'accounts', name: 'Accounts and cloud', ad: 'Active Directory, Entra ID, Microsoft 365', courses: ['accounts', 'cloud'], practice: (p) => 0.6 * missions(p, ['pslocked', 'leaver', 'admins', 'policy', 'drive']) + 0.4 * tickets(p, 6, 'accounts', 'm365'), go: { screen: 'lab', text: 'Account missions in the lab' } },
   { id: 'shell', name: 'Command line', ad: 'Command prompt, PowerShell', courses: ['shell'], practice: (p) => part(MISSIONS.filter((m) => p.missions[m.id]).length, 18), go: { screen: 'lab', text: 'Missions in the lab' } },
   { id: 'security', name: 'Security', ad: 'Security awareness, phishing, MFA', courses: ['security'], practice: (p) => 0.6 * game(p, 'phish', 1100) + 0.4 * tickets(p, 5, 'security'), go: { screen: 'game', param: 'phish', text: 'Phish or fine' } },
@@ -50,7 +52,7 @@ export const AREAS: Area[] = [
 /* ------------------------------------------------------ the upper floors */
 
 /** Exercises and work days: a good one counts fully, a try counts a little. */
-function practised(p: Progress, a: PackArea): number {
+function practised(p: Progress, a: Pick<PackArea, 'jobs' | 'game'>): number {
   const jobs = a.jobs.map((id) => p.jobs[id]).map((j) => (!j ? 0 : j.stars >= 4 ? 1 : j.stars === 3 ? 0.75 : 0.3));
   const hands = jobs.length ? jobs.reduce<number>((s, x) => s + x, 0) / jobs.length : 0;
   if (!a.game) return hands;
@@ -145,6 +147,8 @@ export function resumeLines(p: Progress, pack: Pack | null = null): string[] {
   const done = MISSIONS.filter((m) => p.missions[m.id]).length;
   if (done >= 8) out.push(`Practised troubleshooting on the Windows command line and in PowerShell (${done} lab exercises: DNS, DHCP, services, event logs, Active Directory accounts)`);
   if (p.builds.guided + p.builds.alone > 0 && p.builds.cases.length >= 3) out.push(`Assembled a desktop PC in a 3D simulation and diagnosed ${p.builds.cases.length} typical hardware faults`);
+  const set = BENCH_JOBS.filter((j) => j.kind === 'setup' && (p.jobs[j.id]?.stars ?? 0) >= 4).length;
+  if (set >= 6) out.push(`Configured PCs, routers and a Windows server in ${set} simulated setups: UEFI, clean installation, drivers, Wi-Fi, AD DS, DHCP, shares and print services`);
   if ((p.games.phish?.best ?? 0) >= 900) out.push('Trained in recognising phishing and social engineering');
   return out;
 }

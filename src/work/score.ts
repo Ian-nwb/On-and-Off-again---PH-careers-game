@@ -157,6 +157,13 @@ export function scoreGoals(goals: number, hints: number, shown: number, extra: s
   return { score, good: [hints || shown ? 'It works' : 'It works, and you did it alone', ...extra], bad: [...(hints ? [`${plural(hints, 'hint')} on the way`] : []), ...(shown ? [`${plural(shown, 'step')} that you had to be shown`] : [])] };
 }
 
+/** Machines: the same, and every "that did not work" costs a little as well. */
+export function scoreSetup(goals: number, hints: number, shown: number, slips: number, reached: number, fatal?: string | null): Outcome {
+  if (fatal) return { score: Math.min(15, pct((reached / Math.max(1, goals)) * 0.15)), good: [], bad: ['Before you press "delete", read the name out loud. Every time.'], fatal };
+  const o = scoreGoals(goals, hints, shown);
+  return { ...o, score: Math.max(0, o.score - Math.max(0, slips - 1) * 4), bad: [...o.bad, ...(slips > 1 ? [`${plural(slips, 'time')} the machine said no`] : [])] };
+}
+
 /* ------------------------------------------------------------- checking */
 
 const key = (at: number | [number, number]) => (typeof at === 'number' ? String(at) : at.join());

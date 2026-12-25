@@ -94,6 +94,7 @@ export const voiceOf = (name: string, she?: boolean): number => {
 export function speakerOf(who: string): { id: string; first: string; name: string; role?: string; voice: number; look: Look; known: boolean } {
   const known = (CAST as Record<string, Colleague>)[who];
   if (known) return { ...known, known: true };
+  if (who === 'mags') return { id: 'mags', first: 'Mags', name: 'Mags', voice: 170, look: lookOf('Mags', true), known: true };
   const mark = /^([fm]):\s*/.exec(who);
   const name = who.replace(/^[fm]:\s*/, '');
   const she = mark ? mark[1] === 'f' : /^(Ms|Mrs|Miss|Ma'am|Aling|Ate|Lola|Tita)\b/.test(name) ? true : /^(Mr|Sir|Mang|Kuya|Lolo|Tito)\b/.test(name) ? false : undefined;

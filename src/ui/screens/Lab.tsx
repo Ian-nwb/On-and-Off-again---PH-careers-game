@@ -1,15 +1,20 @@
 import { useEffect } from 'react';
+import { BENCH, BENCH_JOBS } from '../../careers/support/bench';
+import { BENCH_FAMILIES } from '../../careers/support/families';
 import { sound } from '../../audio/sound';
 import { stage } from '../../game/stage';
 import { go, useApp } from '../../game/store';
+import { practise } from '../../game/work';
 import { GAMES } from '../../games';
 import { BROKEN } from '../../lab/build';
 import { FAULTS } from '../../lab/faults';
 import { MISSIONS, type Mission } from '../../lab/missions';
-import { Key } from '../bits';
+import { kindName } from '../../work/types';
+import { Key, Stars } from '../bits';
 import { Icon, type IconName } from '../icons';
 import { Plug } from '../school/Plug';
 import { Purse } from '../Tabs';
+import { KIND_ICONS } from './Work';
 
 const LEVELS = ['', 'Find your way', 'Fix things', 'Think around corners'];
 const ART: Record<string, IconName | 'plug'> = { phish: 'mail', ports: 'network', crimp: 'plug', subnet: 'link', words: 'kb', plugs: 'bench', rush: 'clock', tenkey: 'calc', typing: 'terminal' };
@@ -86,6 +91,54 @@ export function Lab() {
                     <i aria-hidden="true">{ok && <Icon name="check" size={16} />}</i>
                     <b>{b.title}</b>
                     <small>{b.who}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section>
+          <h2>The setup bench</h2>
+          <p className="quiet">
+            Install Windows, set up a router, build your first server. {BENCH_JOBS.filter((j) => progress.jobs[j.id]).length} of {BENCH_JOBS.length} done.
+          </p>
+          {BENCH.map((s) => (
+            <details key={s.title} className="bench-part" open={s.jobs.some((j) => !progress.jobs[j.id]) && s === BENCH.find((x) => x.jobs.some((j) => !progress.jobs[j.id]))}>
+              <summary>
+                <span>
+                  <b>{s.title}</b>
+                  <small>{s.line}</small>
+                </span>
+                <i className="mono">
+                  {s.jobs.filter((j) => progress.jobs[j.id]).length}/{s.jobs.length}
+                </i>
+              </summary>
+              <ul className="mission-list">
+                {s.jobs.map((j) => {
+                  const got = progress.jobs[j.id];
+                  return (
+                    <li key={j.id} className={got ? 'done' : ''}>
+                      <button type="button" onClick={() => (sound.punch(), practise(j.id))}>
+                        <i aria-hidden="true">{got ? <Icon name="check" size={16} /> : <Icon name={KIND_ICONS[j.kind]} size={16} />}</i>
+                        <b>{j.title}</b>
+                        {got ? <Stars value={got.stars} size={12} /> : <small>{kindName(j).toLowerCase()}</small>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ))}
+          <h3>New every time</h3>
+          <ul className="fresh-list">
+            {BENCH_FAMILIES.map((f) => {
+              const got = progress.jobs[f.id];
+              return (
+                <li key={f.id}>
+                  <button type="button" onClick={() => (sound.punch(), practise(`any:${f.id}`))}>
+                    <b>{f.name}</b>
+                    <small>{got ? `done ${got.times} ${got.times === 1 ? 'time' : 'times'}` : f.line}</small>
                   </button>
                 </li>
               );

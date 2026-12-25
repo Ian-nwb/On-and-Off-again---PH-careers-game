@@ -13,6 +13,7 @@ import { Call } from './Call';
 import { Blank, Code } from './Code';
 import { ChartJobView, Logs, Sql } from './Data';
 import { Calendar, Count, Encode, Hunt, Journal, Match } from './Desk';
+import { RigView } from './Rig';
 import { SheetView } from './SheetView';
 import { GitView, NetView } from './Term';
 import { Alert, Bugs, Cases } from './Test';
@@ -40,6 +41,7 @@ const VIEWS = {
   alert: Alert,
   logs: Logs,
   net: NetView,
+  setup: RigView,
   chain: Chain,
 } as unknown as Record<JobKind, ComponentType<{ job: Job; onDone: (o: Outcome) => void; calm: boolean }>>;
 
