@@ -360,6 +360,9 @@ try {
       await wait(800);
     }
     await until(`"${job.title}" passes its checks`, () => !!document.querySelector('.goal-done'));
+    // What comes out of it has to be visible as well, not only correct.
+    await tap('Page', '.code-tabs button');
+    await wait(1500);
     await shot(job.id);
     await tap('Hand it in');
     await wait(2000);

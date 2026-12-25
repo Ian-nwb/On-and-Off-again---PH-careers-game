@@ -1,64 +1,66 @@
 # Off & On Again
 
-An IT help desk simulator for Android, with a whole school inside. It begins with "what is a computer" and ends with a job interview. In between you sit in the basement of a freight company, and people call you.
+**A guide to PH careers edition**
+
+Ten computer careers that people in the Philippines get hired for. Each one goes from "what is a computer" to the job interview, and in between you do the work: you take the calls, balance the books, write the code, chase the packets. It is a game for Android, and it works without the internet.
 
 No account, no server, no ads. The app does not even ask for permission to use the internet.
 
-![Eight screens: the tower, the lessons, a moving diagram, the command line, a PC in 3D, a cable, your progress and your stickers](docs/screens.webp)
+![Twelve screens: the building with ten careers, and one job from each of them](docs/screens.webp)
 
 ## Get it
 
 **The latest release** is under [Releases](https://github.com/Ian-nwb/ITHD-simulator-/releases). Download `off-and-on-again.apk` on your phone and open it. Android asks once if your browser may install apps.
 
-A new version installs over the old one, and your progress stays. It needs Android 8 or newer, and takes about 4 MB.
+A new version installs over the old one, and your progress stays. It needs Android 8 or newer, and the file is about 5 MB.
 
-## What is in it
+## The ten careers
 
-**Desk.** The job itself.
+| Floor | Career | What you do there | In job ads also |
+| --- | --- | --- | --- |
+| Basement | Tech support | Tickets, remote sessions, a command line, a PC in 3D, and a bench where you set up Windows, routers and a first server | IT helpdesk, service desk analyst |
+| 1 | Office admin and data encoder | Type without mistakes, file, take minutes, plan rooms, look after the supplies | Administrative assistant, encoder |
+| 2 | Bookkeeper | Receipts, journal, bank reconciliation, payroll, VAT, a month that has to be closed | Accounting staff, accounts payable |
+| 3 | Call center agent | Calls, chats and mails for an internet company and a US health plan, and content moderation | Customer service representative |
+| 4 | Virtual assistant | Inbox, calendar in three time zones, travel, invoices, and clients who write at 9 PM | Executive assistant, online assistant |
+| 5 | Data analyst | SQL that really runs, sheets, charts, statistics, Power Query, DAX and Apps Script | Reports analyst, MIS analyst, BI analyst |
+| 6 | QA tester | Find the bugs in an app that is broken on purpose, write reports and cases, build test robots | Software tester, QA analyst |
+| 7 | Web developer | HTML, CSS and JavaScript, then React and Next.js, then a back end in C# or in Java | Full stack developer, software engineer |
+| 8 | Network engineer | Switches, VLANs, routing and Wi-Fi on devices with a real command line | Network administrator, NOC engineer |
+| 9 | Cybersecurity analyst | Alerts, logs, phishing mails, one night with ransomware, and the report about it | SOC analyst |
 
-- A tutorial with Mags, your boss, who walks you through the first ticket.
-- A first week written by hand: 28 tickets, from a PC that has not restarted in 47 days to a fake CFO on the phone.
-- Every week after that is dealt from 38 causes and 5 kinds of major incident. The same complaint can have five different reasons, so guessing stops working.
-- A career from Trainee to Head of IT, a daily shift, and single tickets to practise one skill.
+You can change floors whenever you like. What you have learned counts everywhere.
 
-**Learn.** From zero to job ready.
+## What every floor has
 
-- 14 courses with 110 lessons, about eight hours. Computers from zero, the help desk, finding the cause, people, Windows, networks, the command line, hardware, accounts, Microsoft 365, security, the bigger picture, getting the job, and deep dives for later.
-- Diagrams that move, 468 questions, a test and a certificate for every course, a placement test, a short exam and a full one.
-- Cards that come back just before you forget them, a word list, and 143 interview questions with a place to write your own stories.
+- **A school from zero.** 597 lessons in all, five minutes each, with 2,887 questions, moving diagrams, a test for every course, a placement test and a full exam. What you got wrong comes back as a card, just before you forget it.
+- **The programs of the job.** Not multiple choice about SQL, but a database. Not a picture of an editor, but an editor, and next to it the page that you are writing. 373 exercises were written by hand, and 94 more kinds are made fresh every time.
+- **Work days.** A first week that somebody wrote, then a contract, then as many weeks as you like. Jobs land on your desk, the clock runs, and you decide what comes first.
+- **The way in.** What job ads ask for and how much of it you can already do, honest lines for your resume, interview questions, and a course about ads, scams, papers and your first payslip.
+- **Quick games** for one minute, cheat sheets, coins, 98 stickers for two laptops, and a basement to decorate.
 
-**Lab.** Your hands, not your memory.
-
-- A practice PC with a command prompt and PowerShell. Type what you like: 24 missions, and 12 ways to break it and find out why.
-- A PC in 3D. Build it part by part, or repair one of 8 that will not start.
-- Seven quick games: ports, subnets, phishing, crimping a cable, triage, plugs and words.
-
-**You.**
-
-- How ready you are for the eight things that job ads ask for, and what to do next.
-- Honest lines for your resume, 42 stickers for your laptop, and a basement to decorate.
-- A backup as a piece of text that you can keep or move to another phone.
+Down in tech support there is also the list of what TESDA asks for in Computer Systems Servicing NC II, and where in the game you can practise it. This is not a TESDA course, and a certificate from this app is for your wall.
 
 ## Is it like the real job?
 
-That is the point of it. You set the priority from impact and urgency, work against SLA clocks, verify callers before you touch an account, read `ipconfig`, link tickets, declare a major incident, escalate with evidence, and get marked on your notes. What it leaves out: long quiet afternoons.
+That is the point of it. In a call you verify people before you talk about their account. The bank and the book have to agree to the last centavo. A database with a wrong join gives you a wrong number and no error. What the game leaves out: long quiet afternoons.
 
-The advice in the game follows these sources:
+Where the facts come from:
 
-- [CISA AA23-320A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a): attackers who call help desks to get passwords and MFA reset
-- [CISA ransomware checklist](https://www.cisa.gov/stopransomware/ive-been-hit-ransomware): isolate first, power off only if you cannot disconnect
-- [Microsoft: a compromised email account](https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account): reset, revoke, check rules and sign-in methods
-- MetricNet service desk benchmarks, for the averages shown in the review
-- The ServiceNow priority matrix, CompTIA A+ objectives, and what L1 job ads ask for
+- Pay, taxes and contributions are those of 2026: [BIR](https://www.bir.gov.ph), [SSS](https://www.sss.gov.ph), [PhilHealth](https://www.philhealth.gov.ph), [Pag-IBIG](https://www.pagibigfund.gov.ph), and the DOLE handbook on benefits. They change, so look them up before you calculate for a real person.
+- Privacy: the Data Privacy Act and the [National Privacy Commission](https://privacy.gov.ph), and HIPAA for the American health plan
+- Security: [CISA on attackers who call help desks](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a), the [CISA ransomware checklist](https://www.cisa.gov/stopransomware/ive-been-hit-ransomware), and [Microsoft on compromised mail accounts](https://learn.microsoft.com/en-us/defender-office-365/responding-to-a-compromised-email-account)
+- Code: the documentation of [React](https://react.dev), [Next.js](https://nextjs.org/docs), [ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/) and [Spring Boot](https://docs.spring.io/spring-boot/)
+- Tech support: MetricNet benchmarks, the usual priority matrix, the CompTIA A+ objectives, and the TESDA training regulations
 
-SLA times are shorter than in most companies, so that a day fits on a phone. Every company sets its own. A certificate from this app is for your wall, not for your resume. The exams that employers know are CompTIA A+ and the ones from Microsoft.
+All companies and people in the game are invented. Times are shorter than in real life, so that a day fits on a phone.
 
 ## Build it
 
 ```bash
 npm ci
 npm run dev        # http://localhost:5173, in the browser
-npm test           # plays every ticket, mission and shift
+npm test           # does every job, the good way and the bad way
 npm run android    # makes the folder android/, open it in Android Studio
 ```
 
@@ -70,28 +72,29 @@ A push to a branch called `emulator` builds the same app and plays it on a virtu
 
 ## How it works
 
-The game is a pure function: `apply(shift, action)` returns the next shift. There is no randomness outside the seed and no clock outside the game, so the same actions always give the same result. That is how the tests can play every shift from start to end.
+Everything that can be right or wrong is a pure function without a clock and without chance: the ticket simulator, the spreadsheet, the SQL database, the routers, the calls. Jobs are data. That is how the tests can do every job once perfectly and once badly, and check that the points make sense.
 
 | Folder | What is there |
 | --- | --- |
-| `src/game/engine` | Rules, scoring, the simulated PCs and their terminal |
-| `src/game/content/tickets` | The tutorial and the first week, one file per day |
-| `src/game/content/generated` | Families, causes and incidents for everything after it |
-| `src/school` | Courses, interview questions, and the word list that builds itself |
+| `src/careers` | One folder for each floor: courses, jobs, first week, endless weeks, games, cheat sheets, interview. `shared` holds what several of them need. |
+| `src/work` | The programs behind the jobs, and how each of them is scored |
+| `src/school` | The lessons of tech support, exams, cards, and the word list that builds itself |
+| `src/game` | Tech support: rules, tickets, shifts. And your progress, for all floors |
 | `src/lab` | The practice PC, its two shells, missions, faults, and the steps of the PC builder |
-| `src/games` | What the seven quick games ask |
-| `src/world` | The tower, the classroom, the basement and the PC: three.js and GSAP, no model files |
-| `src/ui` | Screens and panels, React and plain CSS |
+| `src/world` | The buildings, the classroom, the basement and the PC: three.js and GSAP, no model files |
+| `src/ui` | Screens and programs, React and plain CSS |
 | `src/audio` | All sounds, made in the browser |
 | `mobile` | What turns the build into an Android app |
 
+A career is only loaded when you enter its floor. The code of the web developer runs in a frame of its own that cannot reach the game.
+
 ### Add a lesson
 
-Open a course in `src/school/courses` and add an entry to `lessons`. A lesson is a list of steps: `read`, `words`, `parts` and `flow` explain something, `pick`, `many`, `order`, `match`, `sort`, `type` and `spot` ask something. The questions turn into cards by themselves, and the words appear in the word list. The tests tell you if a lesson is too long, too thin, or has two right answers.
+Open a course in `src/careers` or `src/school/courses` and add an entry to `lessons`. A lesson is a list of steps: `read`, `words`, `parts` and `flow` explain something, `pick`, `many`, `order`, `match`, `sort`, `type` and `spot` ask something. The questions turn into cards by themselves, and the words appear in the word list. The tests tell you if a lesson is too long, too thin, or has two right answers.
 
-### Add a cause
+### Add a job
 
-Pick a family in `src/game/content/generated` and add an entry to `causes`: what is broken in the simulated PC, what the person answers, what fixes it, and the note a good tech would write. Then add the ideal path to `tests/solutions.ts`. The tests play it for everybody it can happen to, and check that the list of questions does not give the answer away.
+Look at a job of the same `kind` in the folder of the career, copy it, and change it. The type in `src/work/types.ts` says what a kind needs. Put it into `practice` in the `index.ts` of the career, or into a day of the first `week`. `npm test` then does the job in the best way and in the worst way, and complains if it cannot be solved, or if it can be solved by doing nothing.
 
 ## Privacy
 
